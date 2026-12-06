@@ -59,12 +59,12 @@ horaires, tarifs et disponibilités gérés dans l’outil de réservation. L’
 grille et le formulaire de demande par e-mail sont supprimés. Les cours en ligne
 conservent leurs présentations et leur contact par e-mail.
 
-`data/booking.ts` centralise le script v4 fourni, l’organisation `moncoutire`, le
+`data/booking.ts` centralise le script v4 fourni, l’organisation `studiocreatif360`, le
 mode `inline` et l’adresse de secours. Le code d’installation correspondant est :
 
 ```html
-<a href="https://saas-booking-public-test.vercel.app/moncoutire" data-booking-fallback target="_blank" rel="noopener noreferrer">Ouvrir la réservation dans une nouvelle fenêtre</a>
-<script src="https://saas-booking-public-test.vercel.app/widget.js?v=4" data-organization="moncoutire" data-mode="inline" defer></script>
+<a href="https://saas-booking-public-test.vercel.app/studiocreatif360" data-booking-fallback target="_blank" rel="noopener noreferrer">Ouvrir la réservation dans une nouvelle fenêtre</a>
+<script src="https://saas-booking-public-test.vercel.app/widget.js?v=4" data-organization="studiocreatif360" data-mode="inline" defer></script>
 ```
 
 Dans cette application React, `useBookingWidget` crée le lien immédiatement avant
@@ -81,8 +81,8 @@ Les nœuds créés par le SDK sont retirés à la navigation ; la v4 dispose alo
 de son propre nettoyage. Aucune réservation ou disponibilité n’est inventée.
 
 Le dernier code fourni utilise le domaine `saas-booking-public-test.vercel.app`.
-Au contrôle du 22 novembre 2026, le script v4, `/moncoutire` et
-`/embed/moncoutire` y répondent HTTP 200 sans connexion Vercel. L’ancien domaine
+Au contrôle du 6 décembre 2026, le script v4, `/studiocreatif360` et
+`/embed/studiocreatif360` y répondent HTTP 200 sans connexion Vercel. L’ancien domaine
 de recette demandait une connexion. Le service public affiche une mention de
 démonstration TEST : aucune place réelle, aucun paiement ni e-mail. Les contrôles
 portent sur l’intégration, sans création de réservation. Aucun réglage de l’outil
