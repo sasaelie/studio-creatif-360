@@ -1,28 +1,25 @@
-import { reservationHref } from '@/data/navigation'
 import Container from './ui/Container'
 import styles from './Hero.module.css'
-import Link from 'next/link'
-import { about } from '@/data/about'
+import { site, workshopContact } from '@/data/site'
 
 export default function Hero() {
   return (
     <section className={styles.section}>
       <Container narrow>
         <div className={styles.content}>
-          <span className={styles.badge}>
-            ASBL à Seraing
-          </span>
-          <p className={styles.eyebrow}>De l’imagination à la création</p>
-          <h1 className={styles.title}>Cours de couture pour débutants à Seraing, pour enfants et adultes</h1>
-          <p className={styles.description}>{about.introduction}</p>
-          <p className={styles.online}>Vous préférez commencer à distance ? <Link href="/cours">Découvrez nos cours de couture en ligne.</Link></p>
+          <h1 className={styles.title}>
+            <span className={styles.kicker}>Cours de couture pour débutants à Seraing</span>
+            <span>De l’imagination</span>
+            <em>à la création.</em>
+          </h1>
+          <dl className={styles.fees} aria-label="Tarifs des cours en atelier">
+            <div><dt>Enfants</dt><dd>{site.workshopFee.child} € <span>/ séance</span></dd></div>
+            <div><dt>Adultes</dt><dd>{site.workshopFee.adult} € <span>/ séance</span></dd></div>
+          </dl>
+          <p className={styles.description}>Près de Liège, en petits groupes de {site.groupCapacity} personnes maximum.</p>
           <div className={styles.actions}>
-            <Link href={reservationHref} className="button-primary">
-              Réserver un atelier
-            </Link>
-            <Link href="#mission" className="button-secondary">
-              Découvrir l'ASBL
-            </Link>
+            <a href="#programme" className="button-primary">Réserver un atelier <span aria-hidden="true">↓</span></a>
+            <a href={workshopContact.href} className={styles.question}>{workshopContact.label}</a>
           </div>
         </div>
       </Container>

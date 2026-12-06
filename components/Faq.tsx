@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { workshopContact } from '@/data/site'
 import Container from './ui/Container'
 import { frequentlyAskedQuestions } from '@/data/faq'
 import styles from './Faq.module.css'
@@ -13,7 +13,7 @@ export default function Faq() {
           <p>{item.answer}</p>
         </details>)}
       </div>
-      <p className={styles.contact}>Une autre question ? <Link href="/reservation">Écrivez-nous pour préparer votre premier cours.</Link></p>
+      <p className={styles.contact}><a href={workshopContact.href}>{workshopContact.label}</a></p>
     </Container>
   </section>
 }

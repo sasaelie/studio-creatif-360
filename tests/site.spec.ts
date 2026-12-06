@@ -6,20 +6,26 @@ test.beforeEach(async ({ page }) => { await installBookingWidgetMock(page) })
 const paths = ['/', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/mentions-legales', '/rgpd']
 const corruptedText = /\u00C3[\u0080-\u00BF]|\u00C2[\u0080-\u00BF]|\u00E2[\u0080-\u00BF\u20AC\u2010-\u2027]|\uFFFD/
 
-test('les liens principaux aboutissent à des pages et les inconnus à une 404', async ({ request }) => {
+test('les liens principaux aboutissent à des pages et les inconnus à une 404', async ({ request, page }) => {
   for (const path of paths) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
     expect(await response.text(), path).not.toMatch(corruptedText)
   }
   for (const path of ['/cours/inconnu', '/blog/inconnu', '/page-inconnue']) {
-    expect((await request.get(path)).status(), path).toBe(404)
+    const response = await page.goto(path)
+    expect(response?.status(), path).toBe(404)
+    const main = page.getByRole('main')
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Cette page n’existe pas')
+    await expect(main.getByRole('link', { name: /Retour à l’accueil/ })).toHaveAttribute('href', '/')
+    await expect(main.getByRole('link', { name: 'Consulter les ateliers' })).toHaveAttribute('href', '/#programme')
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached()
   }
 })
 
 test('les pages restent lisibles sans débordement et les images sont entières', async ({ page }) => {
   const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
+  page.on('pageerror', error => errors.push(`${page.url()} : ${error.message}`))
   for (const path of paths) {
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
@@ -64,25 +70,73 @@ test('navigation mobile, clavier, ancres et menu paysage', async ({ page }) => {
   await page.keyboard.press('Escape')
 })
 
-test('les cartes et les panneaux utilisent un verre dépoli cohérent', async ({ page }) => {
-  await page.goto('/')
-  for (const selector of ['body > header', '#mission > div > div', '#cours > div > div', '#blog > div > div', 'footer > div']) {
-    const style = await page.locator(selector).first().evaluate(element => {
-      const computed = getComputedStyle(element)
-      return { background: computed.backgroundColor, blur: computed.backdropFilter, shadow: computed.boxShadow }
-    })
-    const alpha = Number(style.background.match(/,\s*([\d.]+)\)$/)?.[1] ?? 1)
-    expect(alpha).toBeGreaterThan(0)
-    expect(alpha).toBeLessThan(1)
-    expect(style.blur).not.toBe('none')
-    expect(style.shadow).not.toBe('none')
+test('les tarifs, le contact et les destinations du bandeau sont disponibles sans JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
+  try {
+    await page.goto('/')
+    const title = page.getByRole('heading', { level: 1 })
+    await expect(title).toContainText(/cours de couture pour débutants à Seraing/i)
+    const hero = page.getByRole('main').locator('section').filter({ has: title })
+    await expect(hero).toContainText(/enfants[^€]{0,40}20\s*€/i)
+    await expect(hero).toContainText(/adultes[^€]{0,40}30\s*€/i)
+    const bookingLink = hero.getByRole('link', { name: 'Réserver un atelier', exact: true })
+    await expect(bookingLink).toHaveAttribute('href', '#programme')
+    const contactLink = hero.locator('a[href^="mailto:"], a[href^="https://wa.me/"]')
+    await expect(contactLink).toBeVisible()
+    await expect(contactLink).toHaveAccessibleName(/question|contact|écrire|whatsapp|e-mail/i)
+    await expect(contactLink).toHaveAttribute('href', /^(?:mailto:contact@studiocreatif360\.be(?:\?|$)|https:\/\/wa\.me\/(?:[1-9]\d+|message\/[a-z\d]+)(?:\?|$))/i)
+
+    const rail = page.getByRole('region', { name: 'Explorer l’atelier', exact: true })
+    for (const path of ['/reservation', '/cours/tissu', '/blog/chouchou']) {
+      const card = rail.locator(`a[href="${path}"]`)
+      await expect(card).toHaveAccessibleName(/\S/)
+      await expect(card.locator('img')).toHaveCount(1)
+    }
+    const sections = [hero, rail, page.locator('#programme'), page.locator('#mission'), page.locator('#questions')]
+    const tops = await Promise.all(sections.map(section => section.evaluate(element => element.getBoundingClientRect().top)))
+    for (let index = 1; index < tops.length; index++) expect(tops[index]).toBeGreaterThan(tops[index - 1])
+    await bookingLink.click()
+    await expect(page).toHaveURL(/\/#programme$/)
+    await expect(page.locator('#programme a[data-booking-fallback]')).toBeVisible()
+  } finally {
+    await page.close()
   }
-  await expect(page.locator('#cours article, #blog article')).toHaveCount(0)
-  await page.locator('#cours').getByRole('link', { name: 'Découvrir les cours', exact: true }).click()
+})
+
+test('le bandeau se parcourt au clavier et donne accès aux collections', async ({ page }) => {
+  await page.goto('/')
+  const style = await page.locator('body > header').evaluate(element => {
+    const computed = getComputedStyle(element)
+    return { background: computed.backgroundColor, blur: computed.backdropFilter, shadow: computed.boxShadow }
+  })
+  const alpha = Number(style.background.match(/,\s*([\d.]+)\)$/)?.[1] ?? 1)
+  expect(alpha).toBeGreaterThan(0)
+  expect(alpha).toBeLessThan(1)
+  expect(style.blur).not.toBe('none')
+  expect(style.shadow).not.toBe('none')
+
+  const rail = page.getByRole('region', { name: 'Explorer l’atelier', exact: true })
+  const strip = rail.getByLabel('Fiches de l’atelier', { exact: true })
+  const previous = rail.getByRole('button', { name: 'Fiche précédente', exact: true })
+  const next = rail.getByRole('button', { name: 'Fiche suivante', exact: true })
+  await expect(previous).toBeDisabled()
+  await expect(next).toBeEnabled()
+  await next.focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => strip.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+  await expect(previous).toBeEnabled()
+  await previous.focus()
+  await page.keyboard.press('Space')
+  await expect.poll(() => strip.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(1)
+  await expect(previous).toBeDisabled()
+
+  await expect(page.locator('#cours')).toBeAttached()
+  await expect(page.locator('#blog')).toBeAttached()
+  await rail.getByRole('link', { name: 'Découvrir les cours', exact: true }).click()
   await expect(page).toHaveURL(/\/cours$/)
   await expect(page.getByRole('article')).toHaveCount(3)
   await page.goto('/')
-  await page.getByRole('link', { name: 'Tous les articles', exact: true }).click()
+  await rail.getByRole('link', { name: 'Tous les articles', exact: true }).click()
   await expect(page).toHaveURL(/\/blog$/)
   await expect(page.getByRole('article')).toHaveCount(2)
 })
@@ -93,6 +147,12 @@ test('texte agrandi, réduction des animations et repli en cas d’image indispo
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.goto('/')
+  const motion = await page.locator('body > header').evaluate(element => {
+    const style = getComputedStyle(element)
+    return { transition: style.transitionDuration, animation: style.animationName }
+  })
+  expect(motion.transition).toBe('0s')
+  expect(motion.animation).toBe('none')
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Aller au contenu', exact: true })).toBeFocused()
   await page.keyboard.press('Enter')

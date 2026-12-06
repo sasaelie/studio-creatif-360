@@ -21,8 +21,9 @@ test('le catalogue remplace les horaires et fonctionne après navigation entre l
   await frame.getByRole('button', { name: 'Choisir une séance' }).click()
   await expect(frame.getByText('Choisissez votre date.')).toBeVisible()
   await expect.poll(() => page.locator('#programme iframe').evaluate(element => element.getBoundingClientRect().height)).toBe(900)
-  const reservationLink = page.getByRole('link', { name: 'Réserver un atelier', exact: true })
-  // Revenir au bouton avant le clic évite de viser l’iframe pendant le défilement automatisé.
+  const rail = page.getByRole('region', { name: 'Explorer l’atelier', exact: true })
+  const reservationLink = rail.locator('a[href="/reservation"]')
+  // Revenir à la fiche avant le clic évite de viser l’iframe pendant le défilement automatisé.
   await reservationLink.scrollIntoViewIfNeeded()
   await reservationLink.click()
   await expect(page).toHaveURL(/\/reservation$/)

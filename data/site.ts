@@ -8,6 +8,19 @@ export const site = {
   city: 'Seraing',
   countryCode: 'BE',
   groupCapacity: 5,
+  workshopFee: { child: 20, adult: 30 },
   companyNumber: '1041.458.712',
   publicationDate: '21 août 2026',
 } as const
+
+// Le numéro international public peut être renseigné au déploiement.
+const configuredNumber = process.env.NEXT_PUBLIC_STUDIO_WHATSAPP_NUMBER?.trim()
+const digits = configuredNumber?.replace(/[\s()+.\-]/g, '')
+const hasWhatsApp = Boolean(digits && /^[1-9]\d{6,14}$/.test(digits))
+if (configuredNumber && !hasWhatsApp) {
+  console.error('[site.ts > workshopContact] Numéro WhatsApp international invalide ; valeur reçue :', configuredNumber)
+}
+
+export const workshopContact = hasWhatsApp
+  ? { href: `https://wa.me/${digits}`, label: 'Poser une question sur WhatsApp' }
+  : { href: `mailto:${site.email}`, label: 'Poser une question par e-mail' }
