@@ -88,6 +88,62 @@ démonstration TEST : aucune place réelle, aucun paiement ni e-mail. Les contr�
 portent sur l’intégration, sans création de réservation. Aucun réglage de l’outil
 ni aucune protection du service externe n’est modifié.
 
+## Modifier les coordonnées depuis son téléphone
+
+L’administrateur ouvre `/admin`, saisit son mot de passe Supabase Auth et peut
+enregistrer l’e-mail public, un numéro WhatsApp au format international et une
+précision de contact. Laisser WhatsApp vide propose l’e-mail aux visiteurs.
+Une session dure au maximum 30 minutes. Les élèves peuvent consulter les cours
+et ouvrir le module de réservation sans compte sur ce site.
+
+L’espace admin utilise un projet Supabase dédié au site. Avant de le connecter,
+vérifier sa référence dans le tableau de bord, puis installer
+`supabase/contact-settings.sql` dans **ce projet**. Dans Supabase Auth,
+préparer le compte administrateur avec une adresse vérifiée, puis inscrire son
+identifiant utilisateur (UUID) dans `studio_private.contact_admins.user_id`.
+La base limite les modifications à cette liste. Le formulaire ne crée pas de comptes.
+
+Configurer les variables serveur `STUDIO_SUPABASE_URL`,
+`STUDIO_SUPABASE_PUBLISHABLE_KEY` et `STUDIO_ADMIN_EMAIL` sur Vercel pour
+l’environnement concerné, puis redéployer. L’adresse de connexion est distincte
+de l’e-mail public. Les coordonnées de prévisualisation et de production ont
+chacune leur fiche. Un enregistrement met à jour les pages publiques de son
+environnement. En cas de conflit entre deux onglets, relire la fiche affichée.
+
+### Tester l’administration en local
+
+Le simulateur conserve les contacts et les sessions en mémoire jusqu’à son arrêt.
+Avec Node 24, après `npm ci` et `npx playwright install chromium`, créer à la
+racine du dépôt un fichier `.env.studio-qa` avec ces valeurs fictives. Git ignore ce fichier.
+
+```dotenv
+STUDIO_TEST_ADMIN_LOCAL=1
+STUDIO_SUPABASE_URL=http://127.0.0.1:3388
+STUDIO_SUPABASE_PUBLISHABLE_KEY=sb_publishable_studio_qa_local
+STUDIO_ADMIN_EMAIL=admin@example.test
+STUDIO_TEST_ADMIN_PASSWORD=mot-de-passe-du-simulateur
+CI=1
+```
+
+Dans un premier terminal à la racine du dépôt, démarrer le simulateur.
+
+```sh
+node --env-file=.env.studio-qa tests/fixtures/supabase-fixture.cjs
+```
+
+Dans un second terminal au même endroit, compiler le site avec la configuration
+locale, puis lancer les tests. Playwright démarre son serveur sur le port 3120
+et le ferme après le test.
+
+```sh
+node --env-file=.env.studio-qa node_modules/next/dist/bin/next build
+node --env-file=.env.studio-qa node_modules/@playwright/test/cli.js test tests/admin.spec.ts --project=bureau --workers=1
+```
+
+Le scénario vérifie la connexion, la publication des coordonnées, un conflit
+entre deux onglets, le retrait de WhatsApp et la déconnexion. Arrêter le
+simulateur avec `Ctrl+C` dans le premier terminal pour effacer les données d’essai.
+
 ## Organisation
 
 - `app/` : routes, layout et styles globaux.

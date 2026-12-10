@@ -1,0 +1,91 @@
+.section {
+  min-height: 75vh;
+  padding: max(8rem, calc(var(--site-header-height, 4.5rem) + 2.5rem)) clamp(1rem, 5vw, 3rem) 4rem;
+  color: #292629;
+}
+
+.panel {
+  width: min(100%, 41rem);
+  margin-inline: auto;
+  padding: clamp(1.2rem, 4vw, 2.5rem);
+  border: 1px solid rgb(255 255 255 / .9);
+  border-radius: 1.35rem;
+  background: rgb(250 248 249 / .9);
+  box-shadow: 0 .7rem 2rem rgb(81 70 76 / .08);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kicker {
+  margin-bottom: .35rem;
+  color: #75445b;
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.heading h1 {
+  font: 400 clamp(2.15rem, 4vw, 3.35rem)/1.07 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.045em;
+  color: inherit;
+}
+
+.intro, .field p { color: #595356; }
+.intro { margin-bottom: 1.25rem; }
+.form, .field { display: grid; min-width: 0; }
+.form { gap: 1.25rem; }
+.field { gap: .35rem; }
+.field label { font-weight: 650; }
+.field p { font-size: .875rem; line-height: 1.5; }
+
+.field input, .field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: .6rem .8rem;
+  border: 1px solid #93848b;
+  border-radius: .55rem;
+  background: #fff;
+  color: #292629;
+  font-size: 1rem;
+}
+
+.field textarea { resize: vertical; }
+.primary, .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .55rem 1.1rem;
+  border: 1px solid #385847;
+  border-radius: 2rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.primary { color: white; background: #385847; }
+.primary:hover { background: #294536; }
+.secondary { color: #304b3d; background: transparent; }
+.secondary:hover { background: #e9efeb; }
+
+.alert, .success {
+  margin-bottom: 1.2rem;
+  padding: .75rem .9rem;
+  border-left: .2rem solid;
+  border-radius: .25rem;
+}
+
+.alert { color: #663647; background: #f5e1e9; }
+.success { color: #2e503e; background: #e0ede5; }

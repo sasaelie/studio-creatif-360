@@ -1,8 +1,10 @@
 import Container from './ui/Container'
 import styles from './Hero.module.css'
-import { site, workshopContact } from '@/data/site'
+import { getWorkshopContact, site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 
-export default function Hero() {
+export default async function Hero() {
+  const workshopContact = getWorkshopContact(await getPublicContact())
   return (
     <section className={styles.section}>
       <Container narrow>

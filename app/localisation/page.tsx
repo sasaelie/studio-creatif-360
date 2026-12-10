@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import ContentPage from '@/components/ui/ContentPage'
-import { site } from '@/data/site'
+import { getEmailHref, site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 
 export const metadata = {
   title: 'Où nous trouver : cours de couture à Seraing',
@@ -8,7 +9,8 @@ export const metadata = {
   alternates: { canonical: '/localisation' },
 }
 
-export default function LocationPage() {
+export default async function LocationPage() {
+  const { email } = await getPublicContact()
   const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(site.address.join(', '))
   return <ContentPage title="Où nous trouver à Seraing" description="Un atelier de couture à Seraing, près de Liège, pour apprendre et créer ensemble.">
     <h2>L’adresse de l’atelier</h2>
@@ -16,7 +18,7 @@ export default function LocationPage() {
     <a href={directions} target="_blank" rel="noopener noreferrer" className="button-primary">Préparer mon itinéraire dans Google Maps</a>
     <h2>Avant votre première visite</h2>
     <p>Les cours accueillent les enfants et les adultes débutants, avec {site.groupCapacity} participants maximum par séance. Consultez les disponibilités et réservez votre séance dans le module avant de venir.</p>
-    <p>Une question sur l’accès à l’atelier ? Écrivez-nous à <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    <p>Une question sur l’accès à l’atelier ? Écrivez-nous à <a href={getEmailHref(email)}>{email}</a>.</p>
     <p><Link href="/#programme">Consulter les horaires et les tarifs des cours.</Link></p>
     <Link href="/reservation" className="button-secondary">Réserver mon atelier</Link>
   </ContentPage>

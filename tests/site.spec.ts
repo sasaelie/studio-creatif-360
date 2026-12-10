@@ -84,7 +84,7 @@ test('les tarifs, le contact et les destinations du bandeau sont disponibles san
     const contactLink = hero.locator('a[href^="mailto:"], a[href^="https://wa.me/"]')
     await expect(contactLink).toBeVisible()
     await expect(contactLink).toHaveAccessibleName(/question|contact|écrire|whatsapp|e-mail/i)
-    await expect(contactLink).toHaveAttribute('href', /^(?:mailto:contact@studiocreatif360\.be(?:\?|$)|https:\/\/wa\.me\/(?:[1-9]\d+|message\/[a-z\d]+)(?:\?|$))/i)
+    await expect(contactLink).toHaveAttribute('href', /^(?:mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+|https:\/\/wa\.me\/[1-9]\d{6,14})$/i)
 
     const rail = page.getByRole('region', { name: 'Explorer l’atelier', exact: true })
     for (const path of ['/reservation', '/cours/tissu', '/blog/chouchou']) {

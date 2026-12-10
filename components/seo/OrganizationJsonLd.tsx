@@ -1,6 +1,8 @@
 import { site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 
-export default function OrganizationJsonLd() {
+export default async function OrganizationJsonLd() {
+  const { email } = await getPublicContact()
   const organization = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -8,7 +10,7 @@ export default function OrganizationJsonLd() {
     name: site.legalName,
     url: site.origin,
     logo: site.origin + '/logo-noir.png',
-    email: site.email,
+    email,
     identifier: site.companyNumber,
     address: {
       '@type': 'PostalAddress',

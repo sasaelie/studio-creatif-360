@@ -1,5 +1,6 @@
 import ContentPage from '@/components/ui/ContentPage'
-import { site } from '@/data/site'
+import { getEmailHref, site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 
 export const metadata = {
   title: 'Confidentialité',
@@ -7,7 +8,8 @@ export const metadata = {
   alternates: { canonical: '/rgpd' },
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { email } = await getPublicContact()
   return <ContentPage title="Votre confidentialité" description="Comprendre ce qui se passe lorsque vous consultez le site ou réservez un atelier.">
     <h2>Consulter le site</h2>
     <p>Le site présente les activités de {site.name} et intègre un module de réservation. L’hébergeur Vercel peut traiter des informations techniques, notamment l’adresse IP et les journaux de requêtes, pour fournir et sécuriser le service.</p>
@@ -19,6 +21,6 @@ export default function PrivacyPage() {
     <h2>Traitement de votre message</h2>
     <p>Les coordonnées communiquées servent à répondre à votre demande et à organiser l’échange sur l’atelier. Pour connaître les conditions de conservation de votre correspondance ou exercer vos droits relatifs à vos données, contactez directement l’association.</p>
     <h2>Un contact pour vos questions</h2>
-    <p><a href={`mailto:${site.email}?subject=${encodeURIComponent('Question sur mes données personnelles')}`}>{site.email}</a><br />{site.address.join(', ')}.</p>
+    <p><a href={getEmailHref(email, 'Question sur mes données personnelles')}>{email}</a><br />{site.address.join(', ')}.</p>
   </ContentPage>
 }

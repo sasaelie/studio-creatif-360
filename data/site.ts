@@ -13,14 +13,14 @@ export const site = {
   publicationDate: '21 août 2026',
 } as const
 
-// Le numéro international public peut être renseigné au déploiement.
-const configuredNumber = process.env.NEXT_PUBLIC_STUDIO_WHATSAPP_NUMBER?.trim()
-const digits = configuredNumber?.replace(/[\s()+.\-]/g, '')
-const hasWhatsApp = Boolean(digits && /^[1-9]\d{6,14}$/.test(digits))
-if (configuredNumber && !hasWhatsApp) {
-  console.error('[site.ts > workshopContact] Numéro WhatsApp international invalide ; valeur reçue :', configuredNumber)
+export function getEmailHref(email: string, subject?: string) {
+  // Un « ? » ou un « # » dans la partie locale appartient à l’adresse.
+  const recipient = encodeURIComponent(email).replace(/%40/g, '@')
+  return `mailto:${recipient}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
 }
 
-export const workshopContact = hasWhatsApp
-  ? { href: `https://wa.me/${digits}`, label: 'Poser une question sur WhatsApp' }
-  : { href: `mailto:${site.email}`, label: 'Poser une question par e-mail' }
+export function getWorkshopContact({ email, whatsapp }: { email: string; whatsapp: string }) {
+  return whatsapp
+    ? { href: `https://wa.me/${whatsapp}`, label: 'Poser une question sur WhatsApp' }
+    : { href: getEmailHref(email), label: 'Poser une question par e-mail' }
+}

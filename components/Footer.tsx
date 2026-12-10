@@ -3,9 +3,11 @@ import Container from './ui/Container'
 import styles from './Footer.module.css'
 import Link from 'next/link'
 import Brand from './ui/Brand'
-import { site } from '@/data/site'
+import { getEmailHref, getWorkshopContact, site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 
-export default function Footer() {
+export default async function Footer() {
+  const contact = await getPublicContact()
   return (
     <footer className={styles.footer}>
       <Container className={styles.layout}>
@@ -22,8 +24,10 @@ export default function Footer() {
           <h2 className={styles.heading}>Contact</h2>
           <address className={styles.contact}>
             {site.address.map(line => <span key={line}>{line}</span>)}
-            <a href={`mailto:${site.email}`} className={styles.link}>{site.email}</a>
+            <a href={getEmailHref(contact.email)} className={styles.link}>{contact.email}</a>
+            {contact.whatsapp && <span><a href={getWorkshopContact(contact).href} className={styles.link}>WhatsApp</a></span>}
           </address>
+          {contact.note && <p>{contact.note}</p>}
           <Link href="/localisation" className={styles.link}>Adresse et itinéraire</Link>
         </div>
         <div className={styles.legal}>
