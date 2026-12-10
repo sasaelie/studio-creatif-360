@@ -21,7 +21,6 @@
   }
   html { scroll-padding-top: max(7rem, calc(var(--site-header-height, 4.5rem) + 1rem)); }
   :focus-visible { outline: 3px solid #4E665B; outline-offset: 4px; }
-  footer :focus-visible { outline-color: #F4DFE3; }
   body:has(dialog[open]) { overflow: hidden; }
   h1, h2 {
     @apply font-manuscrite text-sauge-fonce;
@@ -31,6 +30,11 @@
 
 @layer components {
   .site-main { min-height: 100vh; }
+  .studio-home {
+    background: radial-gradient(ellipse 75% 34rem at 70% 0, rgb(237 201 212 / .75), transparent),
+      linear-gradient(to bottom, #f8f6f7 0, var(--studio-off-white) 58rem);
+  }
+  .studio-home h2 { font-family: var(--font-fraunces), Georgia, serif; color: #292629; }
   .error-panel { max-width: 48rem; margin: 8rem auto 3rem; padding: 1.5rem; }
   .error-panel h1 { font-size: 2.5rem; line-height: 1.2; }
   .error-panel p { margin-block: 1rem; }

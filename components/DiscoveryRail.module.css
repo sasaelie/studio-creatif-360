@@ -1,0 +1,135 @@
+.section {
+  --rail-gutter: max(clamp(1.25rem, 5vw, 5.5rem), calc((100% - 77rem) / 2));
+  --rail-gap: clamp(.85rem, 1.8vw, 1.5rem);
+  min-width: 0;
+  padding-block: 1.5rem clamp(3rem, 5vw, 5rem);
+  color: #2b292a;
+}
+
+.heading, .collections {
+  margin-inline: var(--rail-gutter);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+}
+
+.heading {
+  justify-content: space-between;
+  min-height: 2.75rem;
+  margin-bottom: .85rem;
+}
+
+.heading h2, .cardTitle {
+  font-family: var(--font-fraunces, Georgia), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.042em;
+  line-height: 1.1;
+  color: inherit;
+}
+
+.heading h2 {
+  font-size: clamp(1.9rem, 3.2vw, 3.3rem);
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  gap: .45rem;
+}
+
+.controls button {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  color: #294f44;
+  background: rgb(255 255 255 / .64);
+  border: 1px solid #94878e;
+  border-radius: 50%;
+}
+
+.controls button:not(:disabled):hover { background: #f0dae2; }
+.controls button:disabled { opacity: .42; cursor: default; }
+
+.track {
+  display: flex;
+  gap: var(--rail-gap);
+  list-style: none;
+  margin: 0;
+  padding: 1.1rem var(--rail-gutter) .75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--rail-gutter);
+  scrollbar-width: thin;
+  scrollbar-color: #b7a4ad transparent;
+}
+
+.track:focus-visible { outline-offset: -3px; }
+.item { flex: 0 0 min(78vw, 20rem); min-width: 0; scroll-snap-align: start; }
+.card { display: block; color: inherit; text-decoration: none; }
+.card:focus-visible { outline: 3px solid #4e665b; outline-offset: .3rem; border-radius: .9rem; }
+.card:focus-visible .cardTitle { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
+
+.picture {
+  aspect-ratio: 4 / 5;
+  padding: .25rem;
+  background: #f3e8ec;
+  border-radius: .9rem;
+}
+
+.picture > div, .picture img { height: 100%; }
+.picture img {
+  width: 100%;
+  object-fit: contain;
+  border: 0;
+  border-radius: .65rem;
+  box-shadow: none;
+}
+
+.item[data-emphasis='active'] .picture {
+  box-shadow: 0 0 0 1px #b397a3, 0 .28rem .72rem rgb(82 70 76 / .16);
+}
+.item[data-emphasis='quiet'] .picture img { filter: saturate(.68); }
+
+@media (hover: hover) {
+  .card:hover .cardTitle { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .picture { transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
+  .picture img { transition: filter 180ms ease-out; }
+  /* Le cadre entier grandit dans la marge du rail, pour conserver les quatre bords de l’affiche. */
+  .item[data-emphasis='active'] .picture { transform: scale(1.025); }
+}
+
+.category, .cardTitle { display: block; }
+.category {
+  margin: .85rem 0 .3rem;
+  font-size: .73rem;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: #7a435b;
+}
+
+.cardTitle { font-size: clamp(1.42rem, 2.1vw, 2.1rem); }
+.collections { margin-top: 1.05rem; column-gap: 1.6rem; }
+.collections a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: #294f44;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  text-decoration-thickness: 1px;
+}
+
+.collections svg { flex: none; }
+@media (min-width: 40rem) {
+  .item { flex-basis: clamp(15rem, 32vw, 20rem); }
+}

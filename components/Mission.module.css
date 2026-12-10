@@ -1,13 +1,103 @@
-.section { padding-block: clamp(2rem, 5vw, 4rem); }
-.layout { composes: panel from './ui/GlassSurface.module.css'; display: grid; gap: 1.5rem; align-items: center; padding: clamp(1.25rem, 3vw, 2rem); }
-.imageFrame { overflow: hidden; width: 100%; max-width: 20rem; margin-inline: auto; }
-.content { min-width: 0; }
-.content > * + * { margin-top: 1rem; }
-.title { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1.15; }
-.title a:hover { text-decoration: underline; text-underline-offset: .15em; }
-.content p > a { text-decoration: underline; text-underline-offset: .2em; }
-.description { color: #3c4a42; font-size: 1rem; }
-.benefits { display: grid; gap: .75rem; padding-top: .25rem; }
-.benefit { display: flex; align-items: center; gap: .75rem; }
-.check { flex: 0 0 auto; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: rgb(255 255 255 / .5); color: #354e42; font-weight: 700; }
-@media (min-width: 768px) { .layout { grid-template-columns: 1.2fr .8fr; gap: 2rem; } }
+.section {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.story {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 4rem);
+}
+
+.copy {
+  min-width: 0;
+  max-width: 52ch;
+  color: #3c4a42;
+}
+
+.title {
+  max-width: 16ch;
+  color: #354e42;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(2.15rem, 4.5vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+
+.copy p {
+  margin-top: 1rem;
+  line-height: 1.65;
+}
+
+.teacherLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  margin-top: .55rem;
+  color: #354e42;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #9daea5;
+  text-underline-offset: .25em;
+}
+
+.teacherLink:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
+.fiches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(.65rem, 2vw, 1.5rem);
+  width: 100%;
+  max-width: 29rem;
+  justify-self: center;
+}
+
+.fiche {
+  min-width: 0;
+}
+
+.fiche:nth-child(2) {
+  margin-top: clamp(1rem, 3vw, 2.5rem);
+}
+
+.fiche figcaption {
+  margin-top: .6rem;
+  color: #514846;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 48rem) {
+  .story {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .fiches { animation: entrer-dans-atelier linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+  .fiche {
+    transition: transform 200ms ease-out;
+  }
+  @media (hover: hover) {
+    .fiche:hover { transform: translateY(-.2rem); }
+  }
+  .teacherLink span {
+    transition: transform 160ms ease;
+  }
+
+  .teacherLink:is(:hover, :focus-visible) span {
+    transform: translateX(.2rem);
+  }
+}
+
+@keyframes entrer-dans-atelier {
+  from { transform: translateY(.5rem); }
+  to { transform: translateY(0); }
+}
