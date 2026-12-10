@@ -1,4 +1,5 @@
 import './globals.css'
+import { Fragment } from 'react'
 import { DM_Sans, Caveat, Fraunces } from 'next/font/google'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -43,7 +44,8 @@ export default function RootLayout({
         <a href="#contenu" className="skip-link">Aller au contenu</a>
         <Header />
         <main id="contenu" tabIndex={-1} className="site-main">
-          {children}
+          {/* La clé permet à React de reprendre la route sans monter une seconde fois le document. */}
+          <Fragment key="contenu-route">{children}</Fragment>
         </main>
         <Footer />
       </body>

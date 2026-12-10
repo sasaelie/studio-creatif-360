@@ -250,6 +250,13 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
 })
 
 test('les pages dédiées ont leurs métadonnées et une localisation structurée cohérente', async ({ page, request }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+  // Sur une connexion lente, le code des routes peut arriver après le HTML indexable.
+  await page.route('**/_next/static/chunks/app/error-*.js', async route => {
+    await new Promise(resolve => setTimeout(resolve, 300))
+    await route.continue()
+  })
   const sitemap = await (await request.get('/sitemap.xml')).text()
   const titles: string[] = []
   const descriptions: string[] = []
@@ -277,4 +284,5 @@ test('les pages dédiées ont leurs métadonnées et une localisation structuré
   const maps = new URL((await page.getByRole('link', { name: 'Préparer mon itinéraire dans Google Maps' }).getAttribute('href'))!)
   expect(maps.hostname).toBe('www.google.com')
   expect(maps.searchParams.get('destination')).toContain('Rue Sous les Vignes 8, boîte 1, 4100 Seraing')
+  expect(pageErrors).toEqual([])
 })
