@@ -3,6 +3,29 @@
   "date": "2026-12-15",
   "works": [
     {
+      "id": "table-atelier",
+      "revision": "b5baf2e24f879304501db06127323e119b085391",
+      "scope": "Essai de l’accueil sur feat/atelier-signature. La révision désigne le point de départ.",
+      "question": "Comment poser les cinq fiches sur la table sans masquer les outils ni éloigner les tarifs ?",
+      "contributions": [
+        {
+          "name": "Table fournie par le studio",
+          "rights": "Visuel fourni pour cet essai. Détourage par IA et conversion en WebP transparent.",
+          "effect": "Un décor fixe de 80 326 octets. Le plateau pivote en portrait quand la galerie fait moins de 33 rem. Les fiches restent à l’endroit.",
+          "proof": ["public/table-atelier.webp", "components/DiscoveryRail.module.css"]
+        },
+        {
+          "name": "Défilement et lisibilité",
+          "effect": "Les fiches défilent sur la partie libre du plateau. Les commandes restent hors des visuels et passent sous le titre en texte agrandi sur petit écran.",
+          "proof": ["app/Home.module.css", "components/DiscoveryRail.tsx", "tests/discovery-rail.spec.ts"]
+        }
+      ],
+      "limits": [
+        "Essai en émulation Chromium. Le poids du fichier ne prédit pas le temps de chargement sur un téléphone réel.",
+        "Les graduations du décor ont pu changer pendant le détourage. Aucun achat ni aucune réservation effectués."
+      ]
+    },
+    {
       "id": "echantillons-textiles",
       "revision": "95b154bdb626cf8196e3a1b17bbdd7267fa97806",
       "scope": "Aperçu de l’accueil sur feat/atelier-signature. La révision désigne l’état avant le retrait de l’aiguille.",

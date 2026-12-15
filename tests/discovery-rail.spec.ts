@@ -62,6 +62,41 @@ test('le titre et les fiches restent sobres et la matière est partagée', async
   }
 })
 
+test('la table de couture se charge une fois et laisse la fiche et ses commandes dégagées', async ({ page }) => {
+  const rail = page.locator('#fiches-atelier')
+  const image = rail.locator('[data-emphasis="active"] img')
+  await expect(image).toBeVisible()
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(resource => resource.name.endsWith('/table-atelier.webp')).length)).toBe(1)
+  const table = await page.request.get('/table-atelier.webp')
+  expect(table.ok()).toBe(true)
+  expect(table.headers()['content-type']).toContain('image/webp')
+  expect((await table.body()).length).toBeLessThan(100 * 1024)
+
+  const surface = await rail.boundingBox()
+  const frame = await image.boundingBox()
+  const next = await page.getByRole('button', { name: 'Fiche suivante' }).boundingBox()
+  if (!surface || !frame || !next) throw new Error('Une partie de la table est invisible.')
+  const portrait = surface.width < 528
+  expect(frame.width).toBeGreaterThan(surface.width * (portrait ? .5 : .29))
+  expect(frame.x).toBeGreaterThan(surface.x)
+  expect(frame.x + frame.width).toBeLessThan(surface.x + surface.width * (portrait ? .85 : .65))
+  expect(frame.y + frame.height).toBeLessThan(next.y)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+})
+
+test('la table de couture place les flèches sous le titre à 200 % sur petit écran', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
+  await page.evaluate(() => document.fonts.ready)
+  const title = await page.locator('#fiches-atelier').getByText('Coudre un chouchou').boundingBox()
+  const next = await page.getByRole('button', { name: 'Fiche suivante' }).boundingBox()
+  if (!title || !next) throw new Error('Titre ou commande introuvable en texte agrandi.')
+  expect(title.width).toBeGreaterThanOrEqual(280)
+  expect(title.y + title.height).toBeLessThanOrEqual(next.y)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
 test('le survol met en relief une seule fiche et un clic ouvre sa page', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const track = page.getByRole('list', { name: 'Fiches de l’atelier' })

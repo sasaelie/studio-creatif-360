@@ -108,7 +108,9 @@ export default function DiscoveryRail() {
                   if (event.currentTarget.matches(':focus-visible') && trackRef.current) centerCard(trackRef.current, index)
                 }}>
                 <div className={styles.picture}>
-                  <Illustration src={card.image} alt={card.imageAlt} sizes="(min-width: 600px) 380px, 64vw" priority={index === startIndex} />
+                  <Illustration src={card.image} alt={card.imageAlt}
+                    sizes="(min-width: 992px) min(19vw, 278px), (min-width: 528px) min(34vw, 287px), 57vw"
+                    priority={index === startIndex} />
                 </div>
                 <span className={styles.caption}>
                   <span className={styles.category}>{card.category}</span>
