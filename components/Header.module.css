@@ -1,14 +1,82 @@
-.header { composes: panel from './ui/GlassSurface.module.css'; position: fixed; inset: 0 0 auto; z-index: 50; border-radius: 0 0 1.25rem 1.25rem; padding-block: .8rem; transition: padding .2s, box-shadow .2s; container: site-header / inline-size; }
-.scrolled { padding-block: .5rem; box-shadow: var(--studio-header-shadow); }
-.layout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-.layout > :last-child { margin-inline-start: auto; }
-.logo { display: inline-flex; flex: 1 1 12rem; max-width: 100%; min-width: 0; container: site-header-brand / inline-size; }
+.header {
+  position: fixed;
+  inset: clamp(.5rem, 1.5vw, 1.5rem) 0 auto;
+  z-index: 50;
+  width: min(80rem, calc(100% - clamp(1.5rem, 8vw, 8rem)));
+  margin-inline: auto;
+  padding-block: .45rem;
+  color: #233e32;
+  background-color: #faf8f9;
+  border: 1px solid rgb(255 255 255 / .85);
+  border-radius: 1.15rem;
+  box-shadow: 0 6px 25px rgb(75 64 69 / .08);
+  container: site-header / inline-size;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header {
+    background-color: rgb(255 255 255 / .68);
+    -webkit-backdrop-filter: blur(19px);
+    backdrop-filter: blur(19px);
+  }
+}
+
+.scrolled { box-shadow: 0 6px 25px rgb(75 64 69 / .16); }
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding-inline: clamp(.6rem, 1.7vw, 1.4rem);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  max-width: 100%;
+  flex: 1 1 10rem;
+  border-radius: .4rem;
+  container: site-header-brand / inline-size;
+}
+
 .navigation { display: none; }
-.navigation a { display: inline-flex; align-items: center; min-height: 2.75rem; white-space: nowrap; }
-.navigation a:hover { text-decoration: underline; text-underline-offset: .2em; }
-@media (min-width: 1024px) { .navigation { display: flex; align-items: center; gap: 1.25rem; font-size: .875rem; font-weight: 600; } }
-/* Le seuil suit la taille du texte pour garder des liens lisibles lors du zoom. */
-@container site-header (max-width: 60em) {
+.navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
+.navigation a:last-child {
+  padding: .5rem 1.15rem;
+  border: 1px solid rgb(64 89 76 / .48);
+  color: #294b39;
+  background: rgb(255 255 255 / .38);
+}
+
+.header :is(a, button):focus-visible {
+  outline: 3px solid #354d41;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .navigation a:not(:last-child):hover { text-decoration: underline; text-underline-offset: .3em; }
+  .navigation a:last-child:hover { color: #fff; background: #355342; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header { transition: box-shadow .22s ease; }
+  .navigation a:last-child { transition: color .18s ease, background-color .18s ease; }
+}
+@media (min-width: 1024px) {
+  .navigation { display: flex; align-items: center; gap: clamp(.9rem, 1.8vw, 1.75rem); font-size: .9rem; font-weight: 550; }
+}
+/* Le menu compact dépend aussi de la place que prend le texte agrandi. */
+@container site-header (max-width: 56em) {
   .navigation { display: none; }
   .layout > :last-child { display: block; }
+}
+@container site-header (max-width: 13em) {
+  .logo { flex-basis: 100%; max-width: 8rem; }
 }

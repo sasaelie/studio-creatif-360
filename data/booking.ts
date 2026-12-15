@@ -1,5 +1,5 @@
 const scriptUrl = 'https://saas-booking-public-test.vercel.app/widget.js?v=4'
-const organization = 'moncoutire'
+const organization = 'studiocreatif360'
 const origin = new URL(scriptUrl).origin
 
 export const booking = {

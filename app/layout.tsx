@@ -1,5 +1,6 @@
 import './globals.css'
-import { DM_Sans, Caveat } from 'next/font/google'
+import { Fragment } from 'react'
+import { DM_Sans, Caveat, Fraunces } from 'next/font/google'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { site } from '@/data/site'
@@ -13,6 +14,13 @@ const dmSans = DM_Sans({
 const caveat = Caveat({
   subsets: ['latin'],
   variable: '--font-caveat',
+})
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  variable: '--font-fraunces',
+  preload: false,
 })
 
 export const metadata = {
@@ -29,14 +37,15 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" className={dmSans.variable + " " + caveat.variable}>
+    <html lang="fr" className={[dmSans.variable, caveat.variable, fraunces.variable].join(' ')}>
       <body className="font-sans">
         <OrganizationJsonLd />
         <div className="site-atmosphere" aria-hidden="true" />
         <a href="#contenu" className="skip-link">Aller au contenu</a>
         <Header />
         <main id="contenu" tabIndex={-1} className="site-main">
-          {children}
+          {/* La clé permet à React de reprendre la route sans monter une seconde fois le document. */}
+          <Fragment key="contenu-route">{children}</Fragment>
         </main>
         <Footer />
       </body>

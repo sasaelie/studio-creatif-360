@@ -1,12 +1,37 @@
-.section { padding-block: 7.5rem 2rem; }
-.content { min-width: 0; padding-block: .5rem; }
-.content > * + * { margin-top: 1.25rem; }
-.badge { display: inline-block; background: rgb(255 255 255 / .42); border: 1px solid rgb(255 255 255 / .75); color: #354e42; padding: .35rem .8rem; border-radius: 2rem; font-size: .8rem; font-weight: 700; }
-.title { max-width: 58rem; font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1.1; }
-.description { max-width: 52rem; color: #514841; font-size: clamp(1rem, 1.6vw, 1.15rem); }
-.actions { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: .25rem; }
-.actions a { flex: 0 1 auto; }
-.eyebrow { font-weight: 700; color: #65534f; }
-.online { max-width: 48rem; font-size: .95rem; }
-.online a { text-decoration: underline; text-underline-offset: .2em; }
-@media (min-width: 768px) { .section { padding-block: 9rem 2rem; } }
+.section {
+  padding: calc(var(--site-header-height, 4.5rem) + clamp(2.5rem, 5vw, 4.25rem)) 0 clamp(2rem, 4.5vw, 3.75rem);
+  text-align: center;
+}
+.content { max-width: 62rem; margin-inline: auto; }
+.title {
+  color: #282629;
+  font: 400 clamp(2.7rem, 7.5vw, 6.35rem)/.99 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.055em;
+}
+.title > span, .title em { display: block; }
+.title em { font-weight: 400; color: #795461; }
+.kicker {
+  margin-bottom: clamp(1rem, 2.2vw, 1.65rem);
+  font: 700 .78rem/1.5 var(--font-dm-sans), sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #4a524d;
+}
+.fees {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: clamp(1.25rem, 4vw, 3.5rem);
+  row-gap: .5rem;
+  margin: clamp(1.1rem, 2.5vw, 2rem) auto .35rem;
+}
+.fees div { display: flex; flex-wrap: wrap; gap: .15rem .45rem; align-items: baseline; justify-content: center; }
+.fees dt { font-weight: 600; }
+.fees dd { font-weight: 700; color: #294d3f; }
+.fees dd span { font-size: .88rem; font-weight: 400; color: #48454a; }
+.description { font-size: clamp(.95rem, 1.4vw, 1.05rem); color: #504a4d; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem 1.4rem; margin-top: 1.15rem; }
+.actions :global(.button-primary) { gap: .7rem; background: #294d3f; color: white; }
+.actions :global(.button-primary):hover { background: #203d32; }
+.question { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 600; color: #294d3f; text-decoration: underline; text-underline-offset: .24em; }
+@media (max-width: 370px) { .fees div { display: block; } }
