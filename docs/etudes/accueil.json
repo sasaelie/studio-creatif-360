@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "date": "2026-12-15",
+  "works": [
+    {
+      "id": "accueil-studio-01-03",
+      "revision": "a84b43dc525bbaa9e580dea5cfcf5676b7a41d47",
+      "artifact": "Accueil-StudioCreatif360.pdf",
+      "sha256": "737b10a6602882ba8408ec5061c9cbf089f5a235cb28eda9c0fb09f7f7dbd2d1",
+      "scope": "Étude statique du premier écran. La révision désigne le site de départ. Le PDF et son aperçu sont remis séparément au studio.",
+      "question": "En arrivant sur la page, peut-on trouver le prix de sa séance, poser une question et accéder aux dates sans faire défiler l’écran de 390 × 844 px ?",
+      "compositions": [
+        {
+          "id": "01",
+          "name": "L’atelier",
+          "observation": "Le titre place Seraing au premier plan. Les prix et les deux actions se lisent ensemble. Sur téléphone, il reste peu de place pour la fiche suivante.",
+          "tarifsYpx": [
+            311,
+            355
+          ],
+          "actionsYpx": [
+            377,
+            423
+          ]
+        },
+        {
+          "id": "02",
+          "name": "Les séances",
+          "observation": "Une ligne par public aide à repérer le tarif de sa séance. Sur téléphone, ce choix laisse moins de place aux illustrations.",
+          "tarifsYpx": [
+            294,
+            385
+          ],
+          "actionsYpx": [
+            402,
+            448
+          ]
+        },
+        {
+          "id": "03",
+          "name": "Le carnet",
+          "observation": "La fiche Jack prend la place d’une couverture. Elle montre l’esprit du studio, mais éloigne les boutons des tarifs sur téléphone.",
+          "tarifsYpx": [
+            286,
+            331
+          ],
+          "actionsYpx": [
+            763,
+            829
+          ]
+        }
+      ],
+      "contributions": [
+        {
+          "name": "Visuels de StudioCreatif360",
+          "kind": "ressource",
+          "status": "embarqué",
+          "effect": "Logo et fiches conservés dans leurs proportions.",
+          "proof": [
+            "public/logo-noir.png",
+            "public/mission-image.jpg",
+            "public/cours-tissu.jpg",
+            "public/blog-chouchou.jpg",
+            "public/cours-machine.jpg",
+            "public/blog-materiel.jpg"
+          ],
+          "rights": "Visuels du dépôt du studio réutilisés pour ses maquettes à sa demande. Aucun droit de réutilisation tiers accordé."
+        },
+        {
+          "name": "Fraunces et DM Sans",
+          "kind": "ressource",
+          "status": "embarqué",
+          "effect": "Essai de titres bordeaux et de texte courant brun sur le fond rose. Les mêmes familles servent aux six vues.",
+          "proof": [
+            "https://github.com/google/fonts/tree/main/ofl/fraunces",
+            "https://github.com/google/fonts/tree/main/ofl/dmsans",
+            "Contraste calculé sur le rose uni #EDC9D4 pour #710920 et #392F35. Le fond réel doit être contrôlé à l’intégration."
+          ],
+          "rights": "SIL Open Font License 1.1 pour les deux familles. Le document montre les caractères composés. Conserver les licences si les fichiers de polices sont distribués avec le site."
+        },
+        {
+          "name": "Atelier des Coupons",
+          "kind": "référence",
+          "status": "influence",
+          "effect": "Le parcours débutant permet de lire le tarif avant d’ouvrir une séance. Dans les trois compositions, le contact apparaît au même niveau de décision que l’accès aux dates.",
+          "proof": [
+            "https://atelierdescoupons.fr/collections/cours-debutant",
+            "https://atelierdescoupons.fr/products/tote-bag-double",
+            "https://atelierdescoupons.fr/pages/contact",
+            "Parcours observé dans Chromium à 390 × 844 px sans demande ni achat. Aucun élément graphique repris."
+          ]
+        },
+        {
+          "name": "W3C WAI, exemple de carrousel",
+          "kind": "référence",
+          "status": "influence",
+          "effect": "Les flèches restent visibles sur téléphone. Prévoir un défilement à la demande sans rotation automatique.",
+          "proof": [
+            "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/examples/carousel-1-prev-next/",
+            "Sur l’exemple en émulation mobile avec réduction des animations, le bouton suivant fait passer de la première à la deuxième diapositive sur six. Le PDF ne reproduit pas l’interaction."
+          ]
+        },
+        {
+          "name": "Playwright et Chromium",
+          "kind": "outil",
+          "status": "exécuté",
+          "effect": "Mesure des bords des tarifs et des actions par rapport au haut de l’écran en pixels CSS.",
+          "proof": [
+            "Chromium 156 et Playwright 1.65.0. Mesures DOM par getBoundingClientRect après chargement des polices et des images.",
+            "PDF de six pages. Les trois premières comparent les téléphones à 390 × 844 px, les trois dernières les ordinateurs à 1 440 × 900 px.",
+            "Sur la troisième proposition mobile, un chevauchement initial a été supprimé. La fiche se termine à 748 px et les actions commencent à 763 px.",
+            "Essai complémentaire sur la deuxième composition à 320 px avec un titre long. Le contact en ligne dépasse de 33 px. Un essai avec retour à la ligne tient en largeur, y compris à 200 % de taille de texte pour le titre, le paragraphe et les actions."
+          ]
+        }
+      ],
+      "limits": [
+        "Aucune réservation réelle, aucune mesure de conversion et aucun essai à l’aveugle.",
+        "La comparaison porte sur des compositions. Elle ne permet pas d’attribuer un gain à une police ou à un outil.",
+        "Vérifier le zoom du navigateur, les technologies d’assistance et les appareils réels sur la version qui sera intégrée."
+      ]
+    }
+  ]
+}
