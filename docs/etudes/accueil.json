@@ -3,6 +3,35 @@
   "date": "2026-12-15",
   "works": [
     {
+      "id": "coupon-tactile",
+      "revision": "491002f9af9c2697139233dbc8034fe58e25110d",
+      "scope": "Prototype isolé sur /essai-tissu, branche feat/coupon-tactile. La révision désigne le point de départ. Le studio souhaite essayer un seul coupon avant de choisir la disposition des cinq projets.",
+      "question": "Le tissu suit-il la main puis retrouve-t-il sa forme sans gêner le défilement ni ouvrir une page par erreur ?",
+      "contributions": [
+        {
+          "name": "Table, chouchou et trame du studio",
+          "effect": "Le visuel original reste un lien HTML. Les plis modifient la géométrie, les reflets et l’ombre sur le plateau. L’ouverture se joue une fois. Le défilement déplace la lumière.",
+          "proof": ["public/table-atelier.webp", "public/blog-chouchou.jpg", "public/satin-atelier.webp", "components/textile/FabricTable.tsx"]
+        },
+        {
+          "name": "Three.js 0.187.0 et simulation locale",
+          "source": "https://github.com/mrdoob/three.js/tree/r187",
+          "rights": "Licence MIT. Les types sont réservés au développement.",
+          "effect": "Le maillage contient 1 353 points. Les contraintes reprennent les longueurs du textile au repos. Les mises à jour s’arrêtent au repos et hors écran.",
+          "proof": ["components/textile/clothPhysics.ts", "components/textile/clothMaterial.ts", "components/textile/clothRenderer.ts", "components/textile/mountCloth.ts"]
+        },
+        {
+          "name": "Gestes, animation et accessibilité",
+          "effect": "Appui court pour ouvrir, glissement pour manipuler, balayage vertical pour lire la page. Le coin inférieur droit autorise aussi une traction verticale. La fiche statique reste accessible au clavier, en mouvement réduit ou sans WebGL.",
+          "proof": ["components/textile/clothGestures.ts", "components/textile/FabricTable.module.css", "tests/fabric-table.spec.ts"]
+        }
+      ],
+      "limits": [
+        "Le prototype est exclu de l’indexation. La route principale, le module de réservation et les autres projets restent inchangés.",
+        "Vérifications en émulation Chromium avec rendu logiciel. Le toucher, la cadence et la batterie sur téléphone physique restent à évaluer."
+      ]
+    },
+    {
       "id": "table-atelier",
       "revision": "b5baf2e24f879304501db06127323e119b085391",
       "scope": "Essai de l’accueil sur feat/atelier-signature. La révision désigne le point de départ.",
