@@ -8,7 +8,7 @@
   color: #233e32;
   background-color: #faf8f9;
   border: 1px solid rgb(255 255 255 / .85);
-  border-radius: 1.15rem;
+  border-radius: 2.4rem;
   box-shadow: 0 6px 25px rgb(75 64 69 / .08);
   container: site-header / inline-size;
 }
@@ -70,7 +70,9 @@
   .navigation a:last-child { transition: color .18s ease, background-color .18s ease; }
 }
 @media (min-width: 1024px) {
-  .navigation { display: flex; align-items: center; gap: clamp(.9rem, 1.8vw, 1.75rem); font-size: .9rem; font-weight: 550; }
+  .header { padding-block: .72rem; }
+  .navigation { display: flex; align-items: center; gap: clamp(.9rem, 2.3vw, 2.35rem); font-size: .94rem; font-weight: 550; }
+  .navigation a:last-child { gap: .55rem; margin-left: clamp(0rem, 7vw - 4.7rem, 2rem); }
 }
 /* Le menu compact dépend aussi de la place que prend le texte agrandi. */
 @container site-header (max-width: 56em) {

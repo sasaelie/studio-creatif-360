@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import Link from 'next/link'
-import { navigation, reservationHref } from '@/data/navigation'
+import { navigation } from '@/data/navigation'
+import { Menu } from 'lucide-react'
 import styles from './MobileMenu.module.css'
 
 export default function MobileMenu() {
@@ -60,7 +61,9 @@ export default function MobileMenu() {
   }, [])
 
   return <div className={styles.mobile}>
-    <button type="button" className={styles.trigger} aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog" onClick={openMenu}>Menu</button>
+    <button type="button" className={styles.trigger} aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog" onClick={openMenu}>
+      Menu <Menu size={19} aria-hidden="true" />
+    </button>
     <dialog ref={dialogRef} id="mobile-menu" aria-labelledby="mobile-menu-title" className={styles.dialog} onKeyDown={keepFocusInMenu} onClose={() => setOpen(false)} onClick={event => {
       if (event.target === event.currentTarget) closeMenu()
     }}>
@@ -71,7 +74,7 @@ export default function MobileMenu() {
         </div>
         <nav aria-label="Navigation mobile" className={styles.links}>
           {navigation.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>)}
-          <Link prefetch={false} href={reservationHref} className="button-primary" onClick={closeMenu}>Réserver</Link>
+          <Link prefetch={false} href="/#programme" className="button-primary" onClick={closeMenu}>Réserver</Link>
         </nav>
       </div>
     </dialog>

@@ -22,12 +22,13 @@ const availableCards: DiscoveryCard[] = [
     category: 'Cours en ligne', title, href, image, imageAlt,
   })),
   ...articles.map(({ id, title, image, imageAlt }) => ({
-    category: 'Le blog', title, href: `/blog/${id}`, image, imageAlt,
+    category: 'Le blog', title: id === 'chouchou' ? 'Coudre un chouchou' : title,
+    href: `/blog/${id}`, image, imageAlt,
   })),
 ]
 
-// L’ordre éditorial alterne les rubriques indépendamment de celui des catalogues.
-const featuredPages = [reservationHref, '/cours/tissu', '/blog/chouchou', '/cours/machine', '/blog/materiel']
+export const openingProject = '/blog/chouchou'
+const featuredPages = [reservationHref, '/cours/machine', openingProject, '/cours/tissu', '/blog/materiel']
 
 export const discoveryCards = featuredPages.flatMap(function findFeaturedCard(href) {
   const card = availableCards.find(candidate => candidate.href === href)

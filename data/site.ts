@@ -9,6 +9,7 @@ export const site = {
   countryCode: 'BE',
   groupCapacity: 5,
   workshopFee: { child: 20, adult: 30 },
+  workshopHours: { child: 2, adult: 3 },
   companyNumber: '1041.458.712',
   publicationDate: '21 août 2026',
 } as const

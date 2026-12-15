@@ -31,10 +31,14 @@
 @layer components {
   .site-main { min-height: 100vh; }
   .studio-home {
-    background: radial-gradient(ellipse 75% 34rem at 70% 0, rgb(237 201 212 / .75), transparent),
-      linear-gradient(to bottom, #f8f6f7 0, var(--studio-off-white) 58rem);
+    --ink: #31272e;
+    --wine: #790f2b;
+    --pine: #204d40;
+    --seam: rgb(103 54 74 / .22);
+    background: var(--studio-off-white);
+    color: var(--ink);
   }
-  .studio-home h2 { font-family: var(--font-fraunces), Georgia, serif; color: #292629; }
+  .studio-home h2 { font-family: var(--font-fraunces), Georgia, serif; color: var(--ink); letter-spacing: -.045em; }
   .error-panel { max-width: 48rem; margin: 8rem auto 3rem; padding: 1.5rem; }
   .error-panel h1 { font-size: 2.5rem; line-height: 1.2; }
   .error-panel p { margin-block: 1rem; }

@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { discoveryCards } from '@/data/discovery'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { discoveryCards, openingProject } from '@/data/discovery'
 import Illustration from './ui/Illustration'
 import styles from './DiscoveryRail.module.css'
+
+const startIndex = Math.max(0, discoveryCards.findIndex(card => card.href === openingProject))
 
 function getSnapOffsets(track: HTMLUListElement) {
   const firstItem = track.firstElementChild
@@ -14,81 +16,63 @@ function getSnapOffsets(track: HTMLUListElement) {
   return Array.from(track.children, item => item.getBoundingClientRect().left - origin)
 }
 
-function getCardHref(target: EventTarget | null) {
-  return target instanceof Element ? target.closest('a')?.getAttribute('href') ?? null : null
+function centerCard(track: HTMLUListElement, index: number, animate = false) {
+  const offset = getSnapOffsets(track)[index]
+  if (offset === undefined) {
+    console.error('[DiscoveryRail.tsx > centerCard] Fiche introuvable pour la position reçue :', index)
+    return
+  }
+  const smooth = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  track.scrollTo({ left: offset, behavior: smooth ? 'smooth' : 'instant' })
 }
 
 export default function DiscoveryRail() {
   const trackRef = useRef<HTMLUListElement>(null)
-  const [canGoBack, setCanGoBack] = useState(false)
-  const [canGoForward, setCanGoForward] = useState(false)
-  const [pointerHref, setPointerHref] = useState<string | null>(null)
-  const [focusHref, setFocusHref] = useState<string | null>(null)
-  const [snappedHref, setSnappedHref] = useState<string | null>(null)
-  const activeHref = pointerHref ?? focusHref ?? snappedHref
+  const [selected, setSelected] = useState(startIndex)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const track = trackRef.current
     if (!track) {
       console.error('[DiscoveryRail.tsx > observeTrack] Liste des fiches introuvable ; valeur reçue :', track)
       return
     }
 
-    const touchLayout = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 40rem)')
     function updateTrack() {
       if (!track) return
-      // Le défilement peut se terminer sur une fraction de pixel selon le zoom.
-      const maxScroll = track.scrollWidth - track.clientWidth
-      const left = track.scrollLeft
-      setCanGoBack(left > 1)
-      setCanGoForward(left < maxScroll - 1)
-      if (!touchLayout.matches) {
-        setSnappedHref(null)
-        return
-      }
-
       const offsets = getSnapOffsets(track)
-      // La dernière fiche peut être entièrement visible avant que son bord atteigne le point d’accrochage.
-      const index = maxScroll > 1 && left >= maxScroll - 1 ? offsets.length - 1 : offsets.reduce(
-        (closest, offset, i) => Math.abs(offset - left) < Math.abs(offsets[closest] - left) ? i : closest, 0,
-      )
-      setSnappedHref(discoveryCards[index]?.href ?? null)
+      const left = track.scrollLeft
+      setSelected(offsets.reduce((nearest, offset, i) =>
+        Math.abs(offset - left) < Math.abs(offsets[nearest] - left) ? i : nearest, 0))
     }
 
+    // Avant l'hydratation, le CSS place la même fiche au centre sans bloquer la page.
+    track.removeAttribute('data-initial')
+    centerCard(track, startIndex)
     updateTrack()
     track.addEventListener('scroll', updateTrack, { passive: true })
     const observer = new ResizeObserver(updateTrack)
     observer.observe(track)
     if (track.firstElementChild) observer.observe(track.firstElementChild)
-    touchLayout.addEventListener('change', updateTrack)
     return () => {
       track.removeEventListener('scroll', updateTrack)
       observer.disconnect()
-      touchLayout.removeEventListener('change', updateTrack)
     }
   }, [])
 
   function moveTrack(direction: 'previous' | 'next') {
     const track = trackRef.current
-    const positions = track ? getSnapOffsets(track) : []
-    if (!track || !positions.length) {
-      console.error('[DiscoveryRail.tsx > moveTrack] Défilement sans fiche ; direction reçue :', direction)
+    if (!track) {
+      console.error('[DiscoveryRail.tsx > moveTrack] Liste absente pour la direction reçue :', direction)
       return
     }
-
-    const forward = direction === 'next'
-    const target = forward
-      ? positions.find(left => left > track.scrollLeft + 1)
-      : positions.reverse().find(left => left < track.scrollLeft - 1)
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    track.scrollTo({ left: target ?? (forward ? track.scrollWidth : 0), behavior: reduceMotion ? 'auto' : 'smooth' })
+    const index = selected + (direction === 'next' ? 1 : -1)
+    if (discoveryCards[index]) centerCard(track, index, true)
   }
 
   function handleTrackKey(event: KeyboardEvent<HTMLUListElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
-    setPointerHref(null)
     const forward = event.key === 'ArrowRight'
     const activeLink = event.target instanceof Element ? event.target.closest('a') : null
     if (!activeLink) {
@@ -96,7 +80,6 @@ export default function DiscoveryRail() {
       return
     }
     // Garder le lien actif à l’écran pour que la touche Entrée ouvre bien la fiche visible.
-    setFocusHref(activeLink.getAttribute('href'))
     const item = activeLink.closest('li')
     const adjacent = forward ? item?.nextElementSibling : item?.previousElementSibling
     adjacent?.querySelector('a')?.focus()
@@ -104,54 +87,44 @@ export default function DiscoveryRail() {
 
   return (
     <section className={styles.section} aria-labelledby="titre-exploration">
-      <div className={styles.heading}>
-        <h2 id="titre-exploration">Explorer l’atelier</h2>
-        {(canGoBack || canGoForward) && (
-          <div className={styles.controls}>
-            <button type="button" aria-label="Fiche précédente" aria-controls="fiches-atelier" disabled={!canGoBack} onClick={() => moveTrack('previous')}>
-              <ArrowLeft aria-hidden="true" size={18} />
-            </button>
-            <button type="button" aria-label="Fiche suivante" aria-controls="fiches-atelier" disabled={!canGoForward} onClick={() => moveTrack('next')}>
-              <ArrowRight aria-hidden="true" size={18} />
-            </button>
-          </div>
-        )}
+      <h2 id="titre-exploration" className="sr-only">Explorer l’atelier</h2>
+      <div className={styles.gallery}>
+        <div className={styles.controls}>
+          <button type="button" aria-label="Fiche précédente" aria-controls="fiches-atelier" disabled={selected === 0} onClick={() => moveTrack('previous')}>
+            <ArrowLeft aria-hidden="true" size={20} />
+          </button>
+          <button type="button" aria-label="Fiche suivante" aria-controls="fiches-atelier" disabled={selected === discoveryCards.length - 1} onClick={() => moveTrack('next')}>
+            <ArrowRight aria-hidden="true" size={20} />
+          </button>
+        </div>
+        <ul className={styles.track} id="fiches-atelier" aria-label="Fiches de l’atelier" ref={trackRef} tabIndex={0}
+          data-initial="" style={{ '--start': startIndex } as CSSProperties} onKeyDown={handleTrackKey}>
+          {discoveryCards.map((card, index) => (
+            <li className={styles.item} key={card.href} data-emphasis={index === selected ? 'active' : 'quiet'}
+              data-distant={Math.abs(index - selected) > 1 || undefined}
+              data-side={index < selected ? 'left' : index > selected ? 'right' : undefined}>
+              <Link href={card.href} className={styles.card} aria-label={card.category + ' · ' + card.title}
+                onFocus={event => {
+                  if (event.currentTarget.matches(':focus-visible') && trackRef.current) centerCard(trackRef.current, index)
+                }}>
+                <div className={styles.picture}>
+                  <Illustration src={card.image} alt={card.imageAlt} sizes="(min-width: 600px) 380px, 64vw" priority={index === startIndex} />
+                </div>
+                <span className={styles.caption}>
+                  <span className={styles.category}>
+                    <span aria-hidden="true">{String(index + 1).padStart(2, '0')} / {String(discoveryCards.length).padStart(2, '0')}</span>
+                    {card.category}
+                  </span>
+                  <span className={styles.cardTitle}>{card.title} <ArrowUpRight aria-hidden="true" size={18} /></span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          Fiche {selected + 1} sur {discoveryCards.length}. {discoveryCards[selected]?.title}
+        </span>
       </div>
-      <ul className={styles.track} id="fiches-atelier" aria-label="Fiches de l’atelier" ref={trackRef} tabIndex={0}
-        onKeyDown={handleTrackKey}
-        onFocus={event => {
-          if (event.target.matches(':focus-visible')) {
-            setPointerHref(null)
-            setFocusHref(getCardHref(event.target))
-          }
-        }}
-        onBlur={() => setFocusHref(null)}
-        onPointerMove={event => {
-          if (event.pointerType === 'mouse' || event.pointerType === 'pen') setPointerHref(getCardHref(event.target))
-        }}
-        onPointerDown={event => {
-          if (event.button !== 0) return
-          setFocusHref(null)
-          setPointerHref(getCardHref(event.target))
-        }}
-        onPointerUp={event => {
-          if (event.pointerType !== 'mouse') setPointerHref(null)
-        }}
-        onPointerCancel={() => setPointerHref(null)}
-        onPointerLeave={() => setPointerHref(null)}
-      >
-        {discoveryCards.map(card => (
-          <li className={styles.item} key={card.href} data-emphasis={activeHref ? (card.href === activeHref ? 'active' : 'quiet') : undefined}>
-            <Link href={card.href} className={styles.card}>
-              <div className={styles.picture}>
-                <Illustration src={card.image} alt={card.imageAlt} sizes="(min-width: 1000px) 20rem, (min-width: 640px) 36vw, 78vw" />
-              </div>
-              <span className={styles.category}>{card.category}</span>
-              <span className={styles.cardTitle}>{card.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
       <div className={styles.collections}>
         <Link id="cours" href="/cours">Découvrir les cours <ArrowRight aria-hidden="true" size={16} /></Link>
         <Link id="blog" href="/blog">Tous les articles <ArrowRight aria-hidden="true" size={16} /></Link>

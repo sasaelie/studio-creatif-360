@@ -10,7 +10,7 @@ export default function Mission() {
       <Container narrow>
         <article className={styles.story}>
           <div className={styles.copy}>
-            <h2 id="titre-mission" className={styles.title}>Une chute de tissu pour se lancer</h2>
+            <h2 id="titre-mission" className={styles.title}>De l’imagination <em>à la création.</em></h2>
             <p>
               Vous hésitez à appuyer sur la pédale ? Prenez une chute de coton et tracez une ligne
               à la craie. Piquez doucement en suivant le trait. Si la couture dévie, tracez une
@@ -27,17 +27,9 @@ export default function Mission() {
           <div className={styles.fiches}>
             <figure className={styles.fiche}>
               <Illustration
-                src="/mission-image.jpg"
-                alt="Fiche du studio sur les premiers essais à la machine Jack et les fils qui s’emmêlent."
-                sizes="(min-width: 768px) 220px, (min-width: 480px) 200px, 43vw"
-              />
-              <figcaption>Les premiers points à la machine.</figcaption>
-            </figure>
-            <figure className={styles.fiche}>
-              <Illustration
                 src="/cours-patron.jpg"
                 alt="Fiche du studio illustrant les repères d’un patron posé sur du tissu rose."
-                sizes="(min-width: 768px) 220px, (min-width: 480px) 200px, 43vw"
+                sizes="(min-width: 480px) 320px, 80vw"
               />
               <figcaption>Du patron aux premières pièces de tissu.</figcaption>
             </figure>

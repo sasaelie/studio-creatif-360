@@ -75,11 +75,14 @@ test('les tarifs, le contact et les destinations du bandeau sont disponibles san
   try {
     await page.goto('/')
     const title = page.getByRole('heading', { level: 1 })
-    await expect(title).toContainText(/cours de couture pour débutants à Seraing/i)
+    await expect(title).toContainText(/cours de couture à Seraing/i)
     const hero = page.getByRole('main').locator('section').filter({ has: title })
     await expect(hero).toContainText(/enfants[^€]{0,40}20\s*€/i)
     await expect(hero).toContainText(/adultes[^€]{0,40}30\s*€/i)
-    const bookingLink = hero.getByRole('link', { name: 'Réserver un atelier', exact: true })
+    await expect(hero).toContainText(/débutants/i)
+    await expect(hero.locator('dl > div').first()).toContainText('2 h')
+    await expect(hero.locator('dl > div').last()).toContainText('3 h')
+    const bookingLink = hero.getByRole('link', { name: 'Voir les séances', exact: true })
     await expect(bookingLink).toHaveAttribute('href', '#programme')
     const contactLink = hero.locator('a[href^="mailto:"], a[href^="https://wa.me/"]')
     await expect(contactLink).toBeVisible()
@@ -92,7 +95,12 @@ test('les tarifs, le contact et les destinations du bandeau sont disponibles san
       await expect(card).toHaveAccessibleName(/\S/)
       await expect(card.locator('img')).toHaveCount(1)
     }
-    const sections = [hero, rail, page.locator('#programme'), page.locator('#mission'), page.locator('#questions')]
+    const sections = [hero, page.locator('#programme'), page.locator('#mission'), page.locator('#questions')]
+    const galleryBox = await rail.boundingBox()
+    const offerBox = await hero.boundingBox()
+    expect(await rail.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(await page.locator('#programme').evaluate(el => el.getBoundingClientRect().top))
+    if (page.viewportSize()!.width < 992) expect(galleryBox!.y).toBeGreaterThan(offerBox!.y)
+    else expect(galleryBox!.x).toBeGreaterThanOrEqual(offerBox!.x + offerBox!.width - 1)
     const tops = await Promise.all(sections.map(section => section.evaluate(element => element.getBoundingClientRect().top)))
     for (let index = 1; index < tops.length; index++) expect(tops[index]).toBeGreaterThan(tops[index - 1])
     await bookingLink.click()
@@ -100,6 +108,18 @@ test('les tarifs, le contact et les destinations du bandeau sont disponibles san
     await expect(page.locator('#programme a[data-booking-fallback]')).toBeVisible()
   } finally {
     await page.close()
+  }
+})
+
+test('les tarifs et les deux actions se lisent sans défiler sur téléphone', async ({ page }) => {
+  for (const [width, height] of [[320, 640], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    const offer = page.locator('section').filter({ has: page.locator('h1') })
+    await expect(offer.locator('dl')).toBeInViewport({ ratio: 1 })
+    await expect(offer.getByRole('link', { name: 'Voir les séances' })).toBeInViewport({ ratio: 1 })
+    await expect(offer.getByRole('link', { name: /question/i })).toBeInViewport({ ratio: 1 })
   }
 })
 
@@ -119,14 +139,20 @@ test('le bandeau se parcourt au clavier et donne accès aux collections', async 
   const strip = rail.getByLabel('Fiches de l’atelier', { exact: true })
   const previous = rail.getByRole('button', { name: 'Fiche précédente', exact: true })
   const next = rail.getByRole('button', { name: 'Fiche suivante', exact: true })
-  await expect(previous).toBeDisabled()
+  await expect(strip.locator('[data-emphasis="active"] a')).toHaveAttribute('href', '/blog/chouchou')
+  const start = await strip.evaluate(element => element.scrollLeft)
+  await expect(previous).toBeEnabled()
   await expect(next).toBeEnabled()
   await next.focus()
   await page.keyboard.press('Enter')
-  await expect.poll(() => strip.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+  await expect.poll(() => strip.evaluate(element => element.scrollLeft)).toBeGreaterThan(start)
+  await expect(strip.locator('[data-emphasis="active"] a')).toHaveAttribute('href', '/cours/tissu')
   await expect(previous).toBeEnabled()
   await previous.focus()
   await page.keyboard.press('Space')
+  await expect(strip.locator('[data-emphasis="active"] a')).toHaveAttribute('href', '/blog/chouchou')
+  await previous.click()
+  await previous.click()
   await expect.poll(() => strip.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(1)
   await expect(previous).toBeDisabled()
 

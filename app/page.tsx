@@ -3,6 +3,7 @@ import Mission from '@/components/Mission'
 import Programs from '@/components/Programs'
 import DiscoveryRail from '@/components/DiscoveryRail'
 import Faq from '@/components/Faq'
+import styles from './Home.module.css'
 
 export const metadata = {
   title: { absolute: 'Cours de couture débutants à Seraing | StudioCreatif360' },
@@ -13,8 +14,10 @@ export const metadata = {
 export default function Home() {
   return (
     <div className="studio-home">
-      <Hero />
-      <DiscoveryRail />
+      <div className={styles.opening}>
+        <Hero />
+        <DiscoveryRail />
+      </div>
       <Programs />
       <Mission />
       <Faq />

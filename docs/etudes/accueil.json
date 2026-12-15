@@ -3,6 +3,28 @@
   "date": "2026-12-15",
   "works": [
     {
+      "id": "atelier-signature",
+      "revision": "d2a66ae21acb1e6cdee386ffee6124b342a14e56",
+      "scope": "Aperçu de l’accueil sur feat/atelier-signature. La révision désigne le point de départ.",
+      "question": "Peut-on comparer les séances, contacter le studio et parcourir les projets sur le premier écran mobile ?",
+      "contributions": [
+        {
+          "name": "Directions A, B et C de StudioCreatif360",
+          "effect": "Titre local en Fraunces et fil dessiné, tarifs avec durées, fiches originales en éventail. Le récit présente la devise et une seule autre fiche.",
+          "proof": ["components/Hero.tsx", "components/ui/Thread.tsx", "components/DiscoveryRail.tsx", "components/Mission.tsx"]
+        },
+        {
+          "name": "Défilement natif et commandes alternatives",
+          "effect": "Les fiches restent des liens HTML. L’accrochage se fait au centre. Les commandes et le clavier permettent de parcourir les fiches sans geste tactile.",
+          "proof": ["components/DiscoveryRail.module.css", "tests/discovery-rail.spec.ts", "tests/site.spec.ts"]
+        }
+      ],
+      "limits": [
+        "Vérifications en émulation Chromium. Le module externe reste celui de démonstration. Les tests de parcours utilisent un double local.",
+        "Aucune mesure de conversion, de positionnement Google ou de réservation réelle."
+      ]
+    },
+    {
       "id": "accueil-studio-01-03",
       "revision": "a84b43dc525bbaa9e580dea5cfcf5676b7a41d47",
       "artifact": "Accueil-StudioCreatif360.pdf",

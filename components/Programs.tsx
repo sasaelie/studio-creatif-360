@@ -9,8 +9,8 @@ export default async function Programs() {
     <section id="programme" aria-labelledby="titre-reservation" className={styles.section}>
       <Container narrow>
         <div className={styles.heading}>
-          <h2 id="titre-reservation">Choisissez votre séance</h2>
-          <p>Les dates et les places disponibles s’affichent lorsque vous sélectionnez un atelier.</p>
+          <h2 id="titre-reservation">Les séances à Seraing</h2>
+          <p>Sélectionnez un atelier pour voir les dates et les places disponibles.</p>
         </div>
         <BookingWidget email={email} />
       </Container>

@@ -1,4 +1,5 @@
-import Container from './ui/Container'
+import { ArrowDown, Mail, MessageCircle } from 'lucide-react'
+import Thread from './ui/Thread'
 import styles from './Hero.module.css'
 import { getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
@@ -7,24 +8,35 @@ export default async function Hero() {
   const workshopContact = getWorkshopContact(await getPublicContact())
   return (
     <section className={styles.section}>
-      <Container narrow>
-        <div className={styles.content}>
-          <h1 className={styles.title}>
-            <span className={styles.kicker}>Cours de couture pour débutants à Seraing</span>
-            <span>De l’imagination</span>
-            <em>à la création.</em>
-          </h1>
-          <dl className={styles.fees} aria-label="Tarifs des cours en atelier">
-            <div><dt>Enfants</dt><dd>{site.workshopFee.child} € <span>/ séance</span></dd></div>
-            <div><dt>Adultes</dt><dd>{site.workshopFee.adult} € <span>/ séance</span></dd></div>
-          </dl>
-          <p className={styles.description}>Près de Liège, en petits groupes de {site.groupCapacity} personnes maximum.</p>
-          <div className={styles.actions}>
-            <a href="#programme" className="button-primary">Réserver un atelier <span aria-hidden="true">↓</span></a>
-            <a href={workshopContact.href} className={styles.question}>{workshopContact.label}</a>
+      <p className={styles.kicker}>Débutants <span>·</span> Près de Liège</p>
+      <h1 className={styles.title}>
+        Cours de couture <em>à Seraing.<Thread /></em>
+      </h1>
+      <p className={styles.description}>
+        Apprenez à votre rythme avec Alyssia, par groupes de {site.groupCapacity} personnes maximum.
+      </p>
+      <div className={styles.details}>
+        <p className={styles.label} id="tarifs">Tarifs par séance</p>
+        <dl aria-labelledby="tarifs" className={styles.fees}>
+          <div>
+            <dt>Enfants</dt>
+            <dd>{site.workshopHours.child} h</dd>
+            <dd>{site.workshopFee.child} €</dd>
           </div>
+          <div>
+            <dt>Adultes</dt>
+            <dd>{site.workshopHours.adult} h</dd>
+            <dd>{site.workshopFee.adult} €</dd>
+          </div>
+        </dl>
+        <div className={styles.actions}>
+          <a href="#programme" className={styles.book}>Voir les séances <ArrowDown size={18} aria-hidden="true" /></a>
+          <a href={workshopContact.href} aria-label={workshopContact.label} className={styles.question}>
+            {workshopContact.href.startsWith('mailto:') ? <Mail size={18} aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />}
+            Poser une question
+          </a>
         </div>
-      </Container>
+      </div>
     </section>
   )
 }

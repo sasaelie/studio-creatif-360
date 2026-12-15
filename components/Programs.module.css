@@ -1,4 +1,4 @@
-.section { padding-block: clamp(1.7rem, 4vw, 3.75rem); background: #f3e7ec; }
-.heading { margin-bottom: 1.25rem; }
+.section { padding-block: clamp(2.2rem, 5vw, 4rem); background: linear-gradient(#fff, #f7f7f7); }
+.heading { margin-bottom: 1.55rem; text-align: center; text-wrap: balance; }
 .heading h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1.12; letter-spacing: -.04em; }
 .heading p { margin-top: .5rem; color: #4c494a; }

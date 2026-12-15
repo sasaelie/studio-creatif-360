@@ -2,7 +2,8 @@
 import { useRef } from 'react'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useHeaderHeight } from '@/hooks/useHeaderHeight'
-import { navigation, reservationHref } from '@/data/navigation'
+import { navigation } from '@/data/navigation'
+import { ArrowDown } from 'lucide-react'
 import Container from './ui/Container'
 import MobileMenu from './navigation/MobileMenu'
 import styles from './Header.module.css'
@@ -22,7 +23,7 @@ export default function Header() {
         </Link>
         <nav aria-label="Navigation principale" className={styles.navigation}>
           {navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-          <Link prefetch={false} href={reservationHref} className="button-primary">Réserver</Link>
+          <Link prefetch={false} href="/#programme" className="button-primary">Voir les séances <ArrowDown size={16} aria-hidden="true" /></Link>
         </nav>
         <MobileMenu />
       </Container>

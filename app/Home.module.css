@@ -1,0 +1,24 @@
+.opening {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.65rem;
+  padding: calc(var(--site-header-height, 4.5rem) + 2.45rem) 0 2.2rem;
+  background:
+    radial-gradient(ellipse 80% 34% at 100% 11%, #edc9d4, transparent),
+    radial-gradient(ellipse 100% 36% at 6% 85%, #f1d5df, transparent),
+    linear-gradient(158deg, #fcf1f3, #f7f7f7 49%, #f6e8ed);
+}
+
+@media (min-width: 62rem) {
+  .opening {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    min-height: min(100svh, 65rem);
+    padding: calc(var(--site-header-height, 4.5rem) + 3.75rem) max(0px, (100% - 93rem) / 2) 3.5rem;
+    background:
+      radial-gradient(ellipse 51% 65% at 86% 28%, var(--studio-powder-pink), transparent),
+      radial-gradient(ellipse 45% 45% at 8% 100%, #f4dce4, transparent),
+      linear-gradient(124deg, #fcf1f4, #f7f7f7 49%, #f9e9ee);
+  }
+}

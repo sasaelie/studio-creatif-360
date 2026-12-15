@@ -1,5 +1,6 @@
 .section {
   padding-block: clamp(3rem, 7vw, 6rem);
+  background: radial-gradient(ellipse at 82% 55%, #f0ced9, transparent 63%);
 }
 
 .story {
@@ -16,15 +17,16 @@
 
 .title {
   max-width: 16ch;
-  color: #354e42;
+  color: var(--ink);
   font-family: var(--font-fraunces), Georgia, serif;
   font-size: clamp(2.15rem, 4.5vw, 3.75rem);
-  font-weight: 500;
+  font-weight: 420;
   letter-spacing: -.035em;
   line-height: 1.07;
   text-wrap: balance;
 }
 
+.title em { color: var(--wine); }
 .copy p {
   margin-top: 1rem;
   line-height: 1.65;
@@ -49,11 +51,8 @@
 
 .fiches {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(.65rem, 2vw, 1.5rem);
-  width: 100%;
-  max-width: 29rem;
+  width: min(80vw, 20rem);
+  text-align: center;
   justify-self: center;
 }
 
@@ -61,12 +60,10 @@
   min-width: 0;
 }
 
-.fiche:nth-child(2) {
-  margin-top: clamp(1rem, 3vw, 2.5rem);
-}
+.fiche img { rotate: 3deg; border: 4px solid white; }
 
 .fiche figcaption {
-  margin-top: .6rem;
+  margin-top: 1.45rem;
   color: #514846;
   font-size: .82rem;
   line-height: 1.45;
