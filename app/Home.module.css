@@ -1,4 +1,6 @@
 .opening {
+  position: relative;
+  isolation: isolate;
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr);
@@ -8,6 +10,19 @@
     radial-gradient(ellipse 80% 34% at 100% 11%, #edc9d4, transparent),
     radial-gradient(ellipse 100% 36% at 6% 85%, #f1d5df, transparent),
     linear-gradient(158deg, #fcf1f3, #f7f7f7 49%, #f6e8ed);
+}
+
+/* La trame reste sous les textes et laisse le défilement natif au navigateur. */
+.opening::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, #865d7009 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, #ffffff50 0 1px, transparent 1px 3px);
+  opacity: .46;
 }
 
 @media (min-width: 62rem) {

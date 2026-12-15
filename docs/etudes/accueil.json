@@ -3,6 +3,34 @@
   "date": "2026-12-15",
   "works": [
     {
+      "id": "echantillons-textiles",
+      "revision": "95b154bdb626cf8196e3a1b17bbdd7267fa97806",
+      "scope": "Aperçu de l’accueil sur feat/atelier-signature. La révision désigne l’état avant le retrait de l’aiguille.",
+      "question": "Comment évoquer une pièce de tissu à plat sans animer les plis en permanence ?",
+      "contributions": [
+        {
+          "name": "Silk Folds, Taste Skill 2.5.1",
+          "source": "https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/assets/effects/silk-folds",
+          "rights": "Logiciel sous licence MIT. Seul le rendu fixe original est distribué.",
+          "effect": "Une texture WebP commune aux fiches, réalisée hors ligne. Le reflet varie au contact ou au survol. Aucun moteur WebGL ajouté au site.",
+          "render": { "width": 384, "height": 480, "seed": 21, "tone": 1, "accent": "#edc9d4", "folds": 0.8, "sheen": 0.76, "angle": 29, "scale": 0.92, "calm": 0.4, "grain": 0, "speed": 0, "quality": 79 },
+          "proof": ["public/satin-atelier.webp", "components/DiscoveryRail.module.css"]
+        },
+        {
+          "name": "Contrôle du rendu et du poids de la page",
+          "effect": "Les repères de position restent accessibles aux lecteurs d’écran. Le titre n’a plus d’illustration et les fiches n’ont ni ombre portée ni encadrement blanc.",
+          "proof": ["components/Hero.tsx", "components/DiscoveryRail.tsx", "tests/discovery-rail.spec.ts"]
+        }
+      ],
+      "comparison": {
+        "method": "Somme du HTML initial et de ses fichiers JS et CSS locaux dédupliqués, chacun en gzip niveau 6, plus le WebP. Hors polices, visuels communs, préchargements de navigation et service de réservation.",
+        "beforeBytes": { "html": 8917, "js": 163443, "css": 9758, "texture": 0, "total": 182118 },
+        "afterBytes": { "html": 8624, "js": 163392, "css": 9889, "texture": 1588, "total": 183493 },
+        "motion": "Chromium local en 390 × 844, densité 2. Six déplacements alternés par les flèches sur chaque version, images déjà décodées, fenêtre de 760 ms par geste. Intervalle médian entre rappels requestAnimationFrame arrondi à 17 ms pour chaque déplacement des deux versions."
+      },
+      "limits": ["La cadence des rappels ne mesure ni les images réellement affichées par un écran physique, ni la batterie. Cette comparaison locale ne prédit pas le temps de chargement sur un réseau mobile."]
+    },
+    {
       "id": "atelier-signature",
       "revision": "d2a66ae21acb1e6cdee386ffee6124b342a14e56",
       "scope": "Aperçu de l’accueil sur feat/atelier-signature. La révision désigne le point de départ.",
@@ -11,7 +39,7 @@
         {
           "name": "Directions A, B et C de StudioCreatif360",
           "effect": "Titre local en Fraunces et fil dessiné, tarifs avec durées, fiches originales en éventail. Le récit présente la devise et une seule autre fiche.",
-          "proof": ["components/Hero.tsx", "components/ui/Thread.tsx", "components/DiscoveryRail.tsx", "components/Mission.tsx"]
+          "proof": ["components/Hero.tsx", "https://github.com/sasaelie/studio-creatif-360/blob/95b154bdb626cf8196e3a1b17bbdd7267fa97806/components/ui/Thread.tsx", "components/DiscoveryRail.tsx", "components/Mission.tsx"]
         },
         {
           "name": "Défilement natif et commandes alternatives",

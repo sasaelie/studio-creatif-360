@@ -1,5 +1,4 @@
 import { ArrowDown, Mail, MessageCircle } from 'lucide-react'
-import Thread from './ui/Thread'
 import styles from './Hero.module.css'
 import { getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
@@ -10,7 +9,7 @@ export default async function Hero() {
     <section className={styles.section}>
       <p className={styles.kicker}>Débutants <span>·</span> Près de Liège</p>
       <h1 className={styles.title}>
-        Cours de couture <em>à Seraing.<Thread /></em>
+        Cours de couture <em>à Seraing.</em>
       </h1>
       <p className={styles.description}>
         Apprenez à votre rythme avec Alyssia, par groupes de {site.groupCapacity} personnes maximum.

@@ -111,10 +111,7 @@ export default function DiscoveryRail() {
                   <Illustration src={card.image} alt={card.imageAlt} sizes="(min-width: 600px) 380px, 64vw" priority={index === startIndex} />
                 </div>
                 <span className={styles.caption}>
-                  <span className={styles.category}>
-                    <span aria-hidden="true">{String(index + 1).padStart(2, '0')} / {String(discoveryCards.length).padStart(2, '0')}</span>
-                    {card.category}
-                  </span>
+                  <span className={styles.category}>{card.category}</span>
                   <span className={styles.cardTitle}>{card.title} <ArrowUpRight aria-hidden="true" size={18} /></span>
                 </span>
               </Link>

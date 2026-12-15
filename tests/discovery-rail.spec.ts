@@ -41,6 +41,27 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
+test('le titre et les fiches restent sobres et la matière est partagée', async ({ page }) => {
+  await expect(page.locator('h1 svg')).toHaveCount(0)
+  const rail = page.locator('#fiches-atelier')
+  const active = rail.locator('[data-emphasis="active"]')
+  await expect(active).toContainText('Le blog')
+  await expect(active).not.toContainText(/\d+\s*\/\s*\d+/)
+  await expect(rail.locator('canvas')).toHaveCount(0)
+  await expect(rail.locator('a')).toHaveCount(5)
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(resource => resource.name.endsWith('/satin-atelier.webp')).length)).toBe(1)
+  const texture = await page.request.get('/satin-atelier.webp')
+  expect(texture.ok()).toBe(true)
+  expect(texture.headers()['content-type']).toContain('image/webp')
+  expect((await texture.body()).length).toBeLessThan(4096)
+  for (const card of await rail.getByRole('listitem').all()) {
+    await expect(imageFrame(card)).toHaveCSS('box-shadow', 'none')
+    await expect(card.locator('img')).toHaveCSS('box-shadow', 'none')
+    await expect(card.locator('img')).toHaveCSS('border-top-width', '0px')
+  }
+})
+
 test('le survol met en relief une seule fiche et un clic ouvre sa page', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const track = page.getByRole('list', { name: 'Fiches de l’atelier' })
@@ -53,7 +74,7 @@ test('le survol met en relief une seule fiche et un clic ouvre sa page', async (
   await expect.poll(() => scale(imageFrame(course))).toBeGreaterThan(1.01)
   const neighbour = track.locator('li[data-emphasis="quiet"]').first()
   await expect(neighbour.locator('img')).not.toHaveCSS('filter', 'none')
-  await expect(imageFrame(course)).not.toHaveCSS('box-shadow', 'none')
+  await expect(imageFrame(course)).toHaveCSS('box-shadow', 'none')
   await course.locator('a').click()
   await expect(page).toHaveURL(/\/cours\/tissu$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choisir son tissu')
@@ -74,7 +95,9 @@ test('le clavier déplace le focus et garde une indication visuelle en mouvement
   const frame = imageFrame(next)
   await expect(frame).toHaveCSS('transform', 'none')
   await expect(frame).toHaveCSS('transition-duration', '0s')
-  await expect(frame).not.toHaveCSS('box-shadow', 'none')
+  await expect(frame).toHaveCSS('box-shadow', 'none')
+  await expect(frame).toHaveCSS('outline-style', 'solid')
+  expect(await frame.evaluate(el => getComputedStyle(el, '::before').transitionDuration)).toBe('0s')
   await expect(first).toHaveAttribute('data-emphasis', 'quiet')
   await expect(first.locator('img')).not.toHaveCSS('filter', 'none')
   await page.keyboard.press('ArrowRight')
