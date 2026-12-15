@@ -1,6 +1,28 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { validateContactValues } from '../lib/contact-values'
 import { installBookingWidgetMock } from './fixtures/booking-widget'
+
+test('le numéro WhatsApp belge perd un seul zéro national après son indicatif', () => {
+  const contact = { email: 'contact@example.test', note: '' }
+  for (const [whatsapp, expected] of [
+    ['+32 (0)475 12 34 56', '32475123456'],
+    ['+32 0475 12 34 56', '32475123456'],
+    ['+32 475 12 34 56', '32475123456'],
+    ['32475123456', '32475123456'],
+    ['+32 (0)4 123 45 67', '3241234567'],
+    ['+39 06 1234 5678', '390612345678'],
+    ['+1 202 555 0147', '12025550147'],
+    ['', ''],
+  ]) {
+    expect(validateContactValues({ ...contact, whatsapp })).toEqual({
+      ok: true, value: { ...contact, whatsapp: expected },
+    })
+  }
+  for (const whatsapp of ['+32 00475 12 34 56', '+32 (0)475 12', '+32 475 12 34 56 78']) {
+    expect(validateContactValues({ ...contact, whatsapp }).ok).toBe(false)
+  }
+})
 
 test('la page admin invite le visiteur à se connecter et reste hors du référencement', async ({ page, request }) => {
   const response = await page.goto('/admin')
@@ -79,13 +101,13 @@ if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
       await expect(secondSave).toBeVisible()
       const testEmail = `atelier-${randomUUID()}@example.test`
       await email.fill(testEmail)
-      // Numéro de la plage fictive 555-0100 à 555-0199.
-      await whatsapp.fill('+12025550147')
+      await whatsapp.fill('+32 (0)475 12 34 56')
       await note.fill('Une question sur votre premier atelier ?')
       await save.click()
       await expect(page).toHaveURL(/[?&]status=saved\b/)
       await page.reload()
       await expect(email).toHaveValue(testEmail)
+      await expect(whatsapp).toHaveValue('32475123456')
       await expect(note).toHaveValue('Une question sur votre premier atelier ?')
 
       await secondTab.locator('input[name="email"]').fill('autre-adresse@example.test')
@@ -95,7 +117,7 @@ if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
       await expect(email).toHaveValue(testEmail)
       await visitor.goto('/')
       const hero = visitor.locator('section').filter({ has: visitor.getByRole('heading', { level: 1 }) })
-      await expect(hero.locator('a[href^="https://wa.me/"]')).toHaveAttribute('href', 'https://wa.me/12025550147')
+      await expect(hero.locator('a[href^="https://wa.me/"]')).toHaveAttribute('href', 'https://wa.me/32475123456')
       const footer = visitor.getByRole('contentinfo')
       await expect(footer.getByText('Une question sur votre premier atelier ?', { exact: true })).toBeVisible()
       await expect(footer.getByRole('link', { name: testEmail, exact: true })).toHaveAttribute('href', `mailto:${testEmail}`)

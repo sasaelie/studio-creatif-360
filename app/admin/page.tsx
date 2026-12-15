@@ -52,7 +52,7 @@ async function ContactForm({ status }: { status?: AdminStatus }) {
       <div className={styles.field}>
         <label htmlFor="contact-whatsapp">Numéro WhatsApp (facultatif)</label>
         <input id="contact-whatsapp" name="whatsapp" type="tel" autoComplete="tel" maxLength={64} defaultValue={record.whatsapp} aria-describedby="aide-whatsapp" />
-        <p id="aide-whatsapp">Indiquez le numéro avec l’indicatif du pays, par exemple +32 pour la Belgique. Laissez vide pour proposer uniquement l’e-mail.</p>
+        <p id="aide-whatsapp">Indiquez l’indicatif du pays. En Belgique, remplacez le premier zéro par +32, par exemple +32 475 12 34 56. Laissez vide pour proposer uniquement l’e-mail.</p>
       </div>
       <div className={styles.field}>
         <label htmlFor="contact-note">Précision de contact (facultative)</label>

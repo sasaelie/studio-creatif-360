@@ -29,9 +29,11 @@ export function validateContactValues(input: unknown): ContactValidation {
 
   const phone = input.whatsapp.trim()
   const formattedPhone = phone.replace(/\((\d+)\)/g, '$1')
-  const digits = formattedPhone.replace(/[+ .-]/g, '')
+  // En Belgique, le zéro national disparaît après +32, même lorsqu’il est écrit entre parenthèses.
+  const digits = formattedPhone.replace(/[+ .-]/g, '').replace(/^320/, '32')
+  const numberFormat = digits.startsWith('32') ? /^32[1-9]\d{7,8}$/ : /^[1-9]\d{6,14}$/
   if (phone && (phone.length > 64 || !/^\+?[1-9]\d*(?:[ .-]\d+)*$/.test(formattedPhone) ||
-      !/^[1-9]\d{6,14}$/.test(digits))) {
+      !numberFormat.test(digits))) {
     return { ok: false, message: 'Saisissez le numéro WhatsApp avec son indicatif international, par exemple +32 475 12 34 56.' }
   }
 
