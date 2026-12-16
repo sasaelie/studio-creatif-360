@@ -14,7 +14,6 @@ export function createSilkGlide(track: HTMLUListElement, offsets: () => number[]
   let drag: Drag | undefined
   let frame = 0
   let target: number | undefined
-  let lastLeft = track.scrollLeft
 
   function nearest() {
     const left = track.scrollLeft
@@ -100,21 +99,11 @@ export function createSilkGlide(track: HTMLUListElement, offsets: () => number[]
     moveTo(index, true, true)
   }
 
-  function reflect() {
-    const left = track.scrollLeft
-    if (left !== lastLeft && !reduced.matches) {
-      const side = left > lastLeft ? 'next' : 'previous'
-      if (track.dataset.sheen !== side) track.dataset.sheen = side
-    }
-    lastLeft = left
-  }
-
   track.dataset.silk = ''
   track.addEventListener('pointerdown', startDrag, { passive: true, signal })
   window.addEventListener('pointermove', follow, { passive: true, signal })
   window.addEventListener('pointerup', release, { passive: true, signal })
   window.addEventListener('pointercancel', release, { passive: true, signal })
-  track.addEventListener('scroll', reflect, { passive: true, signal })
   track.addEventListener('wheel', stop, { passive: true, signal })
   track.addEventListener('keydown', event => {
     // Les flèches sur la rangée s’enchaînent depuis la destination du glissement en cours.
@@ -124,7 +113,7 @@ export function createSilkGlide(track: HTMLUListElement, offsets: () => number[]
   }, { signal })
   window.addEventListener('blur', stop, { signal })
   window.addEventListener('resize', stop, { signal })
-  reduced.addEventListener('change', () => { stop(); delete track.dataset.sheen }, { signal })
+  reduced.addEventListener('change', stop, { signal })
   return {
     nearest,
     moveTo,
@@ -136,7 +125,6 @@ export function createSilkGlide(track: HTMLUListElement, offsets: () => number[]
       events.abort()
       stop()
       delete track.dataset.silk
-      delete track.dataset.sheen
     },
   }
 }

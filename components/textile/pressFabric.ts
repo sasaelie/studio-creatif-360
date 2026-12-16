@@ -8,11 +8,12 @@ type Press = {
   y: number
   start: number
   release: number
+  droppedAt?: number
 }
 
 const riseMs = 165
 const relaxMs = 510
-const tapMs = 305
+const fallMs = 900
 
 export function listenToFabric(track: HTMLUListElement) {
   const events = new AbortController()
@@ -39,6 +40,8 @@ export function listenToFabric(track: HTMLUListElement) {
     surface?.detach()
     if (!press) return
     delete press.frame.dataset.fold
+    delete press.frame.dataset.dropping
+    press.frame.style.removeProperty('--fall-duration')
     press.frame.style.removeProperty('--pressure')
     press.frame.style.removeProperty('--pin')
     press = null
@@ -46,14 +49,17 @@ export function listenToFabric(track: HTMLUListElement) {
 
   function animate() {
     if (!press) return
-    const age = performance.now() - press.start
-    const release = press.release ? Math.max(0, performance.now() - press.release) / relaxMs : 0
-    if (release >= 1) return clearFold()
+    const now = performance.now()
+    const age = now - press.start
+    const release = press.release ? Math.min(1, Math.max(0, now - press.release) / relaxMs) : 0
+    const { droppedAt } = press
+    const progress = droppedAt === undefined ? 0 : Math.min(1, (now - droppedAt) / fallMs)
+    if (droppedAt === undefined && release >= 1) return clearFold()
     const lift = .36 + .64 * Math.sin(Math.min(1, age / riseMs) * Math.PI / 2)
     const strength = lift * (.5 + .5 * Math.cos(Math.PI * release))
     press.frame.style.setProperty('--pressure', strength.toFixed(3))
-    surface?.draw(strength)
-    if (age < riseMs || press.release) frameId = requestAnimationFrame(animate)
+    surface?.draw(strength, progress)
+    if (progress < 1 && (age < riseMs || press.release || droppedAt !== undefined)) frameId = requestAnimationFrame(animate)
   }
 
   function start(event: PointerEvent) {
@@ -104,17 +110,29 @@ export function listenToFabric(track: HTMLUListElement) {
       cancelledLink = null
       return
     }
-    if (!press || link !== press.link) return
-    // Un toucher très court laisse le temps au pli de se former. Entrée et les clics modifiés restent natifs.
-    const delay = press.start + tapMs - performance.now()
-    if (delay <= 0) return
+    if (!press || link !== press.link || motion.matches) return
+    // Seul le clic confirmé libère le tissu. Un balayage n’entraîne jamais la fiche vers le bas.
     event.preventDefault()
-    pending = window.setTimeout(() => { if (link.isConnected) link.click() }, delay)
+    press.droppedAt = performance.now()
+    press.frame.style.setProperty('--fall-duration', fallMs + 'ms')
+    press.frame.dataset.dropping = ''
+    cancelAnimationFrame(frameId)
+    animate()
+    pending = window.setTimeout(openCoupon, fallMs)
+  }
+
+  function openCoupon() {
+    const link = press?.link
+    clearTimeout(pending)
+    pending = 0
+    // Le clic synthétique conserve la navigation Next et ne redéclenche pas la chute.
+    if (link?.isConnected) link.click()
   }
 
   function cancelPending() {
     clearTimeout(pending)
     pending = 0
+    if (press?.droppedAt !== undefined) clearFold()
   }
 
   function reset() {
@@ -128,7 +146,11 @@ export function listenToFabric(track: HTMLUListElement) {
     if (entries[0].isIntersecting) void prepare()
   }, { rootMargin: '100px' })
   proximity.observe(track)
-  motion.addEventListener('change', () => { if (motion.matches) reset(); else void prepare() }, { signal })
+  motion.addEventListener('change', () => {
+    if (!motion.matches) return void prepare()
+    if (pending) openCoupon()
+    reset()
+  }, { signal })
   track.addEventListener('pointerdown', start, { passive: true, signal })
   window.addEventListener('pointermove', finish, { passive: true, signal })
   window.addEventListener('pointerup', finish, { passive: true, signal })
@@ -138,6 +160,7 @@ export function listenToFabric(track: HTMLUListElement) {
   window.addEventListener('wheel', cancelPending, { passive: true, signal })
   window.addEventListener('keydown', cancelPending, { signal })
   window.addEventListener('blur', () => { cancelPending(); clearFold() }, { signal })
+  window.addEventListener('pagehide', () => { cancelPending(); clearFold() }, { signal })
   track.addEventListener('click', click, { capture: true, signal })
   return () => {
     events.abort()

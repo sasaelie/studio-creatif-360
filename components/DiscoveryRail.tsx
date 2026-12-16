@@ -112,7 +112,6 @@ export default function DiscoveryRail() {
                   <Illustration src={card.image} alt={card.imageAlt}
                     sizes="(min-width: 992px) min(19vw, 282px), (min-width: 528px) min(36vw, 282px), 64vw"
                     priority={index === startIndex} />
-                  <span className={styles.sheen} aria-hidden="true" />
                 </div>
                 <span className={styles.caption} data-caption="">
                   <span className={styles.category}>{card.category}</span>
