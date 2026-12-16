@@ -8,8 +8,8 @@ import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata({
   path: '/notre-mission',
-  title: 'Alyssia Wilkins et notre ASBL de couture à Seraing',
-  description: 'Découvrez StudioCreatif360 ASBL, sa pédagogie par projet et Alyssia Wilkins, animatrice des cours pour débutants, enfants et adultes à Seraing.',
+  title: 'Assia Wilkins et notre ASBL de couture à Seraing',
+  description: 'Découvrez StudioCreatif360 ASBL, sa pédagogie par projet et Assia Wilkins, animatrice des cours pour débutants, enfants et adultes à Seraing.',
 })
 
 export default function MissionPage() {

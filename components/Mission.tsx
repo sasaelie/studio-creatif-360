@@ -21,7 +21,7 @@ export default function Mission() {
               ensemble. {about.teacher.name} vous accompagne jusqu’à ce que le geste devienne familier.
             </p>
             <Link href="/notre-mission" className={styles.teacherLink}>
-              Découvrir le parcours d’Alyssia
+              Découvrir le parcours d’Assia
             </Link>
           </div>
         </article>

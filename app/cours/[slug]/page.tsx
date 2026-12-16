@@ -37,6 +37,6 @@ export default async function CoursePage({ params }: Props) {
     <p>{course.exercise.instructions}</p>
     <figure><Illustration src={course.image} alt={course.imageAlt} large /></figure>
     <ReadingLinks links={course.reading} />
-    <p>Vous préférez apprendre avec Alyssia en personne ? Découvrez les <Link href="/reservation">cours de couture à Seraing</Link>.</p>
+    <p>Vous préférez apprendre avec Assia en personne ? Découvrez les <Link href="/reservation">cours de couture à Seraing</Link>.</p>
   </ContentPage>
 }

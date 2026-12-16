@@ -12,7 +12,7 @@ export default async function Hero() {
         <span>Cours de couture</span> <em>à Seraing.</em>
       </h1>
       <p className={styles.description}>
-        Apprenez à votre rythme avec Alyssia, par groupes de {site.groupCapacity} personnes maximum.
+        Apprenez à votre rythme avec Assia, par groupes de {site.groupCapacity} personnes maximum.
       </p>
       <div className={styles.details}>
         <p className={styles.label} id="tarifs">Tarifs par séance</p>

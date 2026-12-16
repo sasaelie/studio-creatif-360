@@ -17,7 +17,7 @@ export default async function ReservationPage() {
   const contact = await getPublicContact()
   const workshopContact = getWorkshopContact(contact)
   const ContactIcon = workshopContact.href.startsWith('mailto:') ? Mail : MessageCircle
-  return <ContentPage title="Réserver un cours de couture à Seraing" description={`Vous débutez ? Alyssia vous accompagne en groupe de ${site.groupCapacity} personnes maximum.`} backHref="/#programme" backLabel="Retour aux ateliers">
+  return <ContentPage title="Réserver un cours de couture à Seraing" description={`Vous débutez ? Assia vous accompagne en groupe de ${site.groupCapacity} personnes maximum.`} backHref="/#programme" backLabel="Retour aux ateliers">
     <p>Pour les enfants, la séance dure {site.workshopHours.child} h et coûte {site.workshopFee.child} €. Pour les adultes, comptez {site.workshopHours.adult} h et {site.workshopFee.adult} €. Sélectionnez votre atelier pour voir les créneaux disponibles.</p>
     <p><a href={workshopContact.href} className={buttons.action}>
       <ContactIcon size={18} aria-hidden="true" /> {workshopContact.label}
