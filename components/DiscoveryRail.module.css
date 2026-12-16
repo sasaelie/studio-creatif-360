@@ -10,7 +10,7 @@
 }
 .controls {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: calc(var(--edge) + var(--sheet) * 1.25 + 1.5rem);
   inset-inline: 5cqi;
   display: flex;
@@ -120,6 +120,11 @@
 }
 .item[data-emphasis='quiet'] img { filter: saturate(.82); }
 .item[data-emphasis='quiet'] .caption { visibility: hidden; }
+.item[data-emphasis='active'] .caption {
+  position: relative;
+  z-index: 1;
+  translate: var(--caption-shift, 0px);
+}
 .caption {
   display: grid;
   justify-items: center;

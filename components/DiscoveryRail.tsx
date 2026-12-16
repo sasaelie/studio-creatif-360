@@ -35,7 +35,15 @@ export default function DiscoveryRail() {
     // Un défilement change la position de la rangée, jamais l’écart entre ses coupons.
     let stops = getSnapOffsets(track)
     const glide = createSilkGlide(track, () => stops)
-    const updateTrack = () => setSelected(glide.nearest())
+    const captions = track.querySelectorAll<HTMLElement>('[data-caption]')
+    function updateTrack() {
+      if (!track) return
+      const index = glide.nearest()
+      // La légende reste dans son lien et ne passe jamais sous les commandes fixes.
+      const caption = captions[index]
+      if (caption) caption.style.setProperty('--caption-shift', (track.scrollLeft - stops[index]) + 'px')
+      setSelected(index)
+    }
     glideRef.current = glide
     glide.moveTo(startIndex, false)
     updateTrack()
@@ -106,7 +114,7 @@ export default function DiscoveryRail() {
                     priority={index === startIndex} />
                   <span className={styles.sheen} aria-hidden="true" />
                 </div>
-                <span className={styles.caption}>
+                <span className={styles.caption} data-caption="">
                   <span className={styles.category}>{card.category}</span>
                   <span className={styles.cardTitle}>{card.title}</span>
                 </span>

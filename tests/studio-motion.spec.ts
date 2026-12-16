@@ -97,6 +97,11 @@ test('un geste interrompu au-delà du milieu retrouve le coupon de départ', asy
     await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(.92)] })
     await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(.12)] })
     await expect.poll(() => rail.evaluate(track => track.scrollLeft)).toBeGreaterThan(before + box.width * .55)
+    await expect.poll(() => rail.evaluate(track => {
+      const row = track.getBoundingClientRect()
+      const label = track.querySelector('[data-emphasis=active] [data-caption]')?.getBoundingClientRect()
+      return label ? Math.abs(label.x + label.width / 2 - row.x - row.width / 2) : Infinity
+    })).toBeLessThan(1)
     await input.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
     await expect.poll(() => rail.evaluate(track => track.scrollLeft)).toBe(before)
     await expect(rail.locator('[data-emphasis="active"] a')).toHaveAttribute('href', '/blog/chouchou')
