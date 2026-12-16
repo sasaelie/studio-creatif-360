@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { installBookingWidgetMock } from './fixtures/booking-widget'
 
 test.use({ reducedMotion: 'no-preference', hasTouch: true, launchOptions: {
@@ -63,7 +63,7 @@ test('le pli réagit au toucher, se défait sur annulation et laisse ouvrir le b
   } finally { await input.detach() }
 })
 
-test('seul le coupon touché tombe, Échap annule et le clavier ouvre directement la fiche', async ({ page }) => {
+async function prepareTimedTap(page: Page) {
   const now = Date.now()
   await page.clock.install({ time: new Date(now) })
   await page.goto('/essai-tissu')
@@ -73,14 +73,52 @@ test('seul le coupon touché tombe, Échap annule et le clavier ouvre directemen
   await picture.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.clock.pauseAt(new Date(now + 60000))
   await page.clock.runFor(250)
+  const box = await picture.boundingBox()
+  if (!box) throw Error('Coupon invisible')
+  const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  return { rail, picture, tap }
+}
+
+test('la navigation démarre en pleine chute et le coupon reste suspendu si la page tarde', async ({ page }) => {
+  const { picture, tap } = await prepareTimedTap(page)
+  // Retenir uniquement la navigation différée, même si Next a déjà préchargé la fiche.
+  await picture.evaluate(el => {
+    const link = el.closest('a')
+    if (!link) throw Error('Lien de la fiche introuvable')
+    link.addEventListener('click', event => {
+      if (event.detail !== 0) return
+      event.preventDefault()
+      el.setAttribute('data-openings', String(Number(el.getAttribute('data-openings')) + 1))
+    }, true)
+  })
+  await tap()
+  await page.clock.runFor(320)
+  await expect(picture).toHaveAttribute('data-dropping', '')
+  await expect(picture).not.toHaveAttribute('data-openings')
+  await page.clock.runFor(60)
+  await expect(picture).toHaveAttribute('data-openings', '1')
+  await page.clock.runFor(1000)
+  await expect(picture).toHaveAttribute('data-openings', '1')
+  const progress = await picture.evaluate(el => {
+    const gl = el.querySelector('canvas')?.getContext('webgl2')
+    const program = gl?.getParameter(gl.CURRENT_PROGRAM)
+    if (!gl || !program) throw Error('Maillage du coupon indisponible')
+    const fall = gl.getUniformLocation(program, 'fall')
+    if (!fall) throw Error('Progression de la chute introuvable')
+    return gl.getUniform(program, fall)
+  })
+  expect(progress).toBeCloseTo(.45, 2)
+  await page.clock.resume()
+})
+
+test('seul le coupon touché tombe, Échap annule et le clavier ouvre directement la fiche', async ({ page }) => {
+  const { rail, picture, tap } = await prepareTimedTap(page)
   const caption = rail.locator('[data-emphasis=active] [data-caption]')
   // La parallaxe translate la rangée entière pendant le défilement vers le coupon.
   const captionOffset = () => caption.evaluate(el => (el as HTMLElement).offsetTop)
   const before = await captionOffset()
-  const box = await picture.boundingBox()
-  if (!box) throw Error('Coupon invisible')
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
-  await page.clock.runFor(450)
+  await tap()
+  await page.clock.runFor(220)
   await expect(rail.locator('[data-dropping]')).toHaveCount(1)
   await expect(picture).toHaveAttribute('data-dropping', '')
   await expect(page).toHaveURL(/\/essai-tissu$/)
@@ -179,16 +217,23 @@ test('même sans WebGL le pli apparaît et le réglage de mouvement réduit le c
     })
   })
   const fallback = page.waitForEvent('console', message => message.text().includes('Pli CSS de secours'))
-  await page.goto('/essai-tissu')
-  const picture = page.locator('li[data-emphasis=active] [data-fabric]')
-  await picture.hover()
+  const { picture, tap } = await prepareTimedTap(page)
   await fallback
-  await page.mouse.down()
+  await tap()
   await expect(picture).toHaveAttribute('data-fold', 'css')
-  await page.mouse.up()
   await expect(picture).toHaveAttribute('data-dropping', '')
-  await expect(picture.locator(':scope > div')).toHaveCSS('animation-name', /fabric-fall/)
+  const print = picture.locator(':scope > div')
+  await expect(print).toHaveCSS('animation-name', /fabric-fall/)
+  await expect(print).toHaveCSS('animation-duration', '0.405s')
+  const heightRatio = await print.evaluate(el => {
+    el.getAnimations().forEach(animation => animation.finish())
+    const frame = el.parentElement
+    if (!frame) throw Error('Cadre du coupon introuvable')
+    return el.getBoundingClientRect().height / frame.getBoundingClientRect().height
+  })
+  expect(heightRatio).toBeGreaterThan(.5)
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.resume()
   await expect(page.locator('[data-fold], [data-dropping]')).toHaveCount(0)
   await expect(page).toHaveURL(/\/blog\/chouchou$/)
 })

@@ -172,9 +172,7 @@
 }
 @keyframes fabric-fall {
   0% { transform: perspective(35rem) rotateX(0deg); }
-  45% { transform: perspective(35rem) rotateX(-27deg) skewX(4deg) scale(.91, .78); }
-  85% { transform: perspective(35rem) rotateX(-48deg) skewX(-5deg) scale(.79, .29); }
-  100% { transform: perspective(35rem) rotateX(-50deg) scale(.82, .24); }
+  100% { transform: perspective(35rem) rotateX(-27deg) skewX(4deg) scale(.91, .78); }
 }
 .collections {
   display: grid;

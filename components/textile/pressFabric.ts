@@ -13,7 +13,10 @@ type Press = {
 
 const riseMs = 165
 const relaxMs = 510
-const fallMs = 900
+// Garder la vitesse du geste et suspendre le tissu si la page suivante tarde à apparaître.
+const fullFallMs = 900
+const openAfterMs = fullFallMs * .40
+const lastVisibleProgress = .45
 
 export function listenToFabric(track: HTMLUListElement) {
   const events = new AbortController()
@@ -53,13 +56,14 @@ export function listenToFabric(track: HTMLUListElement) {
     const age = now - press.start
     const release = press.release ? Math.min(1, Math.max(0, now - press.release) / relaxMs) : 0
     const { droppedAt } = press
-    const progress = droppedAt === undefined ? 0 : Math.min(1, (now - droppedAt) / fallMs)
+    const progress = droppedAt === undefined ? 0 : Math.min(lastVisibleProgress, (now - droppedAt) / fullFallMs)
     if (droppedAt === undefined && release >= 1) return clearFold()
     const lift = .36 + .64 * Math.sin(Math.min(1, age / riseMs) * Math.PI / 2)
     const strength = lift * (.5 + .5 * Math.cos(Math.PI * release))
     press.frame.style.setProperty('--pressure', strength.toFixed(3))
     surface?.draw(strength, progress)
-    if (progress < 1 && (age < riseMs || press.release || droppedAt !== undefined)) frameId = requestAnimationFrame(animate)
+    const moving = droppedAt === undefined ? age < riseMs || press.release > 0 : progress < lastVisibleProgress
+    if (moving) frameId = requestAnimationFrame(animate)
   }
 
   function start(event: PointerEvent) {
@@ -114,11 +118,11 @@ export function listenToFabric(track: HTMLUListElement) {
     // Seul le clic confirmé libère le tissu. Un balayage n’entraîne jamais la fiche vers le bas.
     event.preventDefault()
     press.droppedAt = performance.now()
-    press.frame.style.setProperty('--fall-duration', fallMs + 'ms')
+    press.frame.style.setProperty('--fall-duration', fullFallMs * lastVisibleProgress + 'ms')
     press.frame.dataset.dropping = ''
     cancelAnimationFrame(frameId)
     animate()
-    pending = window.setTimeout(openCoupon, fallMs)
+    pending = window.setTimeout(openCoupon, openAfterMs)
   }
 
   function openCoupon() {
