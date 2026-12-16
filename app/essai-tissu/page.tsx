@@ -2,11 +2,11 @@ import Hero from '@/components/Hero'
 import Mission from '@/components/Mission'
 import Programs from '@/components/Programs'
 import Faq from '@/components/Faq'
-import FabricTable from '@/components/textile/FabricTable'
+import DiscoveryRail from '@/components/DiscoveryRail'
 import styles from '../Home.module.css'
 
 export const metadata = {
-  title: 'Cours de couture à Seraing · Essai textile',
+  title: 'Cours de couture à Seraing · Aperçu du carrousel',
   robots: { index: false, follow: false },
   alternates: { canonical: '/' },
 }
@@ -16,7 +16,7 @@ export default function FabricPreview() {
     <div className="studio-home">
       <div className={styles.opening}>
         <Hero />
-        <FabricTable />
+        <DiscoveryRail />
       </div>
       <Programs />
       <Mission />

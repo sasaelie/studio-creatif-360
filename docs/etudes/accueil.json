@@ -3,6 +3,28 @@
   "date": "2026-12-16",
   "works": [
     {
+      "id": "carrousel-coupons-arrondis",
+      "revision": "da7ca73017c706b77128885f9b9dfb5db92bbb2d",
+      "scope": "Aperçu de l’accueil sur feat/coupon-tactile aux adresses / et /essai-tissu. La révision désigne le point de départ avec la table.",
+      "question": "Comment montrer les cinq coupons côte à côte sans superposer leurs images ni gêner l’accès aux tarifs et à la réservation ?",
+      "contributions": [
+        {
+          "name": "Carrousel commun aux deux pages",
+          "effect": "Les coupons sont droits, séparés et arrondis. Trois fiches sont visibles sur grand écran à l’ouverture. Sur téléphone, les bords des deux voisines indiquent la direction du balayage. Seule la fiche centrale affiche son titre.",
+          "proof": ["app/essai-tissu/page.tsx", "components/DiscoveryRail.tsx", "components/DiscoveryRail.module.css"]
+        },
+        {
+          "name": "Visuels du studio et défilement natif",
+          "effect": "Les arrondis suivent les proportions des fiches, y compris le format 5:6 du cours sur la machine. La trame satinée est conservée. Le décor en bois et le moteur 3D ne sont plus chargés. Les cinq liens restent accessibles sans JavaScript.",
+          "proof": ["data/discovery.ts", "public/satin-atelier.webp", "tests/discovery-rail.spec.ts", "tests/preview-carousel.spec.ts"]
+        }
+      ],
+      "limits": [
+        "Contrôles visuels et gestuels sous Chromium en émulation. La sensation du balayage sur appareil physique reste à apprécier.",
+        "L’adresse /essai-tissu reste exclue de l’indexation. La branche de production et le module de réservation sont inchangés."
+      ]
+    },
+    {
       "id": "cinq-coupons",
       "revision": "5aaab05197db50a77728d647f6b487063b4db339",
       "scope": "Étude sur /essai-tissu, branche feat/coupon-tactile. La révision désigne le prototype du chouchou validé par le studio.",

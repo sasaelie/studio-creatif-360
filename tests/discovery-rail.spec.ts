@@ -62,30 +62,43 @@ test('le titre et les fiches restent sobres et la matière est partagée', async
   }
 })
 
-test('la table de couture se charge une fois et laisse la fiche et ses commandes dégagées', async ({ page }) => {
+test('les cinq coupons sont alignés, arrondis et séparés, sans table ni chevauchement', async ({ page }) => {
   const rail = page.locator('#fiches-atelier')
-  const image = rail.locator('[data-emphasis="active"] img')
-  await expect(image).toBeVisible()
-  await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource')
-    .filter(resource => resource.name.endsWith('/table-atelier.webp')).length)).toBe(1)
-  const table = await page.request.get('/table-atelier.webp')
-  expect(table.ok()).toBe(true)
-  expect(table.headers()['content-type']).toContain('image/webp')
-  expect((await table.body()).length).toBeLessThan(100 * 1024)
-
+  await expect(rail).not.toHaveAttribute('data-initial', '')
+  const cards = await rail.locator('a > div').evaluateAll(elements => elements.map(frame => {
+    const rect = frame.getBoundingClientRect()
+    const style = getComputedStyle(frame)
+    const image = frame.querySelector('img')!
+    return {
+      left: rect.left, right: rect.right, width: rect.width, y: rect.y, bottom: rect.bottom,
+      ratio: rect.width / rect.height, original: Number(image.getAttribute('width')) / Number(image.getAttribute('height')),
+      radius: parseFloat(style.borderTopLeftRadius), clip: style.overflow,
+      angle: new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform).b,
+    }
+  }))
+  expect(cards).toHaveLength(5)
   const surface = await rail.boundingBox()
-  const frame = await image.boundingBox()
   const next = await page.getByRole('button', { name: 'Fiche suivante' }).boundingBox()
-  if (!surface || !frame || !next) throw new Error('Une partie de la table est invisible.')
-  const portrait = surface.width < 528
-  expect(frame.width).toBeGreaterThan(surface.width * (portrait ? .5 : .29))
-  expect(frame.x).toBeGreaterThan(surface.x)
-  expect(frame.x + frame.width).toBeLessThan(surface.x + surface.width * (portrait ? .85 : .65))
-  expect(frame.y + frame.height).toBeLessThan(next.y)
+  if (!surface || !next) throw new Error('Carrousel ou commande invisible')
+  for (let i = 0; i < cards.length; i++) {
+    const card = cards[i]
+    expect(card.radius).toBeGreaterThanOrEqual(16)
+    expect(card.clip).toBe('hidden')
+    expect(card.angle).toBe(0)
+    expect(card.y).toBeCloseTo(cards[2].y, 1)
+    expect(card.ratio).toBeCloseTo(card.original, 2)
+    expect(card.bottom).toBeLessThan(next.y)
+    if (i > 0) expect(card.left - cards[i - 1].right).toBeGreaterThan(6)
+  }
+  expect(cards[1].right).toBeGreaterThan(surface.x + 30)
+  expect(cards[3].left).toBeLessThan(surface.x + surface.width - 30)
+  expect(Math.abs(cards[2].left + cards[2].width / 2 - surface.x - surface.width / 2)).toBeLessThan(1)
+  expect(await page.evaluate(() => performance.getEntriesByType('resource')
+    .some(resource => resource.name.includes('table-atelier.webp')))).toBe(false)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
 })
 
-test('la table de couture place les flèches sous le titre à 200 % sur petit écran', async ({ page }) => {
+test('le carrousel place les flèches sous le titre à 200 % sur petit écran', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
   await page.evaluate(() => document.fonts.ready)

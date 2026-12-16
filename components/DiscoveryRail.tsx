@@ -100,16 +100,14 @@ export default function DiscoveryRail() {
         <ul className={styles.track} id="fiches-atelier" aria-label="Fiches de l’atelier" ref={trackRef} tabIndex={0}
           data-initial="" style={{ '--start': startIndex } as CSSProperties} onKeyDown={handleTrackKey}>
           {discoveryCards.map((card, index) => (
-            <li className={styles.item} key={card.href} data-emphasis={index === selected ? 'active' : 'quiet'}
-              data-distant={Math.abs(index - selected) > 1 || undefined}
-              data-side={index < selected ? 'left' : index > selected ? 'right' : undefined}>
+            <li className={styles.item} key={card.href} data-emphasis={index === selected ? 'active' : 'quiet'}>
               <Link href={card.href} className={styles.card} aria-label={card.category + ' · ' + card.title}
                 onFocus={event => {
                   if (event.currentTarget.matches(':focus-visible') && trackRef.current) centerCard(trackRef.current, index)
                 }}>
                 <div className={styles.picture}>
                   <Illustration src={card.image} alt={card.imageAlt}
-                    sizes="(min-width: 992px) min(19vw, 278px), (min-width: 528px) min(34vw, 287px), 57vw"
+                    sizes="(min-width: 992px) min(19vw, 282px), (min-width: 528px) min(36vw, 282px), 64vw"
                     priority={index === startIndex} />
                 </div>
                 <span className={styles.caption}>
