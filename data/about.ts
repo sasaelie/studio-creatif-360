@@ -1,8 +1,8 @@
 export const about = {
   introduction: 'StudioCreatif360 ASBL, c’est « de l’imagination à la création » : des cours de couture pour débutants à Seraing, près de Liège, pour les enfants comme pour les adultes, en petits groupes de 5 personnes maximum.',
   startingOut: 'Vous n’avez jamais touché une machine à coudre ? C’est exactement le point de départ de nos cours de couture pour débutants. Chez StudioCreatif360, on apprend les bases de la couture pas à pas, en réalisant ses propres projets, dans une ambiance conviviale.',
-  children: 'Pour les enfants et les ados : une activité manuelle, complémentaire aux usages numériques. Imaginer un accessoire, personnaliser un vêtement ou concevoir peu à peu une tenue donne un objectif concret à l’apprentissage.',
-  adults: 'Pour les adultes : un rendez-vous régulier pour apprendre, avancer sur ses projets, échanger des conseils et rencontrer d’autres personnes.',
+  children: 'Imaginer une pochette, choisir sa forme, puis assembler les pièces donne un but à chaque geste. Pour les ados, personnaliser un vêtement peut donner envie d’apprendre à faire un ourlet. Cette activité manuelle complète les loisirs numériques.',
+  adults: 'Vous pouvez partir d’un geste du quotidien, comme raccourcir un pantalon. D’une séance à l’autre, vous avancez sur votre projet, échangez des conseils et rencontrez d’autres personnes.',
   pedagogy: 'Chaque parcours part d’une idée réalisable. On prépare le tissu et les outils, on apprend les gestes nécessaires, on réalise, puis on ajuste. Les projets plus ambitieux peuvent s’étendre sur plusieurs séances. Avec 5 participants maximum par séance, chacun est accompagné de près.',
   online: 'Vous préférez apprendre à votre rythme, chez vous ? Nous préparons trois cours en ligne pour vous accompagner dans vos premiers projets de couture.',
   teacher: {

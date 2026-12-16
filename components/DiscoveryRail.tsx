@@ -5,11 +5,9 @@ import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { listenToFabric } from './textile/pressFabric'
 import { createSilkGlide } from './textile/silkGlide'
-import { discoveryCards, openingProject } from '@/data/discovery'
+import type { DiscoveryCard } from '@/data/discovery'
 import Illustration from './ui/Illustration'
 import styles from './DiscoveryRail.module.css'
-
-const startIndex = Math.max(0, discoveryCards.findIndex(card => card.href === openingProject))
 
 function getSnapOffsets(track: HTMLUListElement) {
   const firstItem = track.firstElementChild
@@ -18,7 +16,8 @@ function getSnapOffsets(track: HTMLUListElement) {
   return Array.from(track.children, item => item.getBoundingClientRect().left - origin)
 }
 
-export default function DiscoveryRail() {
+// Seuls les résumés des coupons sont transmis au navigateur.
+export default function DiscoveryRail({ discoveryCards, startIndex }: { discoveryCards: DiscoveryCard[]; startIndex: number }) {
   const glideRef = useRef<ReturnType<typeof createSilkGlide> | null>(null)
   const trackRef = useRef<HTMLUListElement>(null)
   const [selected, setSelected] = useState(startIndex)
@@ -62,7 +61,7 @@ export default function DiscoveryRail() {
       stopFabric()
       observer.disconnect()
     }
-  }, [])
+  }, [startIndex])
 
   function moveTrack(direction: 'previous' | 'next') {
     if (!glideRef.current) {

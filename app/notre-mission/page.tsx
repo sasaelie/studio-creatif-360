@@ -4,21 +4,25 @@ import buttons from '@/components/ui/ActionLink.module.css'
 import ContentPage from '@/components/ui/ContentPage'
 import { about } from '@/data/about'
 import { site } from '@/data/site'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata = {
-  title: 'Notre mission : apprendre la couture à Seraing',
+export const metadata = pageMetadata({
+  path: '/notre-mission',
+  title: 'Alyssia Wilkins et notre ASBL de couture à Seraing',
   description: 'Découvrez StudioCreatif360 ASBL, sa pédagogie par projet et Alyssia Wilkins, animatrice des cours pour débutants, enfants et adultes à Seraing.',
-  alternates: { canonical: '/notre-mission' },
-}
+})
 
 export default function MissionPage() {
-  return <ContentPage title="De l’imagination à la création" description={about.introduction}>
+  return <ContentPage title="Notre ASBL de couture à Seraing" description={about.introduction}>
     <h2>Apprendre la couture à partir de zéro</h2>
     <p>{about.startingOut}</p>
+    <h3>Les cours de couture pour enfants et ados</h3>
     <p>{about.children}</p>
+    <h3>Les cours de couture pour adultes</h3>
     <p>{about.adults}</p>
     <h2>Une pédagogie par projet</h2>
     <p>{about.pedagogy}</p>
+    <p>Pour essayer chez vous, notre guide explique <Link href="/blog/chouchou">comment coudre un chouchou avec une chute de tissu</Link>.</p>
     <h2>Horaires et tarifs des cours de couture à Seraing</h2>
     <p>Les horaires, tarifs et disponibilités de chaque atelier sont présentés dans le module de réservation.</p>
     <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Choisir un atelier et réserver</Link>

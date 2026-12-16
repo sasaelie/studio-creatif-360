@@ -2,7 +2,7 @@ import { articles } from './articles'
 import { courses } from './courses'
 import { reservationHref } from './navigation'
 
-interface DiscoveryCard {
+export interface DiscoveryCard {
   category: string
   title: string
   href: string
@@ -21,13 +21,13 @@ const availableCards: DiscoveryCard[] = [
   ...courses.map(({ title, href, image, imageAlt }) => ({
     category: 'Cours en ligne', title, href, image, imageAlt,
   })),
-  ...articles.map(({ id, title, image, imageAlt }) => ({
-    category: 'Le blog', title: id === 'chouchou' ? 'Coudre un chouchou' : title,
+  ...articles.map(({ id, carouselTitle, image, imageAlt }) => ({
+    category: 'Le blog', title: carouselTitle,
     href: `/blog/${id}`, image, imageAlt,
   })),
 ]
 
-export const openingProject = '/blog/chouchou'
+const openingProject = '/blog/chouchou'
 const featuredPages = [reservationHref, '/cours/machine', openingProject, '/cours/tissu', '/blog/materiel']
 
 export const discoveryCards = featuredPages.flatMap(function findFeaturedCard(href) {
@@ -36,3 +36,5 @@ export const discoveryCards = featuredPages.flatMap(function findFeaturedCard(hr
   console.error('[discovery.ts > findFeaturedCard] Fiche introuvable pour la page reçue :', href)
   return []
 })
+
+export const openingCardIndex = Math.max(0, discoveryCards.findIndex(card => card.href === openingProject))

@@ -6,7 +6,7 @@
 .content { composes: panel from './GlassSurface.module.css'; padding: clamp(1.25rem, 4vw, 2.5rem); }
 .illustrated { background: rgb(var(--studio-off-white-rgb) / .48); padding: 1rem; }
 .content h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.2; margin-block: 1.75rem .75rem; }
-.content h2:first-child { margin-top: 0; }
+.content > h2:first-child, .content > script:first-child + h2 { margin-top: 0; }
 .content h3 { font-size: 1.15rem; font-weight: 700; margin-block: 1rem .5rem; }
 .content p { line-height: 1.7; }
 .content p + p { margin-top: .75rem; }

@@ -29,7 +29,7 @@ export const metadata = {
   title: { default: 'StudioCreatif360 | Cours de couture à Seraing', template: '%s | StudioCreatif360' },
   description: 'Cours de couture pour débutants à Seraing, près de Liège : enfants et adultes, en petits groupes de 5 participants maximum.',
   openGraph: { siteName: site.legalName, locale: 'fr_BE', type: 'website' },
-  icons: { icon: '/logo-noir.png' },
+  icons: { icon: '/logo-noir.jpg' },
 }
 
 export default function RootLayout({

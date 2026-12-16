@@ -327,9 +327,10 @@ test('les pages dédiées ont leurs métadonnées et une localisation structuré
     await expect(canonical).toHaveCount(1)
     expect(new URL((await canonical.getAttribute('href'))!).href).toBe(new URL(path, 'https://studio-creatif-360.vercel.app').href)
     expect(sitemap).toContain('https://studio-creatif-360.vercel.app' + path)
-    const organizationScript = page.locator('script[type="application/ld+json"]')
-    await expect(organizationScript).toHaveCount(1)
-    const organization = JSON.parse(await organizationScript.innerText())
+    const scripts = await page.locator('script[type="application/ld+json"]').allTextContents()
+    const organizations = scripts.map(value => JSON.parse(value)).filter(item => item['@type'] === 'Organization')
+    expect(organizations, path).toHaveLength(1)
+    const [organization] = organizations
     expect(organization.name).toBe('StudioCreatif360 ASBL')
     expect(organization.address.streetAddress).toBe('Rue Sous les Vignes 8, boîte 1')
     expect(organization.address.postalCode).toBe('4100')

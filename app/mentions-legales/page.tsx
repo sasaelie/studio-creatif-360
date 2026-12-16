@@ -2,12 +2,13 @@ import Link from 'next/link'
 import ContentPage from '@/components/ui/ContentPage'
 import { getEmailHref, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: '/mentions-legales',
   title: 'Mentions légales',
   description: 'Identité, coordonnées et numéro d’entreprise de StudioCreatif360 ASBL à Seraing. Informations sur l’hébergement du site et les demandes d’atelier.',
-  alternates: { canonical: '/mentions-legales' },
-}
+})
 
 export default async function LegalPage() {
   const { email } = await getPublicContact()

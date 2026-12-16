@@ -9,7 +9,7 @@ export default async function OrganizationJsonLd() {
     '@id': site.origin + '/#association',
     name: site.legalName,
     url: site.origin,
-    logo: site.origin + '/logo-noir.png',
+    logo: site.origin + '/logo-noir.jpg',
     email,
     identifier: site.companyNumber,
     address: {

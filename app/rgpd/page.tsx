@@ -1,12 +1,13 @@
 import ContentPage from '@/components/ui/ContentPage'
 import { getEmailHref, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: '/rgpd',
   title: 'Confidentialité',
   description: 'Informations sur le module de réservation de StudioCreatif360, les renseignements communiqués et le contact pour vos questions sur vos données personnelles.',
-  alternates: { canonical: '/rgpd' },
-}
+})
 
 export default async function PrivacyPage() {
   const { email } = await getPublicContact()

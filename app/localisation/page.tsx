@@ -4,12 +4,13 @@ import buttons from '@/components/ui/ActionLink.module.css'
 import ContentPage from '@/components/ui/ContentPage'
 import { getEmailHref, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata = {
-  title: 'Où nous trouver : cours de couture à Seraing',
-  description: 'Retrouvez StudioCreatif360 ASBL, Rue Sous les Vignes 8, boîte 1, 4100 Seraing, Belgique. Adresse, itinéraire et contact pour votre premier cours.',
-  alternates: { canonical: '/localisation' },
-}
+export const metadata = pageMetadata({
+  path: '/localisation',
+  title: 'Accès à l’atelier de couture de Seraing',
+  description: `Préparez votre itinéraire vers ${site.legalName}, ${site.address.join(', ')}. Une question avant votre visite ? Contactez l’atelier.`,
+})
 
 export default async function LocationPage() {
   const { email } = await getPublicContact()
@@ -21,7 +22,7 @@ export default async function LocationPage() {
     <h2>Avant votre première visite</h2>
     <p>Les cours accueillent les enfants et les adultes débutants, avec {site.groupCapacity} participants maximum par séance. Consultez les disponibilités et réservez votre séance dans le module avant de venir.</p>
     <p>Une question sur l’accès à l’atelier ? Écrivez-nous à <a href={getEmailHref(email)}>{email}</a>.</p>
-    <p><Link href="/#programme">Consulter les horaires et les tarifs des cours.</Link></p>
+    <p>Consultez les <Link href="/#tarifs">tarifs par séance</Link> et les <Link href="/#programme">prochaines dates à Seraing</Link>.</p>
     <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Réserver mon atelier</Link>
   </ContentPage>
 }
