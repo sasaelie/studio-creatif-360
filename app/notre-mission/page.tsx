@@ -7,7 +7,7 @@ import { site } from '@/data/site'
 
 export const metadata = {
   title: 'Notre mission : apprendre la couture à Seraing',
-  description: 'Découvrez StudioCreatif360 ASBL, sa pédagogie par projet et Alyssia Wilkins, animatrice des cours pour débutants, enfants et adultes à Seraing.',
+  description: 'Découvrez StudioCreatif360 ASBL, sa pédagogie par projet et Assia Wilkins, animatrice des cours pour débutants, enfants et adultes à Seraing.',
   alternates: { canonical: '/notre-mission' },
 }
 

@@ -15,7 +15,7 @@
         },
         {
           "name": "Deux actions en relief et récit allégé",
-          "effect": "Le calendrier et le contact conservent leurs liens et partagent le même relief translucide. Les deux actions mesurent chacune 170 × 50 px dans la vue de 390 px et passent sur deux rangées à 320 px. Le récit présente le parcours d’Alyssia. Le fond satiné se déplace derrière le texte.",
+          "effect": "Le calendrier et le contact conservent leurs liens et partagent le même relief translucide. Les deux actions mesurent chacune 170 × 50 px dans la vue de 390 px et passent sur deux rangées à 320 px. Le récit présente le parcours d’Assia. Le fond satiné se déplace derrière le texte.",
           "proof": ["components/Hero.module.css", "components/Mission.tsx", "components/Mission.module.css", "components/motion/StudioMotion.tsx", "tests/site.spec.ts"]
         },
         {

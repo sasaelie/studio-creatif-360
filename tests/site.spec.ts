@@ -259,7 +259,7 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   await page.getByText('Combien coûte un cours de couture ?', { exact: true }).click()
   await expect(page.locator('#questions details[open]')).toContainText('module de réservation')
   await page.goto('/notre-mission')
-  await expect(page.locator('main')).toContainText('Alyssia Wilkins')
+  await expect(page.locator('main')).toContainText('Assia Wilkins')
   await expect(page.locator('main')).toContainText('trois générations')
   await expect(page.locator('main')).toContainText('pas encore des propositions')
   for (const path of ['/localisation', '/mentions-legales', '/rgpd']) {

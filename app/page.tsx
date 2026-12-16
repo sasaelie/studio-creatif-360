@@ -7,7 +7,7 @@ import styles from './Home.module.css'
 
 export const metadata = {
   title: { absolute: 'Cours de couture débutants à Seraing | StudioCreatif360' },
-  description: 'Apprenez à coudre à Seraing, près de Liège, avec Alyssia Wilkins. Consultez les tarifs enfants et adultes, posez vos questions et choisissez votre séance en petit groupe.',
+  description: 'Apprenez à coudre à Seraing, près de Liège, avec Assia Wilkins. Consultez les tarifs enfants et adultes, posez vos questions et choisissez votre séance en petit groupe.',
   alternates: { canonical: '/' },
 }
 
