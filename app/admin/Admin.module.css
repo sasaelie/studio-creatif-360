@@ -60,25 +60,11 @@
 }
 
 .field textarea { resize: vertical; }
-.primary, .secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.primary {
+  composes: action from '../../components/ui/ActionLink.module.css';
   justify-self: start;
-  min-height: 2.75rem;
-  max-width: 100%;
-  padding: .55rem 1.1rem;
-  border: 1px solid #385847;
-  border-radius: 2rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: center;
 }
-
-.primary { color: white; background: #385847; }
-.primary:hover { background: #294536; }
-.secondary { color: #304b3d; background: transparent; }
-.secondary:hover { background: #e9efeb; }
+.secondary { composes: action from '../../components/ui/ActionLink.module.css'; }
 
 .alert, .success {
   margin-bottom: 1.2rem;

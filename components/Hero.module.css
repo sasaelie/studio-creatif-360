@@ -58,42 +58,21 @@
   margin-top: 1.05rem;
 }
 .action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .45em;
-  min-height: 3.15rem;
-  padding: .5rem .3rem;
-  border-radius: 2rem;
-  color: var(--pine);
+  composes: action from './ui/ActionLink.module.css';
+  padding-inline: .3rem;
   font-size: clamp(.875rem, 3.85cqi, 1.04rem);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -.015em;
-  text-align: center;
-  /* La trame reste visible entre la lumière en haut et le creux de l’ombre. */
-  background: linear-gradient(172deg, #fff4, transparent 80%);
-  box-shadow: -2px -3px 6px #ffffffb3, 2px 4px 8px #69445320,
-    inset 0 1px 2px #ffffffba, inset 0 -2px 3px #71455610;
 }
-.action svg { flex: none; }
-.action:is(:hover, :focus-visible) { color: var(--wine); background-color: #ffffff3b; }
-.action:active { box-shadow: inset 1px 3px 7px #67424e26, 0 1px 2px #ffffffbf; }
-@container (max-width: 20.7rem) {
+@container (max-width: 24.75rem) {
   .actions { grid-template-columns: 1fr; gap: .85rem; }
+}
+@container (max-width: 20.7rem) {
   .kicker { flex-wrap: wrap; gap: .4rem; }
   .kicker::before { display: none; }
 }
 @media (min-width: 62rem) {
   .section { width: 100%; padding-inline: clamp(2.25rem, 6vw, 5.5rem) 1rem; }
-  .action { min-height: 3.4rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .action {
-    transition: color var(--studio-transition), background-color var(--studio-transition),
-      box-shadow var(--studio-transition), transform .36s var(--studio-ease);
-  }
-  .action:active { transform: translateY(2px); transition-duration: .15s; }
   .label::after { transform-origin: left; animation: graduations 1.55s var(--studio-ease) .28s backwards; }
 }
 @keyframes graduations { from { transform: scaleX(0); } }

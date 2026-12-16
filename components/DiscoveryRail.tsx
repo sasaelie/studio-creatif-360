@@ -93,10 +93,10 @@ export default function DiscoveryRail() {
       <h2 id="titre-exploration" className="sr-only">Explorer l’atelier</h2>
       <div className={styles.gallery}>
         <div className={styles.controls}>
-          <button type="button" aria-label="Fiche précédente" aria-controls="fiches-atelier" disabled={selected === 0} onClick={() => moveTrack('previous')}>
+          <button className={styles.control} type="button" aria-label="Fiche précédente" aria-controls="fiches-atelier" disabled={selected === 0} onClick={() => moveTrack('previous')}>
             <ChevronLeft aria-hidden="true" size={21} strokeWidth={1.6} />
           </button>
-          <button type="button" aria-label="Fiche suivante" aria-controls="fiches-atelier" disabled={selected === discoveryCards.length - 1} onClick={() => moveTrack('next')}>
+          <button className={styles.control} type="button" aria-label="Fiche suivante" aria-controls="fiches-atelier" disabled={selected === discoveryCards.length - 1} onClick={() => moveTrack('next')}>
             <ChevronRight aria-hidden="true" size={21} strokeWidth={1.6} />
           </button>
         </div>
@@ -127,8 +127,8 @@ export default function DiscoveryRail() {
         </span>
       </div>
       <nav className={styles.collections} aria-label="Collections du studio">
-        <Link id="cours" href="/cours">Découvrir les cours</Link>
-        <Link id="blog" href="/blog">Tous les articles</Link>
+        <Link className={styles.collection} id="cours" href="/cours">Découvrir les cours</Link>
+        <Link className={styles.collection} id="blog" href="/blog">Tous les articles</Link>
       </nav>
     </section>
   )

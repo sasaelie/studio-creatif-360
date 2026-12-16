@@ -2,19 +2,49 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: .55rem 1.1rem;
+  gap: .45em;
+  min-height: 3.15rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: .6rem 1.15rem;
+  border: 0;
   border-radius: 2rem;
-  border: 1px solid rgb(38 71 59 / .2);
-  background: rgb(255 255 255 / .4);
-  color: #204d40;
-  font-size: .9rem;
+  color: var(--pine);
+  font-size: clamp(.9rem, 1.15vw, 1.04rem);
   font-weight: 600;
   line-height: 1.35;
+  letter-spacing: -.015em;
   text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  /* La trame reste visible entre la lumière en haut et le creux de l’ombre. */
+  background: linear-gradient(172deg, #fff4, transparent 80%);
+  box-shadow: -2px -3px 6px #ffffffb3, 2px 4px 8px #69445320,
+    inset 0 1px 2px #ffffffba, inset 0 -2px 3px #71455610;
 }
-.action:is(:hover, :focus-visible) { color: #fff; background: #204d40; }
+.action svg { flex: none; }
+.action:focus-visible { color: var(--wine); background-color: #ffffff3b; }
+.action:disabled { opacity: .46; cursor: default; }
+.action:active:not(:disabled) { box-shadow: inset 1px 3px 7px #67424e26, 0 1px 2px #ffffffbf; }
+
+.group { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+
+@media (hover: hover) {
+  .action:hover:not(:disabled) { color: var(--wine); background-color: #ffffff3b; }
+}
+@media (max-width: 27.5rem) {
+  .action { width: 100%; }
+}
+@media (min-width: 62rem) {
+  .action { min-height: 3.4rem; }
+}
+@media (forced-colors: active) {
+  .action { border: 1px solid ButtonText; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .action { transition: background-color var(--studio-transition), color var(--studio-transition), transform .28s ease; }
-  .action:active { transform: scale(.97); }
+  .action {
+    transition: color var(--studio-transition), background-color var(--studio-transition),
+      box-shadow var(--studio-transition), transform .36s var(--studio-ease);
+  }
+  .action:active:not(:disabled) { transform: translateY(2px); transition-duration: .15s; }
 }

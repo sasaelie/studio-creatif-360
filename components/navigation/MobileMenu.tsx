@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { navigation } from '@/data/navigation'
-import { Menu } from 'lucide-react'
+import { CalendarDays, Menu, X } from 'lucide-react'
 import styles from './MobileMenu.module.css'
 
 export default function MobileMenu() {
@@ -70,11 +70,15 @@ export default function MobileMenu() {
       <div className={styles.panel}>
         <div className={styles.heading}>
           <h2 id="mobile-menu-title">Navigation</h2>
-          <button type="button" className={styles.close} onClick={closeMenu} autoFocus>Fermer</button>
+          <button type="button" className={styles.close} onClick={closeMenu} autoFocus>
+            <X size={18} aria-hidden="true" /> Fermer
+          </button>
         </div>
         <nav aria-label="Navigation mobile" className={styles.links}>
           {navigation.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>)}
-          <Link prefetch={false} href="/#programme" className="button-primary" onClick={closeMenu}>Réserver</Link>
+          <Link prefetch={false} href="/#programme" className={styles.booking} onClick={closeMenu}>
+            <CalendarDays size={18} aria-hidden="true" /> Réserver
+          </Link>
         </nav>
       </div>
     </dialog>

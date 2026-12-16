@@ -1,4 +1,6 @@
 import ContentPage from '@/components/ui/ContentPage'
+import { BookOpen } from 'lucide-react'
+import buttons from '@/components/ui/ActionLink.module.css'
 import Link from 'next/link'
 import Illustration from '@/components/ui/Illustration'
 import { articles } from '@/data/articles'
@@ -14,7 +16,7 @@ export default function BlogPage() {
         <p className={styles.badge}>{article.category}</p>
         <h2><Link className={styles.titleLink} href={`/blog/${article.id}`}>{article.title}</Link></h2>
         <p>{article.excerpt}</p>
-        <Link href={`/blog/${article.id}`} className="button-secondary">Lire l’article</Link>
+        <Link href={`/blog/${article.id}`} className={buttons.action}><BookOpen size={18} aria-hidden="true" /> Lire l’article</Link>
       </div>
     </article>)}</div>
   </ContentPage>

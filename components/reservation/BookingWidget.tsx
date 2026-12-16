@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef } from 'react'
+import { CalendarDays, RotateCcw } from 'lucide-react'
+import buttons from '@/components/ui/ActionLink.module.css'
 import { useBookingWidget } from '@/hooks/useBookingWidget'
 import { getEmailHref } from '@/data/site'
 import { booking } from '@/data/booking'
@@ -15,8 +17,14 @@ export default function BookingWidget({ email }: { email: string }) {
     <div ref={hostRef} className={styles.host} data-status={status} aria-busy={status === 'loading'} />
     {status === 'error' ? <div className={styles.notice}>
       <p role="alert">Le module de réservation est indisponible pour le moment.</p>
-      <a href={booking.publicUrl} data-booking-fallback target="_blank" rel="noopener noreferrer" className="button-secondary">{booking.fallbackLabel}</a>
-      <button type="button" className="button-secondary" onClick={retry}>Réessayer</button>
+      <div className={buttons.group}>
+        <a href={booking.publicUrl} data-booking-fallback target="_blank" rel="noopener noreferrer" className={buttons.action}>
+          <CalendarDays size={18} aria-hidden="true" /> {booking.fallbackLabel}
+        </a>
+        <button type="button" className={buttons.action} onClick={retry}>
+          <RotateCcw size={18} aria-hidden="true" /> Réessayer
+        </button>
+      </div>
       <p>Pour toute question, écrivez-nous à <a href={getEmailHref(email)}>{email}</a>.</p>
     </div> : null}
     <noscript><p>Activez JavaScript pour utiliser le module intégré, ou <a href={booking.publicUrl} data-booking-fallback target="_blank" rel="noopener noreferrer">{booking.fallbackLabel}</a>.</p></noscript>

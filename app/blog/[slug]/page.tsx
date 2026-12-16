@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { CalendarDays } from 'lucide-react'
+import buttons from '@/components/ui/ActionLink.module.css'
 import { notFound } from 'next/navigation'
 import ContentPage from '@/components/ui/ContentPage'
 import Illustration from '@/components/ui/Illustration'
@@ -25,6 +27,6 @@ export default async function ArticlePage({ params }: Props) {
       {section.steps ? <ol>{section.steps.map(step => <li key={step}>{step}</li>)}</ol> : null}
     </section>)}
     <figure><Illustration src={article.image} alt={article.imageAlt} large /></figure>
-    <Link href="/reservation" className="button-primary">Découvrir les ateliers avec nous</Link>
+    <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Découvrir les ateliers avec nous</Link>
   </ContentPage>
 }

@@ -7,6 +7,7 @@ import Container from './ui/Container'
 import MobileMenu from './navigation/MobileMenu'
 import styles from './Header.module.css'
 import Link from 'next/link'
+import { CalendarDays } from 'lucide-react'
 import Brand from './ui/Brand'
 
 export default function Header() {
@@ -22,7 +23,9 @@ export default function Header() {
         </Link>
         <nav aria-label="Navigation principale" className={styles.navigation}>
           {navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-          <Link prefetch={false} href="/#programme" className="button-primary">Voir les séances</Link>
+          <Link prefetch={false} href="/#programme" className={styles.booking}>
+            <CalendarDays size={18} aria-hidden="true" /> Voir les séances
+          </Link>
         </nav>
         <MobileMenu />
       </Container>

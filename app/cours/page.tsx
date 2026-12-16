@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { BookOpen } from 'lucide-react'
+import buttons from '@/components/ui/ActionLink.module.css'
 import ContentPage from '@/components/ui/ContentPage'
 import Illustration from '@/components/ui/Illustration'
 import { courses } from '@/data/courses'
@@ -21,7 +23,7 @@ export default function CoursesPage() {
           <h2><Link className={styles.titleLink} href={course.href}>{course.title}</Link></h2>
           <p>{course.description}</p>
           <p className={styles.label}>Tarif indicatif {course.price} € <span className={availability.upcoming}>Bientôt disponible</span></p>
-          <Link href={course.href} className="button-secondary">Découvrir ce cours</Link>
+          <Link href={course.href} className={buttons.action}><BookOpen size={18} aria-hidden="true" /> Découvrir ce cours</Link>
         </div>
       </article>)}
     </div>

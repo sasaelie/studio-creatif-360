@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { CalendarDays } from 'lucide-react'
+import buttons from '@/components/ui/ActionLink.module.css'
 import ContentPage from '@/components/ui/ContentPage'
 import { about } from '@/data/about'
 import { site } from '@/data/site'
@@ -19,7 +21,7 @@ export default function MissionPage() {
     <p>{about.pedagogy}</p>
     <h2>Horaires et tarifs des cours de couture à Seraing</h2>
     <p>Les horaires, tarifs et disponibilités de chaque atelier sont présentés dans le module de réservation.</p>
-    <Link href="/reservation" className="button-primary">Choisir un atelier et réserver</Link>
+    <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Choisir un atelier et réserver</Link>
     <h2>Cours de couture en ligne</h2>
     <p>{about.online}</p>
     <p><Link href="/cours">Découvrir les prochains cours en ligne</Link></p>

@@ -17,19 +17,13 @@
   justify-content: space-between;
   pointer-events: none;
 }
-.controls button {
+.control { composes: action from './ui/ActionLink.module.css'; }
+.controls .control {
   width: 2.75rem;
-  height: 2.75rem;
-  display: grid;
-  place-items: center;
+  min-height: 2.75rem;
+  padding: 0;
   pointer-events: auto;
-  color: var(--pine);
-  background: rgb(255 255 255 / .42);
-  border: 1px solid rgb(255 255 255 / .7);
-  border-radius: 50%;
 }
-.controls button:not(:disabled):hover { background: var(--pine); color: white; }
-.controls button:disabled { opacity: .46; }
 .track {
   display: flex;
   position: relative;
@@ -163,10 +157,7 @@
   }
   .track[data-sheen='previous'] .item[data-emphasis='active'] .sheen { animation-direction: reverse; }
   .picture[data-fold] { scale: calc(1 - var(--pressure) * .028); }
-  .controls button { transition: background-color var(--studio-transition), color var(--studio-transition), transform .28s; }
-  .controls button:active { transform: scale(.93); }
   .item[data-emphasis='active'] .caption { animation: var(--studio-focus) .82s var(--studio-ease) backwards; }
-  .collections a { transition: color var(--studio-transition), background-color var(--studio-transition); }
   @media (hover: hover) {
     .item .card:hover .picture { transform: scale(1.035); }
   }
@@ -177,45 +168,22 @@
   100% { transform: translateX(-68%); opacity: 0; }
 }
 .collections {
-  display: flex;
-  align-items: stretch;
-  width: fit-content;
-  max-width: calc(100% - 1.5rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.55rem, 3cqi, 1rem);
+  width: min(100% - 2 * clamp(1rem, 5cqi, 2rem), 28rem);
   margin: .25rem auto 0;
-  background: rgb(255 255 255 / .46);
-  border: 1px solid rgb(255 255 255 / .8);
-  box-shadow: 0 4px 16px rgb(75 60 68 / .045);
-  border-radius: 2rem;
-  padding: .18rem;
-  font-size: clamp(.8rem, 3.3cqi, .91rem);
 }
-.collections a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: .45rem clamp(.8rem, 3.5cqi, 1.4rem);
-  border-radius: inherit;
-  color: var(--pine);
-  font-weight: 600;
-  text-align: center;
-  line-height: 1.35;
+.collection { composes: action from './ui/ActionLink.module.css'; }
+.collections .collection {
+  padding-inline: .3rem;
+  font-size: clamp(.875rem, 3.85cqi, 1.04rem);
 }
-.collections a + a { position: relative; }
-.collections a + a::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  height: 1.1em;
-  width: 1px;
-  background: var(--seam);
+@container (max-width: 27.5rem) {
+  .collections { grid-template-columns: 1fr; gap: .85rem; }
 }
-.collections:has(a:is(:hover, :focus-visible)) a::before { opacity: 0; }
-.collections a:is(:hover, :focus-visible) { color: #fff; background: var(--pine); }
 @container (max-width: 19rem) {
   .gallery { padding-bottom: 3.25rem; }
-  .collections { flex-direction: column; border-radius: 1.25rem; }
-  .collections a + a::before { display: none; }
   .controls { top: auto; bottom: 0; justify-content: center; gap: 1.5rem; }
   .category { line-height: 1.38; letter-spacing: .08em; }
   .cardTitle { width: 90cqi; }
