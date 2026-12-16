@@ -12,7 +12,7 @@ export default function ArticleCard({ article }: { article: Article }) {
       <span className={styles.category}>{article.category}</span>
       <h3><Link href={`/blog/${article.id}`}>{article.title}</Link></h3>
       <p>{article.excerpt}</p>
-      <Link className={styles.link} href={`/blog/${article.id}`} aria-label={`Lire l’article : ${article.title}`}>Lire l’article →</Link>
+      <Link className={styles.link} href={`/blog/${article.id}`} aria-label={`Lire l’article : ${article.title}`}>Lire l’article</Link>
     </div>
   </article>
 }

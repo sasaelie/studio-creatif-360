@@ -23,11 +23,8 @@
   display: inline-block;
   max-width: 100%;
   padding-block: .4rem;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: .25em;
 }
-.contact .link { text-decoration-color: currentColor; }
+.contact .link { font-weight: 650; color: #204d40; }
 .footer a:focus-visible { outline: 3px solid #364d40; outline-offset: 3px; }
 .legal {
   grid-column: 1 / -1;
@@ -54,8 +51,8 @@
   .brand { grid-column: auto; }
 }
 @media (hover: hover) {
-  .link:hover { color: #1c3e2d; text-decoration-color: currentColor; }
+  .link:hover { color: #790f2b; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .link { transition: color .18s ease, text-decoration-color .18s ease; }
+  .link { transition: color .18s ease; }
 }

@@ -64,8 +64,8 @@
   font-weight: 600;
   letter-spacing: -.015em;
 }
-.book { background: var(--pine); color: white; border-radius: 3rem; padding-inline: 1.26em; gap: .85em; }
-.question { color: var(--pine); text-decoration: underline; text-underline-offset: .27em; }
+.book { background: var(--pine); color: white; border-radius: 3rem; padding-inline: 1.55em; }
+.question { color: var(--pine); }
 .actions svg { flex: none; }
 .book:is(:hover, :focus-visible) { background: #10392f; }
 .question:is(:hover, :focus-visible) { color: var(--wine); }
@@ -79,7 +79,9 @@
   .book, .question { min-height: 3.4rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .book, .book svg { transition: transform .22s ease, background-color .22s ease; }
-  .book:hover svg { transform: translateY(3px); }
+  .book, .question svg { transition: transform .22s ease, background-color .22s ease; }
+  .question:hover svg { transform: translateY(-2px); }
+  .label::after { transform-origin: left; animation: graduations .85s var(--studio-ease) .2s backwards; }
   .book:active { transform: scale(.98); }
 }
+@keyframes graduations { from { transform: scaleX(0); } }

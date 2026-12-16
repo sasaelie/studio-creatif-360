@@ -1,0 +1,20 @@
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .55rem 1.1rem;
+  border-radius: 2rem;
+  border: 1px solid rgb(38 71 59 / .2);
+  background: rgb(255 255 255 / .4);
+  color: #204d40;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.action:is(:hover, :focus-visible) { color: #fff; background: #204d40; }
+@media (prefers-reduced-motion: no-preference) {
+  .action { transition: background-color .2s ease, color .2s ease, transform .14s ease; }
+  .action:active { transform: scale(.97); }
+}

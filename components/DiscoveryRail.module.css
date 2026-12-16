@@ -24,8 +24,8 @@
   place-items: center;
   pointer-events: auto;
   color: var(--pine);
-  background: rgb(255 253 251 / .94);
-  border: 1px solid rgb(45 52 48 / .13);
+  background: rgb(255 255 255 / .42);
+  border: 1px solid rgb(255 255 255 / .7);
   border-radius: 50%;
 }
 .controls button:not(:disabled):hover { background: var(--pine); color: white; }
@@ -54,7 +54,27 @@
 @media (scripting: enabled) {
   .track[data-initial] .item { left: calc(-1 * var(--start) * (var(--sheet) + var(--gap))); }
 }
-.card { display: block; color: var(--ink); text-align: center; }
+.card { display: block; color: var(--ink); text-align: center; -webkit-tap-highlight-color: transparent; }
+.picture img { -webkit-user-drag: none; user-select: none; }
+.picture canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.picture[data-fold]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--pressure);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at var(--pin), rgb(55 22 34 / .29), transparent 16%),
+    repeating-conic-gradient(from 25deg at var(--pin), transparent 0 15deg, #fff5 23deg, #48142745 34deg, transparent 46deg);
+  mask-image: radial-gradient(ellipse at var(--pin), #000, transparent 55%);
+}
+.picture:has(canvas)::after { display: none; }
 .card:focus-visible { outline: none; }
 .card:focus-visible .picture { outline: 3px solid var(--pine); outline-offset: 4px; }
 .picture {
@@ -114,7 +134,6 @@
   letter-spacing: -.04em;
   text-wrap: balance;
 }
-.cardTitle svg { display: inline; vertical-align: middle; }
 @media (hover: hover) {
   .card:hover .cardTitle { color: var(--wine); }
   .item .card:hover img { filter: none; }
@@ -123,34 +142,54 @@
   .picture { transition: transform 280ms cubic-bezier(.23,.72,.24,1); }
   .picture img { transition: filter 240ms ease; }
   .item[data-emphasis='active'] .picture { transform: scale(1.02); }
-  .controls button { transition: background-color .2s, color .2s; }
+  .controls button { transition: background-color .2s, color .2s, transform .14s; }
+  .controls button:active { transform: scale(.93); }
+  .item[data-emphasis='active'] .caption { animation: var(--studio-focus) .28s var(--studio-ease) backwards; }
+  .collections a { transition: color .2s ease, background-color .2s ease; }
   @media (hover: hover) {
     .item .card:hover .picture { transform: scale(1.035); }
   }
 }
 .collections {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 1.4rem;
-  margin: .25rem .75rem 0;
+  align-items: stretch;
+  width: fit-content;
+  max-width: calc(100% - 1.5rem);
+  margin: .25rem auto 0;
+  background: rgb(255 255 255 / .46);
+  border: 1px solid rgb(255 255 255 / .8);
+  box-shadow: 0 4px 16px rgb(75 60 68 / .045);
+  border-radius: 2rem;
+  padding: .18rem;
   font-size: clamp(.8rem, 3.3cqi, .91rem);
 }
 .collections a {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
+  justify-content: center;
   min-height: 2.75rem;
-  font-weight: 600;
+  padding: .45rem clamp(.8rem, 3.5cqi, 1.4rem);
+  border-radius: inherit;
   color: var(--pine);
-  text-decoration: underline;
-  text-underline-offset: .25em;
-  text-decoration-thickness: 1px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.35;
 }
-
-.collections svg { flex: none; }
+.collections a + a { position: relative; }
+.collections a + a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 1.1em;
+  width: 1px;
+  background: var(--seam);
+}
+.collections:has(a:is(:hover, :focus-visible)) a::before { opacity: 0; }
+.collections a:is(:hover, :focus-visible) { color: #fff; background: var(--pine); }
 @container (max-width: 19rem) {
   .gallery { padding-bottom: 3.25rem; }
+  .collections { flex-direction: column; border-radius: 1.25rem; }
+  .collections a + a::before { display: none; }
   .controls { top: auto; bottom: 0; justify-content: center; gap: 1.5rem; }
   .category { line-height: 1.38; letter-spacing: .08em; }
   .cardTitle { width: 90cqi; }

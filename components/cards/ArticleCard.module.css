@@ -3,6 +3,6 @@
 .content { padding: 1.2rem; display: flex; flex-direction: column; flex: 1; gap: .65rem; }
 .category { color: #354e42; font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 .content h3 { font-size: 1.2rem; line-height: 1.35; font-weight: 700; }
-.content h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.content h3 a:hover { color: #790f2b; }
 .content p { color: #43524a; font-size: .9rem; }
-.link { color: #354e42; display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .85rem; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; margin-top: auto; }
+.link { composes: action from '../ui/ActionLink.module.css'; align-self: flex-start; margin-top: auto; }

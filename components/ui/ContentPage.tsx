@@ -13,7 +13,7 @@ export default function ContentPage({ title, description, children, backHref = '
 }) {
   return <section className={styles.page}>
     <Container narrow>
-      <Link className={styles.back} href={backHref}>← {backLabel}</Link>
+      <Link className={styles.back} href={backHref}>{backLabel}</Link>
       <header className={styles.heading}><h1>{title}</h1>{description ? <p>{description}</p> : null}</header>
       <div className={[styles.content, illustrated ? styles.illustrated : ''].join(' ')}>{children}</div>
     </Container>

@@ -15,6 +15,7 @@ export default function FabricPreview() {
   return (
     <div className="studio-home">
       <div className={styles.opening}>
+        <div aria-hidden="true" className={styles.satin} data-parallax="satin" />
         <Hero />
         <DiscoveryRail />
       </div>

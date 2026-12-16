@@ -3,6 +3,33 @@
   "date": "2026-12-16",
   "works": [
     {
+      "id": "mouvement-et-toucher-des-coupons",
+      "revision": "f9738c4122196d9be768eddd3dc48dff7938523e",
+      "scope": "Aperçu de la branche feat/coupon-tactile sur / et /essai-tissu, avec les mêmes repères de navigation sur les pages publiques. La révision désigne le carrousel avant l’ajout des effets.",
+      "question": "Comment faire sentir le tissu au toucher et la profondeur au défilement en gardant la réservation et la lecture immédiates ?",
+      "contributions": [
+        {
+          "name": "Froissement sous le doigt",
+          "effect": "Les cinq illustrations se déforment autour du point de contact et retrouvent leur forme au relâchement. Un geste de défilement annule l’ouverture, même quand la souris reste appuyée. Une trame CSS prend le relais si WebGL 2 manque.",
+          "proof": ["components/textile/pressFabric.ts", "components/textile/fabricSurface.ts", "tests/studio-motion.spec.ts"]
+        },
+        {
+          "name": "Profondeur et typographie",
+          "effect": "Le satin, le carrousel et la fiche du patron suivent le défilement naturel sur trois amplitudes différentes. Les titres passent du flou au net. Les prix et les actions restent lisibles. Le réglage de réduction des animations coupe ces effets.",
+          "proof": ["components/motion/StudioMotion.tsx", "app/globals.css", "components/Mission.tsx", "tests/studio-motion.spec.ts"]
+        },
+        {
+          "name": "Navigation allégée",
+          "effect": "Deux chevrons commandent les fiches. Les liens des cours et des articles partagent une barre translucide avec deux zones distinctes. Les actions secondaires gardent un contour visible au clavier.",
+          "proof": ["components/DiscoveryRail.tsx", "components/DiscoveryRail.module.css", "components/ui/ActionLink.module.css", "tests/discovery-rail.spec.ts"]
+        }
+      ],
+      "limits": [
+        "Le passage du flou au net est l’interprétation du terme « brûleur » à valider visuellement.",
+        "Les essais Chromium utilisent des formats d’écran simulés. Le confort du défilement et du toucher reste à apprécier sur le téléphone du studio."
+      ]
+    },
+    {
       "id": "carrousel-coupons-arrondis",
       "revision": "da7ca73017c706b77128885f9b9dfb5db92bbb2d",
       "scope": "Aperçu de l’accueil sur feat/coupon-tactile aux adresses / et /essai-tissu. La révision désigne le point de départ avec la table.",

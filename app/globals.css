@@ -5,6 +5,8 @@
 @layer base {
   :root {
     --studio-off-white: #f7f7f7;
+    --studio-ease: cubic-bezier(.23, 1, .32, 1);
+    --studio-focus: studio-focus;
     --studio-powder-pink: #edc9d4;
     --studio-off-white-rgb: 247 247 247;
     --studio-shadow-rgb: 112 108 106;
@@ -79,6 +81,25 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .site-main:not(:has(.studio-home)) h1,
+  .studio-home h1 > * {
+    display: block;
+    animation: studio-focus .72s var(--studio-ease) backwards;
+  }
+  .studio-home h1 em { animation-delay: .13s; }
+  .site-main [data-arrival="title"] { animation: studio-focus .64s var(--studio-ease) backwards; }
+  .site-main [data-arrival="detail"] { animation: studio-rise .55s var(--studio-ease) backwards; }
+  .site-main [data-arrival="detail"]:nth-child(2) { animation-delay: .055s; }
+  .site-main [data-arrival="detail"]:nth-child(3) { animation-delay: .11s; }
+}
+
+@keyframes studio-focus {
+  from { opacity: .2; filter: blur(8px); transform: translateY(.38em); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+@keyframes studio-rise {
+  from { opacity: .38; transform: translateY(1.2rem); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

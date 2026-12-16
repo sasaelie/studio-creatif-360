@@ -13,7 +13,7 @@ export default function CourseCard({ course }: { course: Course }) {
       <p>{course.description}</p>
       <div className={styles.actions}>
         <span className={styles.price}>{course.price} €</span>
-        <Link href={course.href} className={styles.link} aria-label={`Découvrir le cours : ${course.title}`}>Découvrir →</Link>
+        <Link href={course.href} className={styles.link} aria-label={`Découvrir le cours : ${course.title}`}>Découvrir</Link>
       </div>
     </div>
   </article>

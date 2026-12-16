@@ -11,4 +11,5 @@
 }
 .questions p { padding: 0 .25rem 1rem; max-width: 48rem; color: #514841; }
 .contact { margin-top: 1.5rem; font-size: .9rem; }
-.contact a { text-decoration: underline; text-underline-offset: .2em; }
+.contact a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 650; color: var(--pine); }
+.contact a:is(:hover, :focus-visible) { color: var(--wine); }

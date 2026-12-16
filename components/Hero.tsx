@@ -1,4 +1,4 @@
-import { ArrowDown, Mail, MessageCircle } from 'lucide-react'
+import { Mail, MessageCircle } from 'lucide-react'
 import styles from './Hero.module.css'
 import { getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
@@ -9,7 +9,7 @@ export default async function Hero() {
     <section className={styles.section}>
       <p className={styles.kicker}>Débutants <span>·</span> Près de Liège</p>
       <h1 className={styles.title}>
-        Cours de couture <em>à Seraing.</em>
+        <span>Cours de couture</span> <em>à Seraing.</em>
       </h1>
       <p className={styles.description}>
         Apprenez à votre rythme avec Alyssia, par groupes de {site.groupCapacity} personnes maximum.
@@ -29,7 +29,7 @@ export default async function Hero() {
           </div>
         </dl>
         <div className={styles.actions}>
-          <a href="#programme" className={styles.book}>Voir les séances <ArrowDown size={18} aria-hidden="true" /></a>
+          <a href="#programme" className={styles.book}>Voir les séances</a>
           <a href={workshopContact.href} aria-label={workshopContact.label} className={styles.question}>
             {workshopContact.href.startsWith('mailto:') ? <Mail size={18} aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />}
             Poser une question

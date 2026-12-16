@@ -2,7 +2,8 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { listenToFabric } from './textile/pressFabric'
 import { discoveryCards, openingProject } from '@/data/discovery'
 import Illustration from './ui/Illustration'
 import styles from './DiscoveryRail.module.css'
@@ -50,11 +51,13 @@ export default function DiscoveryRail() {
     centerCard(track, startIndex)
     updateTrack()
     track.addEventListener('scroll', updateTrack, { passive: true })
+    const stopFabric = listenToFabric(track)
     const observer = new ResizeObserver(updateTrack)
     observer.observe(track)
     if (track.firstElementChild) observer.observe(track.firstElementChild)
     return () => {
       track.removeEventListener('scroll', updateTrack)
+      stopFabric()
       observer.disconnect()
     }
   }, [])
@@ -86,33 +89,33 @@ export default function DiscoveryRail() {
   }
 
   return (
-    <section className={styles.section} aria-labelledby="titre-exploration">
+    <section className={styles.section} aria-labelledby="titre-exploration" data-parallax="coupons">
       <h2 id="titre-exploration" className="sr-only">Explorer l’atelier</h2>
       <div className={styles.gallery}>
         <div className={styles.controls}>
           <button type="button" aria-label="Fiche précédente" aria-controls="fiches-atelier" disabled={selected === 0} onClick={() => moveTrack('previous')}>
-            <ArrowLeft aria-hidden="true" size={20} />
+            <ChevronLeft aria-hidden="true" size={21} strokeWidth={1.6} />
           </button>
           <button type="button" aria-label="Fiche suivante" aria-controls="fiches-atelier" disabled={selected === discoveryCards.length - 1} onClick={() => moveTrack('next')}>
-            <ArrowRight aria-hidden="true" size={20} />
+            <ChevronRight aria-hidden="true" size={21} strokeWidth={1.6} />
           </button>
         </div>
         <ul className={styles.track} id="fiches-atelier" aria-label="Fiches de l’atelier" ref={trackRef} tabIndex={0}
           data-initial="" style={{ '--start': startIndex } as CSSProperties} onKeyDown={handleTrackKey}>
           {discoveryCards.map((card, index) => (
             <li className={styles.item} key={card.href} data-emphasis={index === selected ? 'active' : 'quiet'}>
-              <Link href={card.href} className={styles.card} aria-label={card.category + ' · ' + card.title}
+              <Link draggable={false} href={card.href} className={styles.card} aria-label={card.category + ' · ' + card.title}
                 onFocus={event => {
                   if (event.currentTarget.matches(':focus-visible') && trackRef.current) centerCard(trackRef.current, index)
                 }}>
-                <div className={styles.picture}>
+                <div className={styles.picture} data-fabric="">
                   <Illustration src={card.image} alt={card.imageAlt}
                     sizes="(min-width: 992px) min(19vw, 282px), (min-width: 528px) min(36vw, 282px), 64vw"
                     priority={index === startIndex} />
                 </div>
                 <span className={styles.caption}>
                   <span className={styles.category}>{card.category}</span>
-                  <span className={styles.cardTitle}>{card.title} <ArrowUpRight aria-hidden="true" size={18} /></span>
+                  <span className={styles.cardTitle}>{card.title}</span>
                 </span>
               </Link>
             </li>
@@ -122,10 +125,10 @@ export default function DiscoveryRail() {
           Fiche {selected + 1} sur {discoveryCards.length}. {discoveryCards[selected]?.title}
         </span>
       </div>
-      <div className={styles.collections}>
-        <Link id="cours" href="/cours">Découvrir les cours <ArrowRight aria-hidden="true" size={16} /></Link>
-        <Link id="blog" href="/blog">Tous les articles <ArrowRight aria-hidden="true" size={16} /></Link>
-      </div>
+      <nav className={styles.collections} aria-label="Collections du studio">
+        <Link id="cours" href="/cours">Découvrir les cours</Link>
+        <Link id="blog" href="/blog">Tous les articles</Link>
+      </nav>
     </section>
   )
 }

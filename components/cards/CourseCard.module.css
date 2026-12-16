@@ -5,4 +5,4 @@
 .content p { color: #43524a; font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: .3rem; }
 .price { font-size: 1rem; font-weight: 700; }
-.link { color: #354e42; display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .9rem; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.link { composes: action from '../ui/ActionLink.module.css'; }

@@ -21,11 +21,11 @@ export default function Mission() {
               ensemble. {about.teacher.name} vous accompagne jusqu’à ce que le geste devienne familier.
             </p>
             <Link href="/notre-mission" className={styles.teacherLink}>
-              Découvrir le parcours d’Alyssia <span aria-hidden="true">→</span>
+              Découvrir le parcours d’Alyssia
             </Link>
           </div>
           <div className={styles.fiches}>
-            <figure className={styles.fiche}>
+            <figure className={styles.fiche} data-parallax="pattern">
               <Illustration
                 src="/cours-patron.jpg"
                 alt="Fiche du studio illustrant les repères d’un patron posé sur du tissu rose."
