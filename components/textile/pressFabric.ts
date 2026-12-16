@@ -10,6 +10,10 @@ type Press = {
   release: number
 }
 
+const riseMs = 165
+const relaxMs = 510
+const tapMs = 305
+
 export function listenToFabric(track: HTMLUListElement) {
   const events = new AbortController()
   const { signal } = events
@@ -43,31 +47,33 @@ export function listenToFabric(track: HTMLUListElement) {
   function animate() {
     if (!press) return
     const age = performance.now() - press.start
-    const release = press.release ? Math.max(0, performance.now() - press.release) / 215 : 0
+    const release = press.release ? Math.max(0, performance.now() - press.release) / relaxMs : 0
     if (release >= 1) return clearFold()
-    const strength = (.32 + .68 * Math.sin(Math.min(1, age / 110) * Math.PI / 2)) * (1 - release) ** 2
+    const lift = .36 + .64 * Math.sin(Math.min(1, age / riseMs) * Math.PI / 2)
+    const strength = lift * (.5 + .5 * Math.cos(Math.PI * release))
     press.frame.style.setProperty('--pressure', strength.toFixed(3))
     surface?.draw(strength)
-    if (age < 110 || press.release) frameId = requestAnimationFrame(animate)
+    if (age < riseMs || press.release) frameId = requestAnimationFrame(animate)
   }
 
   function start(event: PointerEvent) {
     if (!event.isPrimary || event.button) return
     cancelledLink = null
     if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return
-    if (!(event.target instanceof Element) || motion.matches) return
+    if (!(event.target instanceof Element)) return
     const link = event.target.closest('a')
     const frame = link?.querySelector<HTMLElement>('[data-fabric]')
     if (!link || !frame) return
     const box = frame.getBoundingClientRect()
     if (!box.width || !box.height) return
+    clearFold()
+    press = { link, frame, id: event.pointerId, start: performance.now(), release: 0,
+      x: event.clientX, y: event.clientY }
+    // Même sans animation il faut distinguer un clic d’un déplacement.
+    if (motion.matches) return
     const onImage = frame.contains(event.target)
     const x = onImage ? (event.clientX - box.x) / box.width : .5
     const y = onImage ? (event.clientY - box.y) / box.height : .6
-    clearFold()
-    clearTimeout(pending)
-    press = { link, frame, id: event.pointerId, start: performance.now(), release: 0,
-      x: event.clientX, y: event.clientY }
     frame.style.setProperty('--pin', (100 * x) + '% ' + (100 * y) + '%')
     frame.dataset.fold = 'css'
     try {
@@ -83,7 +89,8 @@ export function listenToFabric(track: HTMLUListElement) {
     if (!press || event.pointerId !== press.id || press.release) return
     if (event.type === 'pointermove' && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 9) return
     if (event.type !== 'pointerup') cancelledLink = press.link
-    press.release = cancelledLink ? performance.now() : Math.max(press.start + 92, performance.now())
+    if (motion.matches) return clearFold()
+    press.release = cancelledLink ? performance.now() : Math.max(press.start + riseMs, performance.now())
     cancelAnimationFrame(frameId)
     animate()
   }
@@ -99,14 +106,19 @@ export function listenToFabric(track: HTMLUListElement) {
     }
     if (!press || link !== press.link) return
     // Un toucher très court laisse le temps au pli de se former. Entrée et les clics modifiés restent natifs.
-    const delay = press.start + 158 - performance.now()
+    const delay = press.start + tapMs - performance.now()
     if (delay <= 0) return
     event.preventDefault()
     pending = window.setTimeout(() => { if (link.isConnected) link.click() }, delay)
   }
 
-  function reset() {
+  function cancelPending() {
     clearTimeout(pending)
+    pending = 0
+  }
+
+  function reset() {
+    cancelPending()
     clearFold()
     surface?.dispose()
     surface = undefined
@@ -121,7 +133,11 @@ export function listenToFabric(track: HTMLUListElement) {
   window.addEventListener('pointermove', finish, { passive: true, signal })
   window.addEventListener('pointerup', finish, { passive: true, signal })
   window.addEventListener('pointercancel', finish, { passive: true, signal })
-  window.addEventListener('blur', clearFold, { signal })
+  // Une autre intention doit pouvoir interrompre l’ouverture pendant le retour du tissu.
+  window.addEventListener('pointerdown', cancelPending, { capture: true, passive: true, signal })
+  window.addEventListener('wheel', cancelPending, { passive: true, signal })
+  window.addEventListener('keydown', cancelPending, { signal })
+  window.addEventListener('blur', () => { cancelPending(); clearFold() }, { signal })
   track.addEventListener('click', click, { capture: true, signal })
   return () => {
     events.abort()

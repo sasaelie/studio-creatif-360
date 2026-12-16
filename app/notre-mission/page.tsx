@@ -22,7 +22,7 @@ export default function MissionPage() {
     <Link href="/reservation" className="button-primary">Choisir un atelier et réserver</Link>
     <h2>Cours de couture en ligne</h2>
     <p>{about.online}</p>
-    <p><Link href="/cours">Découvrir les cours en ligne et demander les modalités.</Link></p>
+    <p><Link href="/cours">Découvrir les prochains cours en ligne</Link></p>
     <h2>Qui est {about.teacher.name}, votre professeure de couture ?</h2>
     <p><strong>{about.teacher.role}</strong></p>
     {about.teacher.biography.map(paragraph => <p key={paragraph}>{paragraph}</p>)}

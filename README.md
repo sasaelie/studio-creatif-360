@@ -57,7 +57,7 @@ La réservation d’atelier est intégrée à la place de l’ancienne grille su
 l’accueil et sur `/reservation`. Le même module présente les activités,
 horaires, tarifs et disponibilités gérés dans l’outil de réservation. L’ancienne
 grille et le formulaire de demande par e-mail sont supprimés. Les cours en ligne
-conservent leurs présentations et leur contact par e-mail.
+affichent leur programme, leur tarif indicatif et la mention « Bientôt disponible ».
 
 `data/booking.ts` centralise le script v4 fourni, l’organisation `studiocreatif360`, le
 mode `inline` et l’adresse de secours. Le code d’installation correspondant est :

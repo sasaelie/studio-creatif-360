@@ -1,4 +1,4 @@
-import { Mail, MessageCircle } from 'lucide-react'
+import { CalendarDays, Mail, MessageCircle } from 'lucide-react'
 import styles from './Hero.module.css'
 import { getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
@@ -29,8 +29,11 @@ export default async function Hero() {
           </div>
         </dl>
         <div className={styles.actions}>
-          <a href="#programme" className={styles.book}>Voir les séances</a>
-          <a href={workshopContact.href} aria-label={workshopContact.label} className={styles.question}>
+          <a href="#programme" className={styles.action}>
+            <CalendarDays size={18} aria-hidden="true" />
+            Voir les séances
+          </a>
+          <a href={workshopContact.href} aria-label={workshopContact.label} className={styles.action}>
             {workshopContact.href.startsWith('mailto:') ? <Mail size={18} aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />}
             Poser une question
           </a>

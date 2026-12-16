@@ -4,10 +4,11 @@ import Illustration from '@/components/ui/Illustration'
 import { courses } from '@/data/courses'
 import { about } from '@/data/about'
 import styles from '@/components/ui/ContentList.module.css'
+import availability from './Availability.module.css'
 
 export const metadata = {
   title: 'Cours de couture en ligne pour débutants',
-  description: 'Découvrez les cours de couture en ligne de StudioCreatif360 : machine à coudre, tissus et patrons. Demandez les modalités par e-mail.',
+  description: 'Les cours de couture en ligne de StudioCreatif360 seront bientôt disponibles. Découvrez les modules sur la machine, les tissus et les patrons.',
   alternates: { canonical: '/cours' },
 }
 
@@ -19,7 +20,7 @@ export default function CoursesPage() {
         <div className={styles.copy}>
           <h2><Link className={styles.titleLink} href={course.href}>{course.title}</Link></h2>
           <p>{course.description}</p>
-          <p className={styles.label}>Tarif indicatif : {course.price} €. Modalités à demander par e-mail.</p>
+          <p className={styles.label}>Tarif indicatif {course.price} € <span className={availability.upcoming}>Bientôt disponible</span></p>
           <Link href={course.href} className="button-secondary">Découvrir ce cours</Link>
         </div>
       </article>)}

@@ -15,6 +15,6 @@
 }
 .action:is(:hover, :focus-visible) { color: #fff; background: #204d40; }
 @media (prefers-reduced-motion: no-preference) {
-  .action { transition: background-color .2s ease, color .2s ease, transform .14s ease; }
+  .action { transition: background-color var(--studio-transition), color var(--studio-transition), transform .28s ease; }
   .action:active { transform: scale(.97); }
 }

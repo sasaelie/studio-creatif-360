@@ -3,6 +3,33 @@
   "date": "2026-12-16",
   "works": [
     {
+      "id": "glisse-des-coupons-et-disponibilite",
+      "revision": "ffc77cb3e51478bc938d41cc40856003d06bdd56",
+      "scope": "Aperçu de / et /essai-tissu sur feat/coupon-tactile, catalogue et fiches des cours. La révision désigne le point de comparaison fourni par le studio.",
+      "question": "Comment laisser percevoir le pli et le glissement de la soie tout en distinguant les séances réservables des cours en préparation ?",
+      "contributions": [
+        {
+          "name": "Glissement et pli",
+          "effect": "Au chevron, la rangée part doucement et se pose en 820 ms. Après un geste horizontal, le mouvement se termine en 600 ms. Un reflet accompagne la fiche sélectionnée. L’appui déforme le coupon autour du doigt et la détente dure 510 ms. Les titres de page passent du flou au net en 1,38 s.",
+          "proof": ["components/textile/silkGlide.ts", "components/textile/pressFabric.ts", "components/textile/fabricSurface.ts", "components/DiscoveryRail.module.css", "app/globals.css", "tests/studio-motion.spec.ts"]
+        },
+        {
+          "name": "Deux actions en relief et récit allégé",
+          "effect": "Le calendrier et le contact conservent leurs liens et partagent le même relief translucide. Les deux actions mesurent chacune 170 × 50 px dans la vue de 390 px et passent sur deux rangées à 320 px. Le récit présente le parcours d’Alyssia. Le fond satiné se déplace derrière le texte.",
+          "proof": ["components/Hero.module.css", "components/Mission.tsx", "components/Mission.module.css", "components/motion/StudioMotion.tsx", "tests/site.spec.ts"]
+        },
+        {
+          "name": "Disponibilité des cours en ligne",
+          "effect": "La fiche du patron reste dans le catalogue et sur sa page. Les trois modules affichent « Bientôt disponible » en rouge. L’information est cohérente dans les descriptions de recherche, la mission et la FAQ. Le tarif indicatif et le programme restent consultables.",
+          "proof": ["app/cours/page.tsx", "app/cours/[slug]/page.tsx", "app/cours/Availability.module.css", "data/courses.ts", "data/faq.ts", "tests/site.spec.ts"]
+        }
+      ],
+      "limits": [
+        "Les observations reposent sur Chromium et des écrans simulés. Les durées programmées décrivent le rythme visé, la fluidité dépend du téléphone.",
+        "La réservation est simulée dans les tests automatisés. Les changements de présentation ne déclenchent aucune inscription."
+      ]
+    },
+    {
       "id": "mouvement-et-toucher-des-coupons",
       "revision": "f9738c4122196d9be768eddd3dc48dff7938523e",
       "scope": "Aperçu de la branche feat/coupon-tactile sur / et /essai-tissu, avec les mêmes repères de navigation sur les pages publiques. La révision désigne le carrousel avant l’ajout des effets.",

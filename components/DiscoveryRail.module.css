@@ -56,6 +56,15 @@
 }
 .card { display: block; color: var(--ink); text-align: center; -webkit-tap-highlight-color: transparent; }
 .picture img { -webkit-user-drag: none; user-select: none; }
+.sheen {
+  position: absolute;
+  inset: -10% -30%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: linear-gradient(113deg, transparent 27%, #592c3a19 37%, #fff8f33b 44%,
+    #ffffff8a 48%, #fff8ee2e 54%, #64223818 60%, transparent 73%);
+}
 .picture canvas {
   position: absolute;
   inset: 0;
@@ -70,8 +79,8 @@
   opacity: var(--pressure);
   pointer-events: none;
   background:
-    radial-gradient(ellipse at var(--pin), rgb(55 22 34 / .29), transparent 16%),
-    repeating-conic-gradient(from 25deg at var(--pin), transparent 0 15deg, #fff5 23deg, #48142745 34deg, transparent 46deg);
+    radial-gradient(ellipse at var(--pin), rgb(55 22 34 / .46), transparent 21%),
+    repeating-conic-gradient(from 25deg at var(--pin), transparent 0 15deg, #fff8 23deg, #4814276b 34deg, transparent 46deg);
   mask-image: radial-gradient(ellipse at var(--pin), #000, transparent 55%);
 }
 .picture:has(canvas)::after { display: none; }
@@ -139,16 +148,28 @@
   .item .card:hover img { filter: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .picture { transition: transform 280ms cubic-bezier(.23,.72,.24,1); }
-  .picture img { transition: filter 240ms ease; }
-  .item[data-emphasis='active'] .picture { transform: scale(1.02); }
-  .controls button { transition: background-color .2s, color .2s, transform .14s; }
+  .track[data-silk] { touch-action: pan-y pinch-zoom; user-select: none; }
+  .track[data-gliding] { scroll-snap-type: none; }
+  .picture { transition: transform .72s var(--studio-ease); }
+  .picture img { transition: filter .65s ease; }
+  .item[data-emphasis='active'] .picture { transform: scale(1.024); }
+  .track[data-sheen] .item[data-emphasis='active'] .sheen {
+    animation: silk-light 1.05s ease-in-out both;
+  }
+  .track[data-sheen='previous'] .item[data-emphasis='active'] .sheen { animation-direction: reverse; }
+  .picture[data-fold] { scale: calc(1 - var(--pressure) * .028); }
+  .controls button { transition: background-color var(--studio-transition), color var(--studio-transition), transform .28s; }
   .controls button:active { transform: scale(.93); }
-  .item[data-emphasis='active'] .caption { animation: var(--studio-focus) .28s var(--studio-ease) backwards; }
-  .collections a { transition: color .2s ease, background-color .2s ease; }
+  .item[data-emphasis='active'] .caption { animation: var(--studio-focus) .82s var(--studio-ease) backwards; }
+  .collections a { transition: color var(--studio-transition), background-color var(--studio-transition); }
   @media (hover: hover) {
     .item .card:hover .picture { transform: scale(1.035); }
   }
+}
+@keyframes silk-light {
+  0% { transform: translateX(68%); opacity: 0; }
+  45%, 55% { opacity: .76; }
+  100% { transform: translateX(-68%); opacity: 0; }
 }
 .collections {
   display: flex;

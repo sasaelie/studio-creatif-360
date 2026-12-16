@@ -5,7 +5,8 @@
 @layer base {
   :root {
     --studio-off-white: #f7f7f7;
-    --studio-ease: cubic-bezier(.23, 1, .32, 1);
+    --studio-ease: cubic-bezier(.32, .72, 0, 1);
+    --studio-transition: .48s ease;
     --studio-focus: studio-focus;
     --studio-powder-pink: #edc9d4;
     --studio-off-white-rgb: 247 247 247;
@@ -61,7 +62,7 @@
     border-radius: 9999px;
     font-weight: 500;
     text-align: center;
-    transition: background-color .2s, box-shadow .2s;
+    transition: background-color var(--studio-transition), box-shadow var(--studio-transition);
   }
   .button-primary { @apply bg-sauge-fonce text-white; }
   .button-primary:hover { @apply bg-texte-fonce; }
@@ -84,17 +85,18 @@
   .site-main:not(:has(.studio-home)) h1,
   .studio-home h1 > * {
     display: block;
-    animation: studio-focus .72s var(--studio-ease) backwards;
+    animation: studio-focus 1.38s var(--studio-ease) backwards;
   }
-  .studio-home h1 em { animation-delay: .13s; }
-  .site-main [data-arrival="title"] { animation: studio-focus .64s var(--studio-ease) backwards; }
-  .site-main [data-arrival="detail"] { animation: studio-rise .55s var(--studio-ease) backwards; }
-  .site-main [data-arrival="detail"]:nth-child(2) { animation-delay: .055s; }
-  .site-main [data-arrival="detail"]:nth-child(3) { animation-delay: .11s; }
+  .studio-home h1 em { animation-delay: .24s; }
+  .site-main [data-arrival="title"] { animation: studio-focus 1.24s var(--studio-ease) backwards; }
+  .site-main [data-arrival="detail"] { animation: studio-rise 1.05s var(--studio-ease) backwards; }
+  .site-main [data-arrival="detail"]:nth-child(2) { animation-delay: .12s; }
+  .site-main [data-arrival="detail"]:nth-child(3) { animation-delay: .22s; }
 }
 
 @keyframes studio-focus {
-  from { opacity: .2; filter: blur(8px); transform: translateY(.38em); }
+  from { opacity: .22; filter: blur(9px); transform: translateY(.46em); }
+  52% { opacity: .87; filter: blur(1.3px); transform: translateY(.07em); }
   to { opacity: 1; filter: blur(0); transform: translateY(0); }
 }
 @keyframes studio-rise {

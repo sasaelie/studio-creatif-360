@@ -275,6 +275,34 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   await expect(page.locator('main form')).toHaveCount(0)
 })
 
+test('le patron reste dans les cours et les trois disponibilités sont lisibles sans lien d’inscription', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#mission img')).toHaveCount(0)
+  await expect(page.locator('#mission a')).toHaveAttribute('href', '/notre-mission')
+  const actions = page.locator('section').filter({ has: page.locator('h1') }).locator('a')
+  await expect(actions).toHaveCount(2)
+  await expect(actions.locator('svg')).toHaveCount(2)
+  const finish = await actions.evaluateAll(items => items.map(el => {
+    const style = getComputedStyle(el)
+    return [style.backgroundImage, style.color, style.boxShadow, style.minHeight]
+  }))
+  expect(finish[0]).toEqual(finish[1])
+  expect(finish[0][2]).not.toBe('none')
+  await page.goto('/cours')
+  await expect(page.getByText('Bientôt disponible', { exact: true })).toHaveCount(3)
+  await expect(page.locator('article').filter({ hasText: 'Lire son patron' }).locator('img')).toHaveCount(1)
+  for (const [slug, price] of [['machine', 29], ['tissu', 19], ['patron', 24]]) {
+    await page.goto('/cours/' + slug)
+    const content = page.locator('main')
+    const status = content.getByText('Bientôt disponible', { exact: true })
+    await expect(status).toBeVisible()
+    await expect(status).toHaveCSS('color', 'rgb(167, 26, 52)')
+    await expect(content.locator('a[href^="mailto:"], button')).toHaveCount(0)
+    await expect(content).toContainText(price + ' €')
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /bientôt disponible/)
+  }
+})
+
 test('les pages dédiées ont leurs métadonnées et une localisation structurée cohérente', async ({ page, request }) => {
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))

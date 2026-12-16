@@ -1,16 +1,16 @@
 import Link from 'next/link'
 import { about } from '@/data/about'
 import Container from './ui/Container'
-import Illustration from './ui/Illustration'
 import styles from './Mission.module.css'
 
 export default function Mission() {
   return (
     <section id="mission" aria-labelledby="titre-mission" className={styles.section}>
+      <div className={styles.satin} data-parallax="story" aria-hidden="true" />
       <Container narrow>
         <article className={styles.story}>
+          <h2 id="titre-mission" className={styles.title}>De l’imagination <em>à la création.</em></h2>
           <div className={styles.copy}>
-            <h2 id="titre-mission" className={styles.title}>De l’imagination <em>à la création.</em></h2>
             <p>
               Vous hésitez à appuyer sur la pédale ? Prenez une chute de coton et tracez une ligne
               à la craie. Piquez doucement en suivant le trait. Si la couture dévie, tracez une
@@ -23,16 +23,6 @@ export default function Mission() {
             <Link href="/notre-mission" className={styles.teacherLink}>
               Découvrir le parcours d’Alyssia
             </Link>
-          </div>
-          <div className={styles.fiches}>
-            <figure className={styles.fiche} data-parallax="pattern">
-              <Illustration
-                src="/cours-patron.jpg"
-                alt="Fiche du studio illustrant les repères d’un patron posé sur du tissu rose."
-                sizes="(min-width: 480px) 320px, 80vw"
-              />
-              <figcaption>Du patron aux premières pièces de tissu.</figcaption>
-            </figure>
           </div>
         </article>
       </Container>

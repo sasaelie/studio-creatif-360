@@ -10,7 +10,7 @@ Un parent ou un adulte débutant doit pouvoir identifier les cours de couture à
 
 - Garder le logo et les fiches originales du studio dans leurs proportions. Aucun visuel extérieur sans validation. Préserver le rose poudré `#EDC9D4`, le blanc grisé `#F7F7F7`, les ombres grises douces et le vert sapin par touches. Le texte reste opaque sur le verre.
 - Présenter l’offre, les tarifs, le contact et la réservation dès le premier écran mobile. Les fiches défilent horizontalement et ouvrent leurs pages dédiées. Le calendrier vient ensuite, puis le récit de l’atelier et les questions fréquentes. Éviter les répétitions.
-- Maintenir le contact par e-mail tant que le studio n’a pas renseigné de numéro WhatsApp valide. Ne jamais afficher une adresse d’administration à la place du contact public. Les cours en ligne restent accessibles par demande de renseignements.
+- Maintenir le contact par e-mail tant que le studio n’a pas renseigné de numéro WhatsApp valide. Ne jamais afficher une adresse d’administration à la place du contact public. Afficher « Bientôt disponible » en rouge pour les cours en ligne, avec les programmes et les tarifs indicatifs. Garder la fiche du patron dans les cours et hors du récit de l’accueil.
 - Garder l’administration du studio et les réservations dans des projets séparés. Aucune inscription élève obligatoire n’a été demandée.
 
 ## Parcours et situations à tester

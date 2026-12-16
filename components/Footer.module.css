@@ -54,5 +54,5 @@
   .link:hover { color: #790f2b; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .link { transition: color .18s ease; }
+  .link { transition: color var(--studio-transition); }
 }

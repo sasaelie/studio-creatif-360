@@ -6,15 +6,15 @@ import { usePathname } from 'next/navigation'
 function trackDepth(root: HTMLElement) {
   const satin = root.querySelector<HTMLElement>('[data-parallax="satin"]')
   const coupons = root.querySelector<HTMLElement>('[data-parallax="coupons"]')
-  const pattern = root.querySelector<HTMLElement>('[data-parallax="pattern"]')
-  if (!satin && !coupons && !pattern) return
+  const storySatin = root.querySelector<HTMLElement>('[data-parallax="story"]')
+  if (!satin && !coupons && !storySatin) return
 
   let frame = 0
   function draw() {
     frame = 0
     // Les parents restent immobiles. Mesurer une couche déjà décalée provoquerait des oscillations.
     const top = satin?.parentElement?.getBoundingClientRect()
-    const story = pattern?.parentElement?.getBoundingClientRect()
+    const story = storySatin?.parentElement?.getBoundingClientRect()
     const height = window.innerHeight
     if (top && top.bottom > 0) {
       const distance = Math.max(0, -top.top)
@@ -26,10 +26,9 @@ function trackDepth(root: HTMLElement) {
         coupons.style.translate = '0 ' + shift.toFixed(2) + 'px'
       }
     }
-    if (pattern && story && story.bottom > -80 && story.top < height + 80) {
+    if (storySatin && story && story.bottom > -80 && story.top < height + 80) {
       const progress = (height - story.top) / (height + story.height)
-      pattern.style.translate = '0 ' + ((.5 - progress) * 112).toFixed(2) + 'px'
-      pattern.style.rotate = (-5 + 6 * progress).toFixed(2) + 'deg'
+      storySatin.style.translate = `${(progress - .5) * 22}% ${(.5 - progress) * 92}px`
     }
   }
 
@@ -46,8 +45,7 @@ function trackDepth(root: HTMLElement) {
     sizes.disconnect()
     window.removeEventListener('scroll', schedule)
     window.removeEventListener('resize', schedule)
-    for (const layer of [satin, coupons, pattern]) layer?.style.removeProperty('translate')
-    pattern?.style.removeProperty('rotate')
+    for (const layer of [satin, coupons, storySatin]) layer?.style.removeProperty('translate')
   }
 }
 

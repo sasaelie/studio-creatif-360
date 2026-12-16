@@ -66,8 +66,8 @@
   .navigation a:last-child:hover { color: #fff; background: #355342; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .header { transition: box-shadow .22s ease; }
-  .navigation a:last-child { transition: color .18s ease, background-color .18s ease; }
+  .header { transition: box-shadow var(--studio-transition); }
+  .navigation a:last-child { transition: color var(--studio-transition), background-color var(--studio-transition); }
 }
 @media (min-width: 1024px) {
   .header { padding-block: .72rem; }

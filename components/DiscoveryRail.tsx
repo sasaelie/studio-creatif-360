@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEve
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { listenToFabric } from './textile/pressFabric'
+import { createSilkGlide } from './textile/silkGlide'
 import { discoveryCards, openingProject } from '@/data/discovery'
 import Illustration from './ui/Illustration'
 import styles from './DiscoveryRail.module.css'
@@ -17,17 +18,8 @@ function getSnapOffsets(track: HTMLUListElement) {
   return Array.from(track.children, item => item.getBoundingClientRect().left - origin)
 }
 
-function centerCard(track: HTMLUListElement, index: number, animate = false) {
-  const offset = getSnapOffsets(track)[index]
-  if (offset === undefined) {
-    console.error('[DiscoveryRail.tsx > centerCard] Fiche introuvable pour la position reçue :', index)
-    return
-  }
-  const smooth = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  track.scrollTo({ left: offset, behavior: smooth ? 'smooth' : 'instant' })
-}
-
 export default function DiscoveryRail() {
+  const glideRef = useRef<ReturnType<typeof createSilkGlide> | null>(null)
   const trackRef = useRef<HTMLUListElement>(null)
   const [selected, setSelected] = useState(startIndex)
 
@@ -38,38 +30,38 @@ export default function DiscoveryRail() {
       return
     }
 
-    function updateTrack() {
-      if (!track) return
-      const offsets = getSnapOffsets(track)
-      const left = track.scrollLeft
-      setSelected(offsets.reduce((nearest, offset, i) =>
-        Math.abs(offset - left) < Math.abs(offsets[nearest] - left) ? i : nearest, 0))
-    }
-
     // Avant l'hydratation, le CSS place la même fiche au centre sans bloquer la page.
     track.removeAttribute('data-initial')
-    centerCard(track, startIndex)
+    // Un défilement change la position de la rangée, jamais l’écart entre ses coupons.
+    let stops = getSnapOffsets(track)
+    const glide = createSilkGlide(track, () => stops)
+    const updateTrack = () => setSelected(glide.nearest())
+    glideRef.current = glide
+    glide.moveTo(startIndex, false)
     updateTrack()
     track.addEventListener('scroll', updateTrack, { passive: true })
     const stopFabric = listenToFabric(track)
-    const observer = new ResizeObserver(updateTrack)
+    const observer = new ResizeObserver(() => {
+      stops = getSnapOffsets(track)
+      updateTrack()
+    })
     observer.observe(track)
     if (track.firstElementChild) observer.observe(track.firstElementChild)
     return () => {
       track.removeEventListener('scroll', updateTrack)
+      glide.dispose()
+      glideRef.current = null
       stopFabric()
       observer.disconnect()
     }
   }, [])
 
   function moveTrack(direction: 'previous' | 'next') {
-    const track = trackRef.current
-    if (!track) {
-      console.error('[DiscoveryRail.tsx > moveTrack] Liste absente pour la direction reçue :', direction)
+    if (!glideRef.current) {
+      console.error('[DiscoveryRail.tsx > moveTrack] Glissement indisponible pour la direction reçue', direction)
       return
     }
-    const index = selected + (direction === 'next' ? 1 : -1)
-    if (discoveryCards[index]) centerCard(track, index, true)
+    glideRef.current.moveBy(direction === 'next' ? 1 : -1)
   }
 
   function handleTrackKey(event: KeyboardEvent<HTMLUListElement>) {
@@ -106,12 +98,13 @@ export default function DiscoveryRail() {
             <li className={styles.item} key={card.href} data-emphasis={index === selected ? 'active' : 'quiet'}>
               <Link draggable={false} href={card.href} className={styles.card} aria-label={card.category + ' · ' + card.title}
                 onFocus={event => {
-                  if (event.currentTarget.matches(':focus-visible') && trackRef.current) centerCard(trackRef.current, index)
+                  if (event.currentTarget.matches(':focus-visible')) glideRef.current?.moveTo(index, false)
                 }}>
                 <div className={styles.picture} data-fabric="">
                   <Illustration src={card.image} alt={card.imageAlt}
                     sizes="(min-width: 992px) min(19vw, 282px), (min-width: 528px) min(36vw, 282px), 64vw"
                     priority={index === startIndex} />
+                  <span className={styles.sheen} aria-hidden="true" />
                 </div>
                 <span className={styles.caption}>
                   <span className={styles.category}>{card.category}</span>

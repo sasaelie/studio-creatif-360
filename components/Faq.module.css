@@ -7,7 +7,7 @@
 .questions summary::after { content: ''; width: .56rem; height: .56rem; flex: none; margin-right: .4rem; border: solid var(--wine); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
 .questions details[open] summary::after { transform: rotate(225deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .questions summary::after { transition: transform .2s ease; }
+  .questions summary::after { transition: transform var(--studio-transition); }
 }
 .questions p { padding: 0 .25rem 1rem; max-width: 48rem; color: #514841; }
 .contact { margin-top: 1.5rem; font-size: .9rem; }

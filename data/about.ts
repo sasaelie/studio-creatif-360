@@ -4,7 +4,7 @@ export const about = {
   children: 'Pour les enfants et les ados : une activité manuelle, complémentaire aux usages numériques. Imaginer un accessoire, personnaliser un vêtement ou concevoir peu à peu une tenue donne un objectif concret à l’apprentissage.',
   adults: 'Pour les adultes : un rendez-vous régulier pour apprendre, avancer sur ses projets, échanger des conseils et rencontrer d’autres personnes.',
   pedagogy: 'Chaque parcours part d’une idée réalisable. On prépare le tissu et les outils, on apprend les gestes nécessaires, on réalise, puis on ajuste. Les projets plus ambitieux peuvent s’étendre sur plusieurs séances. Avec 5 participants maximum par séance, chacun est accompagné de près.',
-  online: 'Pas encore à l’aise à l’idée de venir en atelier, ou trop loin de Seraing ? Découvrez nos cours de couture en ligne et contactez-nous par e-mail pour connaître les modalités. Vous pourrez ensuite nous rejoindre à l’atelier quand vous le souhaitez.',
+  online: 'Vous préférez apprendre à votre rythme, chez vous ? Nous préparons trois cours en ligne pour vous accompagner dans vos premiers projets de couture.',
   teacher: {
     name: 'Alyssia Wilkins',
     role: 'Créatrice de StudioCreatif360 et animatrice des cours',

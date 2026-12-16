@@ -14,15 +14,15 @@ vec3 surface(vec2 p) {
   vec2 d = p - pin;
   float r2 = dot(d,d);
   float nearEdge = min(min(p.x,1.-p.x),min(p.y,ratio-p.y));
-  float pull = pressure * exp(-8.5*r2) * smoothstep(0.,.12,nearEdge);
+  float pull = pressure * exp(-6.3*r2) * smoothstep(0.,.12,nearEdge);
   // Les plis suivent le biais du tissu et se resserrent au point de pression.
   float along = .84*d.x + .54*d.y;
   float across = .84*d.y - .54*d.x;
   float ridge = sin(55.*across + 3.2*sin(7.*along) + 35.*along*across);
   float crease = sin(38.*along - 19.*across + 2.1*ridge);
   float pinch = exp(-110.*r2);
-  float z = pull * ((1.-pinch)*(.026 + .016*ridge + .009*crease) - .018*pinch);
-  vec2 gather = d * (.21 + .27*pinch) + vec2(-.54,.84)*.009*ridge;
+  float z = pull * ((1.-pinch)*(.035 + .021*ridge + .012*crease) - .027*pinch);
+  vec2 gather = d * (.27 + .34*pinch) + vec2(-.54,.84)*.012*ridge;
   return vec3(p - pull*gather, z);
 }
 void main() {
@@ -48,7 +48,7 @@ void main() {
   float shade = dot(n,light) - light.z;
   float sheen = pow(max(0.,dot(n,normalize(vec3(-.46,-.30,1.)))),18.);
   vec3 ink = texture(printInk,uv).rgb;
-  color = vec4(ink*clamp(1.+.59*shade,.53,1.19)+.072*sheen,1.);
+  color = vec4(ink*clamp(1.+.66*shade,.48,1.23)+.113*sheen,1.);
 }`
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
