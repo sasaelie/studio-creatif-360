@@ -6,7 +6,7 @@ export const about = {
   pedagogy: 'Chaque parcours part d’une idée réalisable. On prépare le tissu et les outils, on apprend les gestes nécessaires, on réalise, puis on ajuste. Les projets plus ambitieux peuvent s’étendre sur plusieurs séances. Avec 5 participants maximum par séance, chacun est accompagné de près.',
   online: 'Vous préférez apprendre à votre rythme, chez vous ? Nous préparons trois cours en ligne pour vous accompagner dans vos premiers projets de couture.',
   teacher: {
-    name: 'Assia Wilkins',
+    name: 'Assia',
     role: 'Créatrice de StudioCreatif360 et animatrice des cours',
     biography: [
       'Ancienne sportive de haut niveau en basket à Pepinster, Assia a toujours jonglé, depuis son plus jeune âge, entre le basket et la couture. Chez elle, la couture est une histoire de famille : trois générations de couturières, de la grand-mère à la mère, puis à elle.',

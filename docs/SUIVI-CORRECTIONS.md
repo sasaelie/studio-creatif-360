@@ -33,7 +33,7 @@ La table ci-dessous conserve les résultats de la première revue du 6 novembre 
 
 ## Mise à jour : contenus confirmés et accueil simplifié
 
-Informations fournies par l’association : adresse Rue Sous les Vignes 8, boîte 1, 4100 Seraing, Belgique ; quatre créneaux ; 20 € pour les enfants et 30 € pour les adultes ; capacité de cinq participants ; présentation d’Assia Wilkins et publication au Moniteur belge le 21 août 2026.
+Informations fournies par l’association : adresse Rue Sous les Vignes 8, boîte 1, 4100 Seraing, Belgique ; quatre créneaux ; 20 € pour les enfants et 30 € pour les adultes ; capacité de cinq participants ; présentation d’Assia et publication au Moniteur belge le 21 août 2026.
 
 - Suppression du créneau du vendredi et des anciens compteurs de places restantes. Les liens vers un créneau supprimé reviennent au choix « Je souhaite être conseillé ».
 - Fond ivoire et rose poudré ; vert réservé aux touches de l’interface.

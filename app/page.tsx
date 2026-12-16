@@ -11,7 +11,7 @@ import { site } from '@/data/site'
 export const metadata = pageMetadata({
   path: '/',
   title: 'Cours de couture à Seraing pour débutants',
-  description: `Apprenez à coudre à Seraing, près de Liège, avec Assia Wilkins. Enfants ${site.workshopFee.child} €, adultes ${site.workshopFee.adult} € par séance. Groupes de ${site.groupCapacity} personnes maximum.`,
+  description: `Apprenez à coudre à Seraing, près de Liège, avec Assia. Enfants ${site.workshopFee.child} €, adultes ${site.workshopFee.adult} € par séance. Groupes de ${site.groupCapacity} personnes maximum.`,
 })
 
 export default function Home() {
