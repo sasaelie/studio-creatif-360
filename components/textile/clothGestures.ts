@@ -2,10 +2,14 @@ import { height, type Grip } from './clothPhysics'
 
 function pointAt(event: PointerEvent, element: HTMLElement) {
   const box = element.getBoundingClientRect()
-  const x = (event.clientX - box.left) / box.width - .5
-  const y = (.5 - (event.clientY - box.top) / box.height) * height
-  const angle = 4 * Math.PI / 180
-  return { x: x * Math.cos(angle) + y * Math.sin(angle), y: y * Math.cos(angle) - x * Math.sin(angle) }
+  const x = event.clientX - box.left - box.width / 2
+  const y = event.clientY - box.top - box.height / 2
+  // Le point saisi doit suivre le fil du coupon, quelle que soit sa rotation.
+  const rotation = new DOMMatrixReadOnly(getComputedStyle(element).transform)
+  return {
+    x: (rotation.a * x + rotation.b * y) / element.offsetWidth,
+    y: (rotation.b * x - rotation.a * y) * height / element.offsetHeight,
+  }
 }
 
 export function listenToCloth(link: HTMLAnchorElement, change: (grip: Grip | null) => void) {

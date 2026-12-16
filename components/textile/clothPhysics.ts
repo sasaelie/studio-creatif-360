@@ -1,7 +1,6 @@
 export const columns = 32
 export const rows = 40
 export const height = rows / columns
-export const marginScale = 1.8
 export type Grip = {
   kind: 'hover' | 'press' | 'drag'
   x: number
@@ -70,9 +69,11 @@ function constrain(points: Float32Array, seams: Float32Array, reverse: boolean) 
   }
 }
 
+// Le patron est immuable et commun. Seules les positions évoluent par coupon.
+const rest = initialShape()
+const seams = buildSeams(rest)
+
 export function createCloth() {
-  const rest = initialShape()
-  const seams = buildSeams(rest)
   const points = rest.slice()
   const previous = rest.slice()
 
@@ -128,5 +129,10 @@ export function createCloth() {
     for (let i = 2; i < points.length; i += 3) points[i] = Math.max(.001, points[i])
   }
 
-  return { points, advance }
+  function settle() {
+    points.set(rest)
+    previous.set(rest)
+  }
+
+  return { points, advance, settle }
 }

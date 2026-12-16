@@ -7,7 +7,6 @@
 }
 .board {
   --length: 150cqi;
-  --swatch: 62cqi;
   height: var(--length);
   position: relative;
   isolation: isolate;
@@ -29,16 +28,27 @@
 .swatch {
   display: block;
   position: absolute;
-  top: 54cqi;
-  left: calc(46cqi - var(--swatch) / 2);
-  width: var(--swatch);
+  top: var(--y);
+  left: var(--x);
+  width: var(--size);
+  transform: translate(-50%, -50%) rotate(var(--angle));
+  z-index: var(--layer, 1);
   aspect-ratio: 4 / 5;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
-.fabric { position: absolute; inset: 0; transform: rotate(-4deg); }
+/* Le mètre et les ciseaux laissent plus d'espace à droite en haut du plateau vertical. */
+.swatch[data-piece="/reservation"] { --x: 63cqi; --y: 48cqi; --size: 33cqi; --angle: -6deg; }
+.swatch[data-piece="/cours/machine"] {
+  --x: 27cqi; --y: 73cqi; --size: 34cqi; --angle: -9deg;
+  aspect-ratio: 1145 / 1374;
+}
+.swatch[data-piece="/blog/chouchou"] { --x: 56.5cqi; --y: 83.5cqi; --size: 38.5cqi; --angle: 6deg; --layer: 4; }
+.swatch[data-piece="/cours/tissu"] { --x: 65cqi; --y: 126cqi; --size: 32cqi; --angle: -6deg; --layer: 2; }
+.swatch[data-piece="/blog/materiel"] { --x: 28cqi; --y: 121cqi; --size: 34cqi; --angle: 8deg; --layer: 3; }
+.swatch:focus-visible { z-index: 7; outline: 3px solid var(--pine); outline-offset: 3px; }
 .print, .print > div, .print img { width: 100%; height: 100%; }
 .print { position: relative; pointer-events: none; box-shadow: .45cqi .6cqi 1cqi #452c2538; }
 .print img { object-fit: contain; border-radius: 0; border: 0; box-shadow: none; }
@@ -52,41 +62,47 @@
   outline: 1px dashed #642638;
   outline-offset: -5px;
 }
-.fabric canvas {
+.board canvas {
   position: absolute;
-  inset: -40%;
-  width: 180%;
-  height: 180%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   visibility: hidden;
 }
 .table[data-cloth] .print { opacity: 0; }
 .table[data-cloth] canvas { visibility: visible; }
 .table[data-cloth] .swatch { touch-action: pan-y pinch-zoom; cursor: grab; }
-.table[data-cloth='drag'] .swatch { cursor: grabbing; }
+.swatch[data-grab] { z-index: 6; }
+.table[data-cloth='drag'] .swatch[data-grab] { cursor: grabbing; }
 .table[data-cloth] .corner {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: max(44px, 22%);
+  width: min(45%, max(44px, 22%));
   aspect-ratio: 1;
   touch-action: none;
 }
 .caption { margin-top: 1.2rem; text-align: center; padding-inline: 1rem; }
 .caption h2 { font: 430 clamp(1.45rem, 4.7cqi, 1.85rem)/1.2 var(--font-fraunces), Georgia, serif; }
 .caption a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .3em; }
-.caption h2 svg { flex: none; color: var(--wine); }
 .hint {
   color: #624753;
+  display: grid;
+  place-items: center;
+  font-size: .9rem;
+}
+.hint > span { grid-area: 1 / 1; }
+.instructions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: .55rem;
-  font-size: .9rem;
-  visibility: hidden;
 }
+.selection { color: var(--wine); font-weight: 600; }
+.hint:has(.selection) .instructions { opacity: 0; }
 .hint svg { flex: none; }
-.table[data-cloth] .hint { visibility: visible; }
+.table:not([data-cloth]) .gesture, .table:not([data-cloth]) .hint svg { display: none; }
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -101,19 +117,16 @@
 }
 .caption a:hover { color: var(--wine); }
 @container (min-width: 33rem) {
-  .board { --length: 92cqi; --swatch: 33cqi; height: calc(var(--length) * .64); }
+  .board { --length: 92cqi; height: calc(var(--length) * .64); }
   .board::before {
     height: 100%;
     transform: translate(-50%, -50%);
     filter: drop-shadow(.3cqi 1.1cqi 1.2cqi #463d4329);
   }
-  .swatch { top: 6.4cqi; left: calc(38cqi - var(--swatch) / 2); }
+  .swatch[data-piece="/reservation"] { --x: 18.8cqi; --y: 16cqi; --size: 20cqi; --angle: -8deg; }
+  .swatch[data-piece="/cours/machine"] { --x: 53cqi; --y: 14.5cqi; --size: 19cqi; --angle: 7deg; }
+  .swatch[data-piece="/blog/chouchou"] { --x: 38.6cqi; --y: 30.5cqi; --size: 25.5cqi; --angle: -5deg; }
+  .swatch[data-piece="/cours/tissu"] { --x: 62cqi; --y: 35cqi; --size: 19.3cqi; --angle: 9deg; }
+  .swatch[data-piece="/blog/materiel"] { --x: 17.8cqi; --y: 37cqi; --size: 17cqi; --angle: 4deg; }
   .caption { margin-top: .65rem; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .caption h2 svg { transition: transform 180ms ease-out; }
-  .caption h2 a:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hint { display: none; }
 }

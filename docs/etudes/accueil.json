@@ -1,7 +1,34 @@
 {
   "version": 1,
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "works": [
+    {
+      "id": "cinq-coupons",
+      "revision": "5aaab05197db50a77728d647f6b487063b4db339",
+      "scope": "Étude sur /essai-tissu, branche feat/coupon-tactile. La révision désigne le prototype du chouchou validé par le studio.",
+      "question": "Peut-on déplacer chaque coupon, le relâcher et ouvrir sa page sans confondre deux tissus qui se chevauchent ?",
+      "contributions": [
+        {
+          "name": "Cinq fiches du studio sur le même plateau",
+          "effect": "Les cinq liens restent dans le HTML. La légende indique le titre au survol, au toucher et au clavier. Le plateau pivote sur téléphone pour préserver la place des outils.",
+          "proof": ["data/discovery.ts", "components/textile/FabricTable.tsx", "components/textile/FabricTable.module.css"]
+        },
+        {
+          "name": "Un rendu commun et des mouvements indépendants",
+          "effect": "Les cinq maillages partagent le patron, la trame et un seul contexte WebGL. La simulation se met en pause au repos et hors écran. La prise suit l’angle du tissu.",
+          "proof": ["components/textile/animateTable.ts", "components/textile/clothPhysics.ts", "components/textile/clothRenderer.ts", "components/textile/mountCloth.ts", "components/textile/clothGestures.ts"]
+        },
+        {
+          "name": "Vérification des gestes et des destinations",
+          "effect": "Le test saisit le centre de chaque coupon pour repérer les chevauchements gênants. Il vérifie aussi les cinq pages, le mouvement réduit, la navigation au clavier et la version sans WebGL.",
+          "proof": ["tests/fabric-table.spec.ts"]
+        }
+      ],
+      "limits": [
+        "Seule la route d’essai, exclue de l’indexation, affiche ces coupons. La page d’accueil publique et le calendrier conservent leur fonctionnement.",
+        "Les essais Chromium avec rendu logiciel ne mesurent ni la fluidité ni la consommation sur un téléphone physique."
+      ]
+    },
     {
       "id": "coupon-tactile",
       "revision": "491002f9af9c2697139233dbc8034fe58e25110d",

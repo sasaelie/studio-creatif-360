@@ -4,8 +4,9 @@ import { createCloth } from '../components/textile/clothPhysics'
 
 const preview = '/essai-tissu'
 const tableName = 'Sur la table de couture'
+const destinations = ['/reservation', '/cours/machine', '/blog/chouchou', '/cours/tissu', '/blog/materiel']
 const table = (page: Page) => page.getByRole('region', { name: tableName })
-const swatch = (page: Page) => table(page).locator('a[href="/blog/chouchou"]').first()
+const swatch = (page: Page, path = '/blog/chouchou') => table(page).locator(`a[href="${path}"]`)
 
 test.use({ launchOptions: {
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
@@ -30,7 +31,7 @@ test.beforeEach(async ({ page }) => {
   await installBookingWidgetMock(page)
 })
 
-test('la fiche sans animation garde son lien, les prix et les deux actions', async ({ page }) => {
+test('sans animation les cinq liens, les prix et les deux actions restent accessibles', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(preview)
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/)
@@ -38,7 +39,17 @@ test('la fiche sans animation garde son lien, les prix et les deux actions', asy
   await expect(page.getByRole('main').locator('dl')).toContainText(/20\s*€[\s\S]*30\s*€/)
   await expect(page.locator('main a[href="#programme"]')).toBeInViewport()
   await expect(page.locator('main').getByRole('link', { name: /Poser une question/i }).first()).toBeInViewport()
-  await expect(swatch(page).locator('img')).toBeVisible()
+  await expect(table(page).locator('a[data-piece]')).toHaveCount(destinations.length)
+  await expect(table(page)).not.toContainText('Tirez dessus', { useInnerText: true })
+  for (const path of destinations) {
+    const piece = swatch(page, path)
+    await expect(piece).toHaveAccessibleName(/\S/)
+    await expect(piece.locator('img')).toHaveAttribute('alt', /\S/)
+    await expect(piece.locator('img')).toBeVisible()
+    await piece.focus()
+    await expect(table(page).locator('p')).toContainText((await piece.getAttribute('aria-label'))!)
+    expect((await page.request.get(path, { maxRedirects: 0 })).status()).toBe(200)
+  }
   await expect(table(page).locator('canvas')).toBeHidden()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   await swatch(page).focus()
@@ -46,7 +57,7 @@ test('la fiche sans animation garde son lien, les prix et les deux actions', asy
   await expect(page).toHaveURL(/\/blog\/chouchou$/)
 })
 
-test('sans WebGL la fiche reste visible et accessible', async ({ page }) => {
+test('sans WebGL les cinq fiches restent visibles et accessibles', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
@@ -61,12 +72,36 @@ test('sans WebGL la fiche reste visible et accessible', async ({ page }) => {
   await swatch(page).scrollIntoViewIfNeeded()
   await fallback
   await expect(table(page).locator('canvas')).toBeHidden()
+  await expect(table(page).locator('a[data-piece] img:visible')).toHaveCount(5)
   await swatch(page).click()
   await expect(page).toHaveURL(/\/blog\/chouchou$/)
 })
 
 test.describe('tissu dynamique', () => {
   test.use({ reducedMotion: 'no-preference', hasTouch: true })
+
+  test('un seul rendu pour cinq tissus que l’on peut saisir séparément', async ({ page }) => {
+    await page.goto(preview)
+    await swatch(page).scrollIntoViewIfNeeded()
+    await expect(table(page)).toHaveAttribute('data-cloth', 'ready', { timeout: 16000 })
+    await expect(table(page).locator('canvas')).toHaveCount(1)
+    for (const path of destinations) {
+      const piece = swatch(page, path)
+      await piece.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      const box = await piece.boundingBox()
+      if (!box) throw new Error('Coupon invisible ' + path)
+      const x = box.x + box.width / 2, y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await expect(table(page).locator('[data-grab]')).toHaveAttribute('href', path)
+      await page.mouse.move(x + 45, y + 10)
+      await expect(table(page)).toHaveAttribute('data-cloth', 'drag')
+      await expect(table(page).locator('p')).toContainText((await piece.getAttribute('aria-label'))!)
+      await page.mouse.up()
+      await expect(table(page).locator('[data-grab]')).toHaveCount(0)
+      await expect(page).toHaveURL(/\/essai-tissu$/)
+    }
+  })
 
   test('la souris peut tirer un coin et le réglage de mouvement réduit agit sur place', async ({ page }) => {
     await page.goto(preview)
