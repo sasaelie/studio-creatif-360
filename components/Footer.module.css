@@ -1,9 +1,9 @@
 .footer {
   padding-block: clamp(2rem, 4vw, 3.5rem) 1rem;
-  color: #3f4b44;
-  background-color: #eee9eb;
-  border-top: 1px solid #d5cbd0;
-  font-size: .9rem;
+  color: #40394b;
+  background: linear-gradient(162deg, #fbf2f5, #f8f6fa 58%, #eaf5f3);
+  border-top: 1px dashed #9e6d8959;
+  font-size: .98rem;
 }
 .layout {
   display: grid;
@@ -14,8 +14,8 @@
 .brand a { display: inline-flex; max-width: 100%; }
 .heading {
   margin-bottom: .35rem;
-  font: 650 1rem/1.5 var(--font-dm-sans), sans-serif;
-  color: #253f33;
+  font: 550 1.75rem/1.25 var(--font-caveat), cursive;
+  color: #963652;
 }
 .contact { font-style: normal; }
 .contact span { display: block; }
@@ -33,7 +33,7 @@
   align-items: center;
   justify-content: space-between;
   gap: .2rem 1.5rem;
-  border-top: 1px solid #cec3c9;
+  border-top: 1px dashed #9e6d8959;
   padding-top: .8rem;
   font-size: .8125rem;
 }

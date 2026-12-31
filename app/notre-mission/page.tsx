@@ -10,38 +10,31 @@ import { pageMetadata } from '@/lib/page-metadata'
 export const metadata = pageMetadata({
   path: '/notre-mission',
   title: 'Notre ASBL créative à Seraing',
+  image: { src: '/atelier/table-creative.webp', alt: 'La fleur dessinée par une enfant prend forme sur le tissu à l’atelier' },
   description: 'Découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin et de flocage.',
 })
 
 export default async function MissionPage() {
   const contact = getWorkshopContact(await getPublicContact())
-  return <ContentPage title="Notre ASBL créative à Seraing" description={about.introduction}>
-    <h2>Les ateliers en projet</h2>
-    <p>{about.future}</p>
-    <h2>Apprendre la couture à partir de zéro</h2>
+  return <ContentPage title={<>Notre ASBL <em>à Seraing</em></>} description={about.introduction}
+    visual={<div data-famille="" role="img" aria-label="Trois générations de femmes autour d’une même création" />}>
+    <h2>Qui anime les cours de couture ?</h2>
+    {about.teacher.biography.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+    <h2>Vos premiers points <em>à la machine</em></h2>
     <p>{about.startingOut}</p>
-    <h3>Les cours de couture pour enfants et ados</h3>
+    <p>{about.pedagogy}</p>
+    <h3>Enfants et ados</h3>
     <p>{about.children}</p>
-    <h3>Les cours de couture pour adultes</h3>
+    <h3>Adultes</h3>
     <p>{about.adults}</p>
     <h3>Un cours particulier parent-enfant</h3>
     <p>{about.privateLesson}</p>
     <a className={buttons.action} href={contact.href}>Demander un cours particulier</a>
-    <h2>Une pédagogie par projet</h2>
-    <p>{about.pedagogy}</p>
-    <p>Pour essayer chez vous, notre guide explique <Link href="/blog/chouchou">comment coudre un chouchou avec une chute de tissu</Link>.</p>
-    <h2>Horaires et tarifs des cours de couture à Seraing</h2>
-    <p>Retrouvez les horaires, le tarif et les places restantes sur chaque séance publiée par l’ASBL.</p>
+    <h2>Et après <em>le fil ?</em></h2>
+    <p>{about.future}</p>
+    <p>En attendant les <Link href="/cours">cours en ligne</Link>, vous pouvez transformer une chute de coton en chouchou avec notre <Link href="/patron-gratuit">patron gratuit</Link>.</p>
+    <h2>Venir au Studio</h2>
+    <p>Les <Link href="/ateliers/couture">groupes et tarifs de couture</Link> vous aident à choisir votre séance. Retrouvez-nous au <Link href="/localisation">{site.address[0]}, à {site.city}</Link>, près de Liège.</p>
     <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Choisir un atelier et réserver</Link>
-    <h2>Cours de couture en ligne</h2>
-    <p>{about.online}</p>
-    <p><Link href="/cours">Découvrir les prochains cours en ligne</Link></p>
-    <h2>Qui anime les cours de couture ?</h2>
-    <p><strong>{about.teacher.role}</strong></p>
-    {about.teacher.biography.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-    <h2>Où nous trouver à Seraing</h2>
-    <p>{site.legalName}<br />{site.address.map(line => <span key={line}>{line}<br /></span>)}</p>
-    <p><Link href="/localisation">Localiser l’atelier et préparer votre itinéraire.</Link></p>
-    <p>Retrouvez les <Link href="/#questions">réponses aux questions fréquentes</Link> avant votre premier cours.</p>
   </ContentPage>
 }

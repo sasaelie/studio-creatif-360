@@ -1,8 +1,9 @@
 export const navigation = [
-  { href: '/notre-mission', label: "L’ASBL" },
-  { href: '/#activites', label: 'Ateliers' },
+  { href: '/ateliers', label: 'Nos ateliers' },
   { href: '/cours', label: 'Cours en ligne' },
-  { href: '/blog', label: 'Blog' },
+  { href: '/patron-gratuit', label: 'Patron gratuit' },
+  { href: '/blog', label: 'Le blog' },
+  { href: '/notre-mission', label: 'Notre ASBL' },
   { href: '/localisation', label: 'Nous trouver' },
 ] as const
 

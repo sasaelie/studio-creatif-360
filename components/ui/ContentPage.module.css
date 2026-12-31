@@ -1,14 +1,38 @@
-.page { padding-block: max(10rem, calc(var(--site-header-height, 4.5rem) + 2rem)) 3rem; }
+.page {
+  --paper: #fbfbfc;
+  --rose: #a5345c;
+  padding-block: calc(var(--site-header-height, 5rem) + clamp(2.5rem, 5vw, 4rem)) 4rem;
+  color: #292638;
+  background: linear-gradient(168deg, #fcf1f4, var(--paper) min(32rem, 75vh));
+}
 .back { composes: action from './ActionLink.module.css'; }
-.heading { padding-block: 1rem 1.5rem; max-width: 48rem; }
-.heading h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.1; }
-.heading > p { margin-top: 1rem; font-size: 1.1rem; color: #43524a; }
-.content { composes: panel from './GlassSurface.module.css'; padding: clamp(1.25rem, 4vw, 2.5rem); }
-.illustrated { background: rgb(var(--studio-off-white-rgb) / .48); padding: 1rem; }
-.content h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.2; margin-block: 1.75rem .75rem; }
+.heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(.85rem, 4vw, 3rem);
+  justify-content: space-between;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  margin-bottom: clamp(1.6rem, 4vw, 3rem);
+  border-bottom: 1px dashed #aa6e893f;
+}
+.heading h1, .content h2 {
+  color: #292638;
+  font: 430 clamp(2.35rem, 5.2vw, 4.15rem)/1.08 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.heading em, .content h2 em { font: 530 1.1em/1.05 var(--font-caveat), cursive; color: var(--rose); }
+.heading p { max-width: 52ch; margin-top: 1rem; font-size: clamp(1.1rem, 2.1vw, 1.3rem); color: #4a4355; text-wrap: pretty; }
+.visual { flex: 0 0 min(28%, 14rem); }
+.visual img { box-shadow: none; border: 0; }
+.visual img, .visual svg { max-height: 14rem; }
+.content { max-width: 66ch; font-size: clamp(1.025rem, 1.5vw, 1.15rem); color: #403b4b; }
+.illustrated { max-width: none; }
+.content h2 { font-size: clamp(1.65rem, 3.2vw, 2.35rem); line-height: 1.18; }
+.content > h2 { margin-block: 2.25rem .75rem; }
 .content > h2:first-child, .content > script:first-child + h2 { margin-top: 0; }
-.content h3 { font-size: 1.15rem; font-weight: 700; margin-block: 1rem .5rem; }
-.content p { line-height: 1.7; }
+.content h3 { font-size: 1.15rem; font-weight: 700; margin-block: 1.5rem .4rem; }
+.content p { line-height: 1.7; text-wrap: pretty; }
 .content p + p { margin-top: .75rem; }
 .content ul, .content ol { padding-left: 1.25rem; margin-block: .75rem 1.25rem; }
 .content ul { list-style: disc; }
@@ -18,3 +42,30 @@
 .content a:not([class]):is(:hover, :focus-visible) { background: #204d40; color: white; }
 .content > a { margin-top: 1rem; }
 .content > figure { max-width: 30rem; margin: 1.5rem auto; }
+.content li::marker { color: var(--rose); font-weight: 650; }
+.visual [data-famille] {
+  aspect-ratio: 1;
+  background: url('/atelier/recit-couleur.webp') right bottom / 197.3% 200% no-repeat;
+  mix-blend-mode: multiply;
+}
+@media (max-width: 40rem) {
+  .heading { flex-direction: column-reverse; align-items: start; }
+  .visual { align-self: center; width: min(45%, 9rem); }
+  .visual img, .visual svg { max-height: 8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visual { animation: entree 1.45s var(--studio-ease) backwards; }
+  @keyframes entree {
+    from { opacity: .35; transform: translateY(1.2rem) rotate(4deg); }
+  }
+  @supports (animation-timeline: view()) {
+    .content > h2 {
+      animation: decouverte linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes decouverte {
+      from { color: var(--rose); transform: translateY(.35em); }
+    }
+  }
+}

@@ -1,20 +1,20 @@
 import { expect, test } from '@playwright/test'
 
-test('les quatre illustrations actives jouent à l’entrée, au retour et se figent en mouvement réduit', async ({ page }) => {
+test('les illustrations actives jouent à l’entrée, au retour et se figent en mouvement réduit', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const bento = page.locator('#activites')
   const cards = bento.locator('[data-bento]')
-  await expect(cards).toHaveCount(5)
+  await expect(cards).toHaveCount(8)
   await expect(bento.locator('canvas, iframe, audio')).toHaveCount(0)
-  await expect(bento.getByRole('button')).toHaveCount(1)
+  await expect(bento.getByRole('button')).toHaveCount(2)
   await page.evaluate(() => document.fonts.ready)
   const leave = async () => {
     await page.locator('#flocage').evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
     await expect(bento).not.toBeInViewport()
     await expect(bento.locator('[data-playing]')).toHaveCount(0)
   }
-  const enter = () => bento.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
+  const enter = () => cards.first().evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top, behavior: 'instant' }))
   // Sur téléphone, la machine peut déjà avoir cousu la pochette pendant le chargement des polices.
   await leave()
   await enter()
@@ -33,7 +33,7 @@ test('les quatre illustrations actives jouent à l’entrée, au retour et se fi
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(bento.locator('[data-playing]')).toHaveCount(0)
   await expect.poll(() => bento.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
-  await cards.last().focus()
+  await bento.locator('#cours').focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/cours$/)
 })
@@ -42,7 +42,7 @@ test('Nos ateliers prend toute la largeur et le clavier accède au déclencheur'
   await page.goto('/')
   const bento = page.locator('#activites')
   await expect(bento.locator('[data-bento] h2')).toHaveText([
-    'Nos ateliers', 'Réserver', 'Dans l’atelier', 'Le blog', 'Cours en ligne',
+    'Nos ateliers', 'Réserver', 'Dans l’atelier', 'Le blog', 'Cours en ligne', 'Patron gratuit', 'Jeux', 'Localisation',
   ])
   const photos = bento.locator('#photos')
   const shutter = photos.getByRole('button', { name: /allumer le flash/i })
@@ -57,12 +57,49 @@ test('Nos ateliers prend toute la largeur et le clavier accède au déclencheur'
     el.getBoundingClientRect().width - el.querySelector('#couture')!.getBoundingClientRect().width
   )
   expect(Math.abs(width)).toBeLessThan(1)
+  await expect(bento.locator('#patron')).toHaveAttribute('href', '/patron-gratuit')
+  await expect(bento.locator('#jeux')).toHaveAttribute('aria-disabled', 'true')
+  await expect(bento.locator('#jeux a, #jeux button')).toHaveCount(0)
+  await bento.locator('#patron').focus()
+  await page.keyboard.press('Tab')
+  await expect(bento.locator('#plan h2 a')).toBeFocused()
+})
+
+test('le plan est facultatif sur l’accueil et la page de localisation', async ({ page }) => {
+  const maps: string[] = []
+  await page.route('https://www.google.com/maps**', route => {
+    maps.push(route.request().url())
+    return route.fulfill({ contentType: 'text/html', body: '<p>Plan de test</p>' })
+  })
+  const paths = ['/', '/localisation']
+  for (let index = 0; index < paths.length; index++) {
+    await page.goto(paths[index])
+    const main = page.getByRole('main')
+    const button = main.getByRole('button', { name: 'Plan Google Maps' })
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await expect(main.locator('address')).toContainText('Rue Sous les Vignes 8, boîte 1')
+    const link = main.locator('a[href^="https://www.google.com/maps/dir/"]')
+    await expect(link).toBeVisible()
+    await expect(main.locator('iframe')).toHaveCount(0)
+    expect(maps).toHaveLength(index)
+    await button.press('Enter')
+    await expect(main.locator('iframe[title*="Seraing"]')).toBeVisible()
+    await expect.poll(() => maps.length).toBe(index + 1)
+    const params = new URL(maps[index]).searchParams
+    expect(params.get('output')).toBe('embed')
+    expect(params.get('q')).toBe('Rue Sous les Vignes 8, 4100 Seraing, Belgique')
+    await main.getByRole('button', { name: 'Fermer le plan' }).click()
+    await expect(main.locator('iframe')).toHaveCount(0)
+    await expect(link).toBeVisible()
+  }
 })
 
 test('le petit plus se rallume à chaque appui sans changer de page', async ({ page }) => {
   await page.goto('/')
   const shutter = page.locator('#photos button')
   const plus = page.locator('#photos [data-plus]')
+  // Le passage du dessin statique au déclencheur remplace le SVG initial.
+  await expect(shutter).toBeVisible()
   const initial = await plus.evaluate(el => getComputedStyle(el).fill)
   for (const key of ['Enter', 'Space']) {
     await shutter.press(key)

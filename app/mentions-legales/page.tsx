@@ -12,17 +12,16 @@ export const metadata = pageMetadata({
 
 export default async function LegalPage() {
   const { email } = await getPublicContact()
-  return <ContentPage title="Mentions légales" description="Les informations pratiques pour identifier et contacter l’association.">
-    <h2>L’association</h2>
-    <p><strong>{site.legalName}</strong> — ASBL à Seraing.</p>
-    <p>{site.address.join(', ')}.<br />Numéro d’entreprise : {site.companyNumber}.</p>
+  return <ContentPage title={<>Mentions <em>légales</em></>} description="StudioCreatif360 ASBL édite ce site et organise les ateliers à Seraing.">
+    <h2>{site.legalName}</h2>
+    <p>{site.address.join(', ')}<br />Numéro d’entreprise {site.companyNumber}</p>
     <p>Publiée aux Annexes du Moniteur belge le {site.publicationDate}.</p>
-    <p><Link href="/localisation">Localisation et itinéraire vers l’atelier.</Link></p>
-    <p>Contact : <a href={getEmailHref(email)}>{email}</a>.</p>
+    <p><Link href="/localisation">Plan d’accès à l’atelier</Link></p>
+    <p>Pour joindre l’association, écrivez à <a href={getEmailHref(email)}>{email}</a>.</p>
     <h2>Hébergement</h2>
-    <p>Ce site est hébergé par Vercel. Les informations sur cet hébergeur sont disponibles sur <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.</p>
+    <p><a href="https://vercel.com">Vercel</a> héberge ce site.</p>
     <h2>Informations sur les ateliers et les cours</h2>
-    <p>Les horaires, tarifs, disponibilités et modalités de réservation sont présentés dans le module dédié. Suivez les étapes et les confirmations de l’outil pour connaître l’état de votre réservation. Un e-mail de renseignements ne vaut pas réservation.</p>
+    <p>La page <Link href="/reservation">Réserver un atelier</Link> indique les horaires, les tarifs et les places restantes des séances publiées. Pour participer, suivez les étapes jusqu’à la confirmation. Une demande de renseignements par e-mail ne réserve aucune place.</p>
     <h2>Données personnelles</h2>
     <p>Consultez la <Link href="/rgpd">politique de confidentialité</Link> pour comprendre le traitement des informations communiquées.</p>
   </ContentPage>

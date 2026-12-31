@@ -26,7 +26,7 @@ test('les pages publiques restent lisibles et partageables sans JavaScript', asy
       const image = new URL((await og('image'))!)
       expect(image.origin).toBe(site.origin)
       images.add(image.pathname)
-      const links = await page.locator('a[href^="/"]').evaluateAll(items => items.map(el => (el as HTMLAnchorElement).pathname))
+      const links = await page.locator('a[href^="/"]:not([download])').evaluateAll(items => items.map(el => (el as HTMLAnchorElement).pathname))
       for (const path of links) expect(paths.has(path), url.pathname + ' vers ' + path).toBe(true)
     }
     for (const path of Array.from(images)) {
@@ -39,6 +39,22 @@ test('les pages publiques restent lisibles et partageables sans JavaScript', asy
       await page.goto(path)
       await expect(page.locator('meta[name=robots][content*=noindex]')).toHaveCount(1)
     }
+  } finally { await page.close() }
+})
+
+test('le patron gratuit se télécharge au format PDF, sans compte ni script', async ({ browser, baseURL, request }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
+  try {
+    await page.goto('/patron-gratuit')
+    const link = page.locator('main a[download]')
+    await expect(link).toHaveAttribute('href', '/patron-gratuit/chouchou.pdf')
+    const pdf = await request.get((await link.getAttribute('href'))!)
+    expect(pdf.status()).toBe(200)
+    expect(pdf.headers()['content-type']).toBe('application/pdf')
+    expect(pdf.headers()['content-disposition']).toContain('attachment')
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-')
+    await page.locator('main a[href="/blog/chouchou"]').click()
+    await expect(page.locator('main a[href="/patron-gratuit"]').first()).toBeVisible()
   } finally { await page.close() }
 })
 

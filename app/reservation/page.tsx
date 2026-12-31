@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Seances from '@/components/reservation/Seances'
+import Calendrier from '@/components/atelier/Calendrier'
 import { getEmailHref, getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
 import { pageMetadata } from '@/lib/page-metadata'
@@ -18,7 +19,7 @@ const requests = [
   {
     id: 'prive',
     title: 'Cours particuliers et ateliers privés',
-    description: 'Un projet à vous, un moment avec votre enfant ou une après-midi entre proches ? Parlez-nous de votre idée, du nombre de participants et de vos disponibilités.',
+    description: 'Une première création à quatre mains avec votre enfant ? Dites-nous ce que vous aimeriez réaliser, à combien et à quelles dates.',
     subject: 'Cours particulier ou atelier privé',
     message: 'Bonjour, j’aimerais organiser un atelier privé. Pourriez-vous me renseigner sur les dates et les tarifs ?',
     action: 'Demander un atelier privé',
@@ -45,8 +46,13 @@ export default async function ReservationPage() {
   return <section className={sheet.page}>
     <div className={`${sheet.sheet} ${styles.reservation}`}>
       <Link href="/#programme" className={sheet.back}>Retour aux ateliers</Link>
-      <h1>Réserver <em>un atelier</em></h1>
-      <p className={sheet.intro}>Choisissez comment vous souhaitez venir à l’atelier de Seraing.</p>
+      <header className={styles.intro}>
+        <div>
+          <h1>Réserver <em>un atelier</em></h1>
+          <p className={sheet.intro}>À Seraing, on peut rejoindre un groupe, venir à deux ou réunir ses amis autour d’une même table.</p>
+        </div>
+        <Calendrier />
+      </header>
       <nav className={styles.choices} aria-label="Formules de réservation">
         <a href="#collectifs">Cours collectifs <span>Voir les dates</span></a>
         {requests.map(request => <a key={request.id} href={'#' + request.id}>
@@ -54,8 +60,8 @@ export default async function ReservationPage() {
         </a>)}
       </nav>
       <section id="collectifs" className={styles.schedule}>
-        <h2>Séances de couture</h2>
-        <p>Enfants et adultes apprennent lors de séances distinctes, en groupes de {site.groupCapacity} maximum.</p>
+        <h2>Les dates de couture</h2>
+        <p>Choisissez une séance enfants ou une séance adultes. Chaque groupe accueille jusqu’à {site.groupCapacity} personnes.</p>
         <Seances />
       </section>
       <div className={styles.requests}>
@@ -65,7 +71,7 @@ export default async function ReservationPage() {
           <a className={sheet.action} href={requestHref(contact, request)}>{request.action}</a>
         </section>)}
       </div>
-      <p className={styles.notice}>Pour ces deux formules, l’équipe vous répond pour convenir du tarif et de la date. La réservation reste à confirmer ensemble.</p>
+      <p className={styles.notice}>Pour un atelier privé ou un anniversaire, nous convenons ensemble de la date et du tarif avant de confirmer votre réservation.</p>
       <section className={styles.visit}>
         <h2>Avant de venir</h2>
         <p>Retrouvez <Link href="/localisation">l’adresse et l’itinéraire vers l’atelier</Link>. Pour une première séance, demandez-nous ce qu’il faut apporter avant d’acheter du matériel.</p>

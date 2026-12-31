@@ -8,6 +8,8 @@ import Calendrier from './Calendrier'
 import AppareilPhoto from './AppareilPhoto'
 import Carnet from './Carnet'
 import Ordinateur from './Ordinateur'
+import { Patron, Puzzle } from './PetitsMotifs'
+import PlanAtelier from './PlanAtelier'
 import { useBentoMotion } from './useBentoMotion'
 import styles from './Bento.module.css'
 
@@ -67,5 +69,22 @@ export default function Bento() {
         <p>Voir les programmes</p>
       </div>
     </Link>
+    <Link id="patron" data-bento="patron" href="/patron-gratuit" className={styles.patron}>
+      <div className={styles.coupon}>
+        <div className={styles.motif}><Patron /></div>
+        <h2>Patron gratuit</h2>
+        <p>Un chouchou à coudre</p>
+      </div>
+    </Link>
+    <div id="jeux" data-bento="jeux" role="group" aria-labelledby="titre-jeux" aria-disabled="true" className={styles.jeux}>
+      <div className={styles.coupon}>
+        <div className={styles.motif}><Puzzle /></div>
+        <h2 id="titre-jeux">Jeux</h2>
+        <p>Bientôt disponible</p>
+      </div>
+    </div>
+    <div id="plan" data-bento="localisation" className={styles.plan}>
+      <div className={styles.coupon}><PlanAtelier compact /></div>
+    </div>
   </nav>
 }

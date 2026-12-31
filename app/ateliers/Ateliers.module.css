@@ -25,14 +25,10 @@
 .sheet h1 em { font: 520 1.08em/1 var(--font-caveat), cursive; color: var(--rose); }
 .sheet h2 { font-size: clamp(1.5rem, 3.3vw, 2rem); }
 .intro { margin-block: 1.2rem; font-size: clamp(1.0625rem, 2vw, 1.2rem); max-width: 52ch; text-wrap: pretty; }
-.back, .action {
-  display: inline-flex;
-  align-items: center;
-  color: var(--pine);
-  font-weight: 650;
-  min-height: 44px;
-}
-.back { font-size: .94rem; }
+.back, .action { composes: action from '../../components/ui/ActionLink.module.css'; }
+.story { display: grid; grid-template-columns: minmax(0, 1fr) min(29%, 10rem); align-items: center; gap: .75rem; margin-block: 1.3rem; }
+.catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.catalog li:first-child { grid-column: 1/-1; }
 .catalog, .prices, .actions { margin-top: 1.6rem; }
 .catalog li, .prices > div { border-top: var(--seam); }
 .offer {
@@ -45,24 +41,48 @@
 }
 .offer p { margin-block: .65rem; color: #403c4b; }
 .offer span { font-weight: 650; color: var(--rose); }
-.upcoming, .prices > div, .actions {
+.prices > div, .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: .4rem 1rem;
 }
-.upcoming { color: #615b67; justify-content: space-between; padding-block: 1.25rem; }
-.upcoming h2 { font-size: 1.4rem; }
+.upcoming { color: #544d60; padding-top: 1.25rem; }
+.upcoming span { color: var(--rose); font: 550 1.45rem/1.2 var(--font-caveat), cursive; }
+.upcoming p { margin-top: .5rem; }
+.scene {
+  width: min(84%, 15rem);
+  aspect-ratio: 1;
+  margin: 0 auto .65rem;
+  background: url('/atelier/recit-couleur.webp') left top / 200% 200% no-repeat;
+  mix-blend-mode: multiply;
+}
+.scene[data-motif="flocage"] { background-position: left bottom; clip-path: inset(0 3% 0 0); }
+.begin { margin-top: 2rem; }
+.begin p, .story + h2 + p { margin-top: .75rem; }
+.begin a { color: var(--pine); font-weight: 650; }
 .prices > div { padding-block: .85rem; }
 .prices dt { margin-right: auto; font-weight: 650; }
 .prices dd { white-space: nowrap; }
 .prices dd:last-child { color: var(--rose); font: 510 1.45rem/1.2 var(--font-fraunces), Georgia, serif; }
-.action { padding: .8rem 1.15rem; justify-content: center; border-radius: 2rem; background: var(--wash); text-align: center; }
 .actions { gap: .8rem; }
 .actions .action { flex: auto; }
 .sheet a:is(:hover, :focus-visible) { color: var(--rose); }
 @container studio-sheet (max-width: 24rem) {
+  .catalog, .story { grid-template-columns: 1fr; }
+  .story svg { width: min(42%, 7rem); margin: auto; grid-row: 1; }
   .actions .action { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .offer svg { transition: transform .75s var(--studio-ease); }
+  .offer:is(:hover, :focus-visible) svg { transform: translateY(-5px) rotate(3deg); }
+  @supports (animation-timeline: view()) {
+    .scene { animation: teinte linear both; animation-timeline: view(); animation-range: entry 5% cover 42%; }
+    @keyframes teinte {
+      from { transform: translateY(1.3rem); opacity: .46; filter: saturate(.12); }
+      to { transform: translateY(0); opacity: 1; filter: saturate(1); }
+    }
+  }
 }
 @container studio-sheet (max-width: 17rem) {
   .offer { grid-template-columns: 1fr; }

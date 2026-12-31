@@ -1,12 +1,37 @@
+.terms {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem 1.4rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+.terms strong {
+  margin-left: .1em;
+  white-space: nowrap;
+  font: 520 1.35em/1.2 var(--font-fraunces), Georgia, serif;
+  color: var(--pine);
+}
 .upcoming {
   color: #a71a34;
-  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: .005em;
 }
-
-span.upcoming {
-  display: block;
-  margin-top: .35rem;
-  font-size: .94rem;
+.programme { align-self: center; }
+.programme ul { margin-block: 1.4rem 0; }
+.exercise {
+  position: relative;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1.45rem, 4vw, 2.75rem);
+  border-radius: 1.5rem 1.5rem 3.25rem 1.5rem;
+  background: #edeafa;
 }
+.exercise::before {
+  content: '';
+  position: absolute;
+  inset: .45rem;
+  border: 1px dashed #69416a52;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.exercise h2 { margin-bottom: .6rem; }
+.exercise p { max-width: 70ch; }

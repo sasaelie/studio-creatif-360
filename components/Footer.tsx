@@ -15,20 +15,19 @@ export default async function Footer() {
           <Link href="/" aria-label="Studio Créatif 360 — accueil"><Brand /></Link>
         </div>
         <nav aria-label="Navigation du pied de page">
-          <h2 className={styles.heading}>Le studio</h2>
+          <h2 className={styles.heading}>Le Studio</h2>
           <ul className={styles.links}>
             {navigation.map(item => <li key={item.href}><Link href={item.href} className={styles.link}>{item.label}</Link></li>)}
           </ul>
         </nav>
         <div id="localisation">
-          <h2 className={styles.heading}>Contact</h2>
+          <h2 className={styles.heading}>Un mot, une visite ?</h2>
           <address className={styles.contact}>
             {site.address.map(line => <span key={line}>{line}</span>)}
             <a href={getEmailHref(contact.email)} className={styles.link}>{contact.email}</a>
             {contact.whatsapp && <span><a href={getWorkshopContact(contact).href} className={styles.link}>WhatsApp</a></span>}
           </address>
           {contact.note && <p>{contact.note}</p>}
-          <Link href="/localisation" className={styles.link}>Adresse et itinéraire</Link>
         </div>
         <div className={styles.legal}>
           <p>N° d’entreprise : {site.companyNumber}</p>

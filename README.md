@@ -56,9 +56,20 @@ Les pages mission (`/notre-mission`), localisation (`/localisation`), catalogue
 
 ## Ateliers et inscriptions
 
-Sur l’accueil, `#activites` relie le carnet de couture aux trois ateliers en projet
-(dessin, tufting, flocage). Leurs dates et tarifs restent à définir.
+Sur l’accueil, `#activites` mène au catalogue `/ateliers`. Les séances de couture
+pour enfants et adultes sont distinctes. Le dessin et le flocage sont en préparation.
 Les cours en ligne présentent leur programme et la mention « Bientôt disponible ».
+
+La carte Jeux reste grisée, sans lien ni contrôle interactif. La page
+`/patron-gratuit` propose le gabarit du chouchou, généré à partir de
+`lib/patron-chouchou.ts` au moment de la compilation. Vérifier le carré de 5 cm
+après impression à taille réelle sur une feuille A4 en paysage.
+
+Le composant `components/atelier/PlanAtelier.tsx` reprend `site.address` dans
+`data/site.ts` sur l’accueil et sur `/localisation`. Conserver le numéro de boîte
+après la virgule dans la première ligne. Google Maps reçoit l’adresse du bâtiment
+seulement à l’ouverture du plan ou de l’itinéraire. L’adresse et le lien
+d’itinéraire restent utilisables sans JavaScript.
 
 L’accueil (`#programme`) et `/reservation` utilisent tous deux
 `components/reservation/Seances.tsx`. Une demande réserve une place dans une séance
@@ -166,28 +177,16 @@ une transaction annulée à la fin. Ne jamais le lancer sur les bases hébergée
 
 Les composants gardent le JSX, les fichiers `.module.css` portent leurs styles,
 et les données sont séparées. Les imports CSS sont locaux aux composants.
-Le fond mélange le rose poudré `#edc9d4` et le blanc neutre `#f7f7f7` dans un dégradé
-diagonal continu. Les couleurs et les ombres sont centralisées dans les variables
-`--studio-*` de `app/globals.css`. Panneaux, en-tête et fiches utilisent des ombres
-gris doux à faible opacité ; le voile du menu ouvert utilise le même blanc neutre grâce à une
-variable distincte. Le vert foncé sert aux boutons et à certains
-titres, sans nappe verte dans le décor. La mission et son illustration partagent
-un panneau. L’accueil n’affiche pas le catalogue ou les articles : un accès unique
-conduit à chaque page dédiée, où les entrées sont séparées par de simples lignes.
+L’accueil et les carnets utilisent un fond blanc légèrement grisé, des touches
+pastel et des titres en Fraunces et Caveat. Les boutons partagent le style de
+`components/ui/ActionLink.module.css`. Le bento et ses illustrations se trouvent
+dans `components/atelier/`. Les fiches du blog et des cours restent entières et
+se lisent sans agrandissement. Déclarer les images du composant `Illustration`
+dans `data/illustrations.ts` pour préserver leurs proportions.
 
-`GlassSurface.module.css` centralise la transparence (24 % de blanc), le flou,
-les bordures et les ombres des panneaux. Un fond opaque est conservé pour les
-navigateurs qui ne prennent pas en charge le flou. Les images originales sont
-affichées entières et ne déclenchent aucune ouverture au clic. Leurs dimensions
-proviennent des imports statiques de `data/illustrations.ts` ; un nouveau visuel
-doit y être enregistré. Les coins des fiches sont arrondis, avec une fine bordure
-blanc neutre et une ombre gris doux légère. Leur contenu n’a pas été retouché.
-La typographie manuscrite est réservée aux grands titres. Les pages illustrées
-utilisent un fond blanc neutre à 48 % et une marge intérieure unique de 16 px.
-Seule la transparence de ce fond est ajustée : textes et images restent opaques.
-Les variables `--studio-off-white` et `--studio-off-white-rgb` centralisent cette
-teinte sans dominante jaune. L’ancien nom de couleur Tailwind `ivoire` reste
-disponible pour les classes existantes, avec la valeur neutre `#F7F7F7`.
+Les intitulés et les destinations du menu sont définis dans `data/navigation.ts`.
+À chaque nouvelle destination, associer une illustration dans `MobileMenu.tsx`.
+Le contrôle des types signale tout motif manquant.
 
 `useHeaderHeight` réserve la hauteur réelle de l’en-tête après redimensionnement,
 chargement des polices et changement de taille du texte. Une marge de confort

@@ -26,6 +26,17 @@
 }
 .bento > .carnet { --fond: #faeae0; border-top-left-radius: 2.75rem; }
 .bento > .cours { --fond: #edeafa; border-bottom-right-radius: 2.75rem; }
+.bento > .patron { --fond: #fbf0d9; border-bottom-left-radius: 2.75rem; }
+.bento > .jeux { --fond: #f0eff3; border-top-right-radius: 2.75rem; }
+.jeux svg { filter: grayscale(.9); opacity: .7; }
+.bento > .plan {
+  --fond: #e6f1f8;
+  grid-column: span 2;
+  border-bottom-right-radius: 3rem;
+  perspective: none;
+}
+.plan .coupon { text-align: left; padding: 1.25rem 6%; transform-style: flat; }
+.bento:has(.plan iframe) > :is(.patron,.jeux) { align-self: start; }
 .coupon {
   display: flex;
   min-width: 0;
@@ -57,7 +68,7 @@
   inset: .375rem;
   border: 1px dashed #69416a40;
 }
-.photos .coupon { box-shadow: none; --ink: #54515a; }
+.photos .coupon, .jeux .coupon { box-shadow: none; --ink: #54515a; }
 .photos svg > g { filter: grayscale(.68); }
 .declencheur {
   position: absolute;
@@ -155,6 +166,7 @@
 }
 /* Le dessin passe au-dessus des tarifs quand le visiteur agrandit le texte. */
 @container accueil (max-width: 19rem) {
+  .bento > .plan { grid-column: 1 / -1; }
   .bento, .couture .coupon { grid-template-columns: minmax(0, 1fr); }
   .couture .coupon { gap: .5rem; }
   .couture .motif { width: min(54%,7rem); margin: auto; grid-row: 1; }
@@ -185,6 +197,11 @@
     filter: drop-shadow(2px 6px 4px #49385322);
   }
   .agenda[data-playing] .fleur { animation: eclore 3.8s ease-in-out; transform-origin: 0 0; }
+  .patron[data-playing] [data-decoupe] { animation: decoupe 2.9s var(--studio-ease); }
+  @keyframes decoupe {
+    45% { transform: translate(2px, -7px) rotate(4deg); }
+    70% { transform: translateY(2px); }
+  }
   @keyframes eclore {
     0%, 100% { transform: none; }
     38% { transform: scale(1.2) rotate(72deg); }

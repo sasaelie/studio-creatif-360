@@ -42,8 +42,9 @@
     color: var(--ink);
   }
   .studio-home h2 { font-family: var(--font-fraunces), Georgia, serif; color: var(--ink); letter-spacing: -.045em; }
-  .error-panel { max-width: 48rem; margin: 8rem auto 3rem; padding: 1.5rem; }
-  .error-panel h1 { font-size: 2.5rem; line-height: 1.2; }
+  .error-panel { max-width: 48rem; margin: calc(var(--site-header-height, 5rem) + 3rem) auto 3rem; padding: 1.5rem; }
+  .error-panel h1 { font: 430 2.5rem/1.2 var(--font-fraunces), Georgia, serif; color: #292638; }
+  .error-panel em { font: 530 1.1em/1 var(--font-caveat), cursive; color: #a5345c; }
   .error-panel p { margin-block: 1rem; }
   .site-atmosphere {
     position: fixed;

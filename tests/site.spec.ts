@@ -20,7 +20,7 @@ async function checkStudioSchedule(page: Page) {
   }
 }
 
-const paths = ['/', '/ateliers', '/ateliers/couture', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/mentions-legales', '/rgpd']
+const paths = ['/', '/ateliers', '/ateliers/couture', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/patron-gratuit', '/mentions-legales', '/rgpd']
 const corruptedText = /\u00C3[\u0080-\u00BF]|\u00C2[\u0080-\u00BF]|\u00E2[\u0080-\u00BF\u20AC\u2010-\u2027]|\uFFFD/
 
 test('les liens principaux aboutissent à des pages et les inconnus à une 404', async ({ request, page }) => {
@@ -74,11 +74,15 @@ test('navigation mobile, clavier, ancres et menu paysage', async ({ page }) => {
   await expect(trigger).toBeFocused()
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await trigger.click()
-  await page.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('link', { name: 'Ateliers', exact: true }).click()
+  await expect(dialog.getByRole('link', { name: 'Patron gratuit' })).toHaveAttribute('href', '/patron-gratuit')
+  await expect(dialog.getByRole('link', { name: 'Nous trouver' })).toHaveAttribute('href', '/localisation')
+  await page.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('link', { name: 'Nos ateliers', exact: true }).click()
   await expect(dialog).not.toBeVisible()
+  await expect(page).toHaveURL(/\/ateliers$/)
+  await page.getByRole('link', { name: 'Retour au Studio' }).click()
   await expect(page).toHaveURL(/#activites$/)
   const section = page.locator('#activites')
-  await expect(section.getByRole('link')).toHaveCount(4)
+  await expect(section.getByRole('link')).toHaveCount(7)
   await expect(section.locator('#couture')).toHaveAttribute('href', '/ateliers')
   await expect(section.locator('#reserver')).toHaveAttribute('href', '/reservation')
   await expect(section.locator('#blog')).toHaveAttribute('href', '/blog')
@@ -118,7 +122,10 @@ test('les tarifs, le contact et les destinations du bento sont disponibles sans 
     await expect(contactLink).toHaveAccessibleName(/question|contact|écrire|whatsapp|e-mail/i)
     await expect(contactLink).toHaveAttribute('href', /^(?:mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+|https:\/\/wa\.me\/[1-9]\d{6,14})$/i)
 
-    await expect(bento.getByRole('link')).toHaveCount(4)
+    await expect(bento.getByRole('link')).toHaveCount(7)
+    await expect(bento.locator('a[href="/patron-gratuit"]')).toBeVisible()
+    await expect(bento.locator('a[href="/localisation"]')).toBeVisible()
+    await expect(bento.locator('a[href^="https://www.google.com/maps/dir/"]')).toBeVisible()
     await expect(bento.locator('a[href="/blog"]')).toHaveAccessibleName(/Le blog/i)
     await expect(bento.locator('a[href="/cours"]')).toHaveAccessibleName(/Cours en ligne/i)
     await expect(bento.locator('button, a[href^="/blog/"], a[href^="/cours/"]')).toHaveCount(0)
@@ -273,7 +280,7 @@ test('le retour reste sous le menu, même avec le texte agrandi sur petit écran
     await menu.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    const menuTitle = dialog.getByRole('heading', { name: 'Navigation', exact: true })
+    const menuTitle = dialog.getByRole('heading', { name: 'Le menu', exact: true })
     expect(await menuTitle.evaluate(element => element.getBoundingClientRect().height <= parseFloat(getComputedStyle(element).lineHeight) + 1)).toBe(true)
     expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
     await dialog.getByRole('link', { name: 'Réserver', exact: true }).scrollIntoViewIfNeeded()
@@ -400,6 +407,6 @@ test('les pages dédiées ont leurs métadonnées et une localisation structuré
   await page.goto('/localisation')
   const maps = new URL((await page.getByRole('link', { name: 'Préparer mon itinéraire dans Google Maps' }).getAttribute('href'))!)
   expect(maps.hostname).toBe('www.google.com')
-  expect(maps.searchParams.get('destination')).toContain('Rue Sous les Vignes 8, boîte 1, 4100 Seraing')
+  expect(maps.searchParams.get('destination')).toBe('Rue Sous les Vignes 8, 4100 Seraing, Belgique')
   expect(pageErrors).toEqual([])
 })

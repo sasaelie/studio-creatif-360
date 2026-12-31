@@ -1,4 +1,13 @@
 .reservation { --wash: #fbe7ec; }
+.intro { display: grid; grid-template-columns: minmax(0,1fr) min(26%, 9rem); align-items: center; gap: 1rem; margin-top: 1rem; }
+@container studio-sheet (max-width: 28rem) {
+  .intro { grid-template-columns: minmax(0,1fr); gap: .25rem; }
+  .intro svg { grid-row: 1; width: min(46%, 8rem); margin: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro svg { animation: calendrier 1.65s var(--studio-ease); }
+  @keyframes calendrier { from { opacity: .4; transform: translateY(10px) rotate(14deg); } }
+}
 .choices a {
   display: flex;
   justify-content: space-between;
@@ -10,7 +19,8 @@
   font-weight: 650;
   border-top: var(--seam);
 }
-.choices span { font-size: .95rem; font-weight: 500; }
+.choices span { color: var(--rose); font: 550 1.34rem/1 var(--font-caveat), cursive; }
+.choices a:is(:hover,:focus-visible) { background: #ffffff55; }
 .schedule { margin-block: 2rem; }
 .schedule > p { margin: .8rem 0 1.5rem; }
 .requests {
@@ -22,9 +32,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-top: 1.5rem;
-  border-top: var(--seam);
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  border-radius: 1.5rem 1.5rem 1.5rem 3rem;
+  background: #e7f4f1;
 }
+.requests section + section { background: #eeeafa; border-radius: 1.5rem 3rem 1.5rem 1.5rem; }
 .requests p { margin-block: 1rem; }
 .requests a { margin-top: auto; }
 .notice { margin-block: 1.5rem; font-size: .96rem; color: #564e63; }
