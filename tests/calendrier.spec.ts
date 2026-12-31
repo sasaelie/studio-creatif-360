@@ -60,7 +60,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await expect(page.getByRole('link', { name: 'Ouvrir ma réservation' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Simuler la réception du paiement' })).toHaveCount(0)
     await expect(days.first()).toHaveAccessibleName(/4 places/)
-    await page.getByRole('button', { name: 'Organiser' }).click()
+    await page.getByRole('button', { name: 'Organisateur', exact: true }).click()
     const slot = page.locator('[data-demo-session]').first()
     await page.getByRole('button', { name: /^2 règlements à vérifier$/, exact: true }).click()
     const participant = slot.locator('[data-registration]').filter({ hasText: 'Camille Exemple' })
@@ -75,7 +75,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await participant.getByRole('button', { name: 'Envoyer la réservation' }).click()
     await expect(participant.getByRole('img', { name: 'QR code de la réservation' })).toBeVisible()
     await participant.getByRole('button', { name: 'Simuler l’envoi' }).click()
-    await page.getByRole('button', { name: 'Participer' }).click()
+    await page.getByRole('button', { name: 'Participants', exact: true }).click()
     await expect(page.locator('[data-inbox]')).toContainText('Camille Exemple')
     await fits(page)
     const [ticket] = await Promise.all([
@@ -132,7 +132,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await person.getByRole('button', { name: 'Confirmer le paiement' }).click()
     await person.getByRole('button', { name: 'Envoyer la réservation' }).click()
     await person.getByRole('button', { name: 'Simuler l’envoi' }).click()
-    await page.getByRole('button', { name: 'Participer' }).click()
+    await page.getByRole('button', { name: 'Participants', exact: true }).click()
     const [ticket] = await Promise.all([
       page.context().waitForEvent('page'),
       page.locator('[data-inbox] a').click(),
@@ -236,7 +236,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await expect(agenda.locator('[data-day][data-state=empty]')).toHaveCount(7)
     await agenda.getByRole('button', { name: 'Semaine précédente' }).click()
     await expect(agenda.locator('[data-day][data-state=empty]')).toHaveCount(7)
-    await page.getByRole('button', { name: 'Participer' }).click()
+    await page.getByRole('button', { name: 'Participants', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Réserver un atelier')
     await expect(page.getByText('Avant de venir')).toBeVisible()
     await expect(page.getByRole('button', { name: /Pochette en coton/ })).toHaveCount(0)
@@ -270,7 +270,7 @@ if (process.env.STUDIO_DEMO === '1') {
       await days.first().click()
       await expect(page.locator('[data-workshop]')).toHaveCount(2)
     }
-    await page.getByRole('button', { name: 'Participer' }).click()
+    await page.getByRole('button', { name: 'Participants', exact: true }).click()
     await expect(page.locator('[data-date]').nth(2)).toBeDisabled()
     await expect(page.locator('[data-date]').first()).toBeEnabled()
     await fits(page)
@@ -295,7 +295,7 @@ if (process.env.STUDIO_DEMO === '1') {
 
   test('brouillon hebdomadaire, ouverture, fermeture et réouverture d’une seule date', async ({ page }) => {
     await openDemo(page)
-    await page.getByRole('button', { name: 'Organiser' }).click()
+    await page.getByRole('button', { name: 'Organisateur', exact: true }).click()
     const date = addDays(brusselsDate(new Date()), 60)
     await page.getByRole('button', { name: 'Créer un atelier' }).click()
     const form = page.locator('#nouvelle')
@@ -315,7 +315,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await rows.first().getByRole('button', { name: /^Rouvrir/ }).click()
     await page.getByRole('button', { name: 'Semaine suivante' }).click()
     await expect(rows.first()).toContainText('Brouillon')
-    await page.getByRole('button', { name: 'Participer' }).click()
+    await page.getByRole('button', { name: 'Participants', exact: true }).click()
     await page.getByRole('button', { name: /Sac en lin/ }).click()
     await page.locator('[data-date="' + date + '"]').click()
     await expect(page.getByRole('radio', { name: 'PayPal' })).toBeVisible()
@@ -326,7 +326,7 @@ if (process.env.STUDIO_DEMO === '1') {
 
   test('horaires distincts, jours de repos et répétition sur deux semaines', async ({ page }) => {
     await openDemo(page)
-    await page.getByRole('button', { name: 'Organiser' }).click()
+    await page.getByRole('button', { name: 'Organisateur', exact: true }).click()
     const agenda = page.locator('[data-agenda]')
     await expect(agenda.locator('[data-day]')).toHaveCount(7)
     await expect(agenda.locator('[data-demo-session]')).toHaveCount(2)

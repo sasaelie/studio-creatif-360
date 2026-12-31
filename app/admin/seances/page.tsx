@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import ApercuParticipants from '@/components/reservation/ApercuParticipants'
 import GestionAteliers from '@/components/reservation/GestionAteliers'
 import CalendrierInteractif from '@/components/reservation/CalendrierInteractif'
 import { paymentOptions } from '@/lib/payment-options'
@@ -7,7 +8,7 @@ import { readAdminWorkshops, workshopDates } from '@/lib/admin-workshops'
 import { studioScope } from '@/lib/studio-scope'
 import { logoutAction } from '../actions'
 import admin from '../Admin.module.css'
-import { deleteSeries, loadSeries, loadTicket, manageWorkshop, publishWorkshop, type WorkshopStatus } from './actions'
+import { deleteSeries, loadSeries, loadTicket, manageSeries, manageWorkshop, publishWorkshop, type WorkshopStatus } from './actions'
 import styles from './Seances.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 const notices: Record<WorkshopStatus, string> = {
   created: 'Publication réussie. Les créneaux sont visibles dans le calendrier.',
-  draft: 'Brouillon enregistré. Ouvrez les inscriptions sur chaque date souhaitée.',
+  draft: 'Brouillon enregistré. Retrouvez-le dans « Mes ateliers ».',
   paid: 'Règlement enregistré. Vous pouvez envoyer la réservation.',
   deleted: 'Atelier supprimé. Toutes ses dates ont été retirées du calendrier.',
   closed: 'Inscriptions fermées. Les places déjà réservées sont conservées.',
@@ -45,6 +46,8 @@ export default async function WorkshopsPage({ searchParams }: {
   const selected = typeof jour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(jour) &&
     Number.isFinite(Date.parse(jour)) && new Date(jour).toISOString().slice(0, 10) === jour ? jour : undefined
   const workshops = await readAdminWorkshops()
+  const today = workshopDates().minimum
+  const { available } = paymentOptions()
   return <div className={admin.section}>
     <div className={styles.content}>
       <header className={admin.heading}>
@@ -63,11 +66,15 @@ export default async function WorkshopsPage({ searchParams }: {
       </header>
       {studioScope() === 'preview' && <p className={admin.alert}>Mode d’essai. Utilisez des données fictives. Ces séances restent séparées du site public.</p>}
       {workshops === null ? <p role="alert" className={admin.alert}>Planning indisponible. Actualisez la page avant toute modification.</p>
-        : <CalendrierInteractif><GestionAteliers today={workshopDates().minimum} sessions={workshops} selectedDate={selected}
-          revision={!error && status ? crypto.randomUUID() : undefined} error={error} notice={<Notice status={status} />}
-          initial={groupe === 'adultes' ? 'adultes' : 'enfants'} available={paymentOptions().available}
-          publish={publishWorkshop} manage={manageWorkshop} loadTicket={loadTicket}
-          loadSeries={loadSeries} deleteSeries={deleteSeries} /></CalendrierInteractif>}
+        : <CalendrierInteractif>
+          <ApercuParticipants today={today} sessions={workshops} selectedDate={selected} available={available}>
+            <GestionAteliers today={today} sessions={workshops} selectedDate={selected}
+              revision={!error && status ? crypto.randomUUID() : undefined} error={error} notice={<Notice status={status} />}
+              initial={groupe === 'adultes' ? 'adultes' : 'enfants'} available={available}
+              publish={publishWorkshop} manage={manageWorkshop} loadTicket={loadTicket}
+              manageSeries={manageSeries} loadSeries={loadSeries} deleteSeries={deleteSeries} />
+          </ApercuParticipants>
+        </CalendrierInteractif>}
     </div>
   </div>
 }

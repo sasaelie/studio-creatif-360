@@ -28,7 +28,7 @@ export function demoParticipant(form: FormData, payment: Payment): Participant |
   if (!id || !first || !last || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || name('privacy') !== 'yes' ||
       (name('minor') === 'yes' && (guardian.length < 2 || name('parental') !== 'yes'))) return null
   return {
-    id, reference: reference(id), payment, paid: false,
+    id, reference: reference(id), payment, paid: false, simulated: true,
     first_name: first, last_name: last, guardian: guardian || null, email, phone: '',
   }
 }

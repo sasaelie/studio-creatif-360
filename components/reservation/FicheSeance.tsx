@@ -35,7 +35,7 @@ function Commande({ session, manage, operation, label, person }: Pick<Props, 'ma
   </form>
 }
 
-function Inscrit({ session, person, upcoming, manage, simulateDelivery, loadTicket }: Props & {
+export function Inscrit({ session, person, upcoming, manage, simulateDelivery, loadTicket }: Props & {
   person: Participant; upcoming: boolean
 }) {
   const awaiting = needsReview(person, session.price_cents)

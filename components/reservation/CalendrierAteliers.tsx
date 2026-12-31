@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { calendarDay, calendarPeriod, groupActivities, type Activity, type CalendarView } from '@/lib/calendar-dates'
+import { brusselsDate, calendarDay, calendarPeriod, groupActivities, type Activity, type CalendarView } from '@/lib/calendar-dates'
 import { formatSession, type Workshop } from '@/lib/workshop-types'
 import styles from './CalendrierAteliers.module.css'
 
@@ -11,6 +11,7 @@ type Props = {
   today: string
   renderBooking: (session: Workshop) => ReactNode
   initialAudience?: Workshop['audience']
+  preferredId?: string
 }
 
 const weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
@@ -45,9 +46,10 @@ function Flower() {
   </svg>
 }
 
-export default function CalendrierAteliers({ sessions, today, initialAudience, renderBooking }: Props) {
+export default function CalendrierAteliers({ sessions, today, initialAudience, preferredId, renderBooking }: Props) {
   const groups = useMemo(() => groupActivities(sessions, today), [sessions, today])
-  const initial = groups.find(group => group.sessions[0].audience === initialAudience) ?? groups[0]
+  const preferred = preferredId && groups.find(group => group.sessions.some(slot => slot.id === preferredId))
+  const initial = preferred || groups.find(group => group.sessions[0].audience === initialAudience) || groups[0]
   const [key, setKey] = useState(initial?.key)
   const [view, setView] = useState<CalendarView>('week')
   const activity = groups.find(group => group.key === key) ?? initial
@@ -67,17 +69,20 @@ export default function CalendrierAteliers({ sessions, today, initialAudience, r
         </button>
       })}
     </div>
-    <Planning key={activity.key} activity={activity} view={view} setView={setView}
+    <Planning key={activity.key} activity={activity} view={view} setView={setView} preferredId={preferredId}
       today={today} renderBooking={renderBooking} />
   </div>
 }
 
-function Planning({ activity, view, setView, today, renderBooking }: Pick<Props, 'today' | 'renderBooking'> & {
+function Planning({ activity, view, setView, today, preferredId, renderBooking }: Pick<Props, 'today' | 'preferredId' | 'renderBooking'> & {
   activity: Activity
   view: CalendarView
   setView: (view: CalendarView) => void
 }) {
-  const [cursor, setCursor] = useState(activity.firstDate)
+  const [cursor, setCursor] = useState(() => {
+    const preferred = preferredId && activity.sessions.find(slot => slot.id === preferredId)
+    return preferred ? brusselsDate(preferred.starts_at) : activity.firstDate
+  })
   const [choice, setChoice] = useState<{ date: string; sessionId?: string }>()
   const period = calendarPeriod(cursor, view)
   const monthly = view === 'month'

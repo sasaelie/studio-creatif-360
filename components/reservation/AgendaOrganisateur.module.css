@@ -1,19 +1,69 @@
 .agenda {
+  container: agenda / inline-size;
   min-width: 0;
   line-height: 1.45;
   color: #322936;
   overflow-wrap: anywhere;
 }
 .tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: .3rem;
+  margin-bottom: 1.25rem;
+  border-radius: 1.7rem;
+  background: #fff;
+  box-shadow: 0 6px 20px #6136490d;
+  overflow: hidden;
+}
+.tools button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .75rem;
-  margin-bottom: 1rem;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 4.35rem;
+  padding: .85rem .4rem;
+  border-radius: .4rem;
+  color: #41354a;
+  background: #f5f2fa;
+  font-size: 1rem;
+  font-weight: 630;
+  letter-spacing: -.02em;
+  position: relative;
 }
-.add { composes: action from '../ui/ActionLink.module.css'; background-color: #dbefe9; }
-.add:disabled { background-color: #efebee; color: #615461; cursor: default; box-shadow: none; }
+.tools button:first-child { border-top-left-radius: 1.45rem; }
+.tools button:nth-child(2) { border-top-right-radius: 1.45rem; }
+.tools button:nth-child(3) { border-bottom-left-radius: 1.45rem; }
+.tools button:last-child { border-bottom-right-radius: 1.45rem; background: #e6f4ee; color: var(--pine); }
+.tools svg { flex: none; }
+.tools small {
+  min-width: 1.5rem;
+  padding: .15rem .38rem;
+  font-size: .82rem;
+  border-radius: 2rem;
+  background: #ffffffd4;
+}
+.tools button[aria-pressed=true] {
+  background: #f9dfe9;
+  color: #722341;
+  box-shadow: inset 0 0 0 1.5px #ae607d;
+}
+.tools button:disabled { background-color: #efebee; color: #675c66; cursor: default; }
+.tools button:focus-visible { outline-offset: -4px; }
+@container agenda (max-width: 29rem) {
+  .tools button { flex-direction: column; font-size: .94rem; gap: .35rem; padding: .7rem .2rem; }
+  .tools small { position: absolute; top: .56rem; right: .6rem; }
+}
+@media (hover: hover) {
+  .tools button:not(:disabled):hover { color: #762140; background: #faeaf0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tools button { transition: transform .24s var(--studio-ease), background-color .32s ease; }
+  .tools button:not(:disabled):active { transform: scale(.975); }
+}
+@media (forced-colors: active) {
+  .tools button[aria-pressed=true] { border: 2px solid Highlight; }
+}
 .pending, .today {
   display: inline-flex;
   align-items: center;
@@ -60,7 +110,6 @@
   .agenda .toolbar button { padding-inline: .62rem; }
 }
 @media (max-width: 27.5rem) {
-  .tools { justify-content: center; gap: .35rem; }
   .pending { background: transparent; padding: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {

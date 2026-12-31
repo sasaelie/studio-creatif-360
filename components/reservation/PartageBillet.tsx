@@ -76,7 +76,7 @@ export default function PartageBillet({ session, person, loadTicket, simulateDel
         <button className={styles.main} type="button" onClick={() => simulateDelivery(session.id, person.id)}>
           {person.sent ? 'Simuler un nouvel envoi' : 'Simuler l’envoi'}
         </button>
-        {person.sent && <p role="status">Réservation disponible dans « Participer ». Aucun e-mail réel envoyé.</p>}
+        {person.sent && <p role="status">Réservation disponible dans « Participants ». Aucun e-mail réel envoyé.</p>}
       </> : <>
         <a className={styles.main} href={getEmailHref(person.email, subject) + '&body=' + encodeURIComponent(body)}>Préparer l’e-mail</a>
         <p>Votre messagerie s’ouvre avec le lien de la réservation. Vérifiez le destinataire puis envoyez le message.</p>

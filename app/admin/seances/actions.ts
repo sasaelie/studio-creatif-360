@@ -3,10 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { paymentOptions } from '@/lib/payment-options'
-import { addDays, readSchedule } from '@/lib/series'
+import { addDays, readChange, readSchedule } from '@/lib/series'
 import { validRequest } from '@/lib/ticket'
 import { isSeriesSummary, workshopAdmin, workshopDates, workshopRpc } from '@/lib/admin-workshops'
-import type { SeriesSummary } from '@/lib/organiser'
+import type { SeriesResult, SeriesSummary } from '@/lib/organiser'
 
 export type WorkshopStatus = 'created' | 'closed' | 'opened' | 'released' | 'invalid' | 'conflict' | 'error' | 'draft' | 'paid' | 'deleted'
 
@@ -71,6 +71,25 @@ export async function loadSeries(id: string): Promise<SeriesSummary | null> {
   if (isSeriesSummary(summary)) return summary
   console.warn('[actions.ts > loadSeries] Récapitulatif indisponible, type reçu', typeof summary)
   return null
+}
+
+export async function manageSeries(id: string, version: string, data: FormData): Promise<SeriesResult> {
+  const client = await workshopAdmin()
+  if (typeof id !== 'string' || !uuid.test(id) || typeof version !== 'string' || !/^[a-f0-9]{64}$/.test(version)) return 'invalid'
+  const change = readChange(data, workshopDates(), paymentOptions().available)
+  if (!change) return 'invalid'
+  const result = await workshopRpc(client, 'studio_manage_series', {
+    p_id: id, p_version: version, p_action: change.action, p_changes: change.changes,
+  })
+  if (result === 'updated' || result === 'changed') {
+    revalidatePath('/admin/seances')
+    revalidatePath('/')
+    revalidatePath('/reservation')
+    return result
+  }
+  if (result === 'invalid' || result === 'booked' || result === 'conflict') return result
+  console.error('[actions.ts > manageSeries] Réponse inattendue, type reçu', typeof result)
+  return 'error'
 }
 
 export async function deleteSeries(id: string, version: string, day: string, confirmed: boolean): Promise<'changed' | 'error'> {

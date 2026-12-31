@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Layers, Plus, Users } from 'lucide-react'
 import { brusselsDate, calendarDay, calendarPeriod, type CalendarView } from '@/lib/calendar-dates'
 import { addDays, seriesDates } from '@/lib/series'
 import dates from './CalendrierAteliers.module.css'
@@ -17,7 +17,11 @@ type Item = {
   detail: ReactNode
 }
 
+type Section = 'catalog' | 'calendar' | 'bookings' | 'create'
+
 type Props = {
+  workshopCount: number
+  renderPanel: (panel: 'catalog' | 'bookings', showDay: (date: string, id: string) => void) => ReactNode
   today: string
   selectedDate?: string
   revision?: string
@@ -66,11 +70,19 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   buttons[index + offset]?.focus()
 }
 
-export default function AgendaOrganisateur({ today, items, selectedDate, revision, create, error, notice }: Props) {
+export default function AgendaOrganisateur({ today, items, selectedDate, revision, create, error, notice, workshopCount, renderPanel }: Props) {
   const { days, pending, total } = useMemo(() => indexDays(items), [items])
   const [day, select] = useState(() => selectedDate ?? Array.from(days.keys()).find(date => date >= today) ?? today)
   const [view, setView] = useState<CalendarView>('week')
-  const [creating, setCreating] = useState(false)
+  const [panel, setPanel] = useState<Section>('calendar')
+  const [removed, setRemoved] = useState(false)
+  const creating = panel === 'create'
+  const controls = [
+    { id: 'catalog', label: 'Mes ateliers', icon: Layers, count: workshopCount },
+    { id: 'calendar', label: 'Calendrier', icon: CalendarDays, count: items.length },
+    { id: 'bookings', label: 'Réservations', icon: Users, count: items.reduce((sum, item) => sum + item.count, 0) },
+    { id: 'create', label: 'Créer un atelier', icon: Plus },
+  ] as const
   const lastChange = useRef({ revision, selectedDate, count: items.length })
   const grid = useRef<HTMLDivElement>(null)
   const details = useRef<HTMLDivElement>(null)
@@ -83,12 +95,13 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
   useEffect(() => {
     // Un refus garde les horaires saisis. Une publication ramène à sa première date.
     if (error || (lastChange.current.revision === revision && lastChange.current.selectedDate === selectedDate)) return
-    const removed = items.length < lastChange.current.count
+    const didRemove = items.length < lastChange.current.count
+    setRemoved(didRemove)
     lastChange.current = { revision, selectedDate, count: items.length }
     if (selectedDate) select(selectedDate)
     // Revenir au calendrier après une création ou suppression, garder l’inscrit à l’écran après un paiement.
-    if (!creating && !removed) return
-    setCreating(false)
+    if (!creating && (!didRemove || panel !== 'calendar')) return
+    setPanel('calendar')
     const frame = requestAnimationFrame(() => {
       const active = grid.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
       active?.focus({ preventScroll: true })
@@ -97,11 +110,23 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
     return () => cancelAnimationFrame(frame)
   }, [selectedDate, revision, error, items.length])
 
-  function showDay(date: string, focus = false) {
+  function showDay(date: string, focus = false, id?: string) {
     select(date)
     requestAnimationFrame(() => {
       const target = details.current
       if (!target) return
+      if (id) {
+        const session = target.querySelector<HTMLElement>('[data-workshop="' + CSS.escape(id) + '"]')
+        const roster = session?.querySelector<HTMLDetailsElement>('details')
+        if (roster) {
+          roster.open = true
+          roster.querySelector('summary')?.focus({ preventScroll: true })
+          roster.scrollIntoView({ block: 'center' })
+        } else {
+          session?.scrollIntoView({ block: 'center' })
+        }
+        return
+      }
       if (focus) {
         const person = target.querySelector<HTMLElement>('[data-review="true"]')?.closest<HTMLElement>('[data-registration]')
         const roster = person?.closest('details')
@@ -126,21 +151,33 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
   }
 
   return <section data-agenda="" className={styles.agenda} aria-label="Planning des ateliers">
-    <div className={styles.tools}>
-      <button type="button" className={styles.add} aria-expanded={creating} disabled={!creating && outOfRange}
-        aria-describedby={outOfRange ? 'date-indisponible' : undefined} onClick={() => setCreating(!creating)}>
-        {creating ? <ChevronLeft size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
-        {creating ? 'Retour au calendrier' : 'Créer un atelier'}
-      </button>
-      {!creating && total > 0 && <button type="button" className={styles.pending}
-        onClick={() => showDay(pending.find(date => date >= day) ?? pending[0], true)}>
-        {plural(total, 'règlement')} à vérifier
-      </button>}
+    <div className={styles.tools} role="group" aria-label="Gérer les ateliers">
+      {controls.map(control => {
+        const { id, label, icon: Icon } = control
+        const unavailable = id === 'create' && outOfRange && panel === 'calendar'
+        return <button key={id} type="button" aria-pressed={panel === id} aria-label={label}
+          disabled={unavailable} aria-describedby={unavailable ? 'date-indisponible' : undefined}
+          onClick={() => {
+            if (id === 'create' && outOfRange) select(today)
+            setPanel(id)
+          }}>
+          <Icon aria-hidden="true" size={21} strokeWidth={1.7} />
+          <span>{label}</span>
+          {'count' in control && <small aria-hidden="true">{control.count}</small>}
+        </button>
+      })}
     </div>
-    {!creating && outOfRange && <p role="status" id="date-indisponible">
+    {panel === 'calendar' && total > 0 && <button type="button" className={styles.pending}
+      onClick={() => showDay(pending.find(date => date >= day) ?? pending[0], true)}>
+      {plural(total, 'règlement')} à vérifier
+    </button>}
+    {panel === 'calendar' && outOfRange && <p role="status" id="date-indisponible">
       {day < today ? 'Cette date est passée.' : 'Cette date est trop éloignée.'} Choisissez une date entre aujourd’hui et le {calendarDay(maximum)}.
     </p>}
-    {creating ? <>
+    {panel === 'catalog' || panel === 'bookings' ? <>
+      {(panel === 'bookings' || removed || error) && notice}
+      {renderPanel(panel, (date, id) => { setPanel('calendar'); showDay(date, false, id) })}
+    </> : creating ? <>
       {create(day)}
       {error && notice}
     </> : <>

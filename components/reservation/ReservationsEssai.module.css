@@ -1,0 +1,32 @@
+.inbox {
+  margin-block: 1.4rem;
+  padding: clamp(.95rem, 3cqi, 1.5rem);
+  border-radius: 1.4rem;
+  background: #eaf5f1;
+  color: #322936;
+  overflow-wrap: anywhere;
+}
+.inbox h3 {
+  margin: 0;
+  font: 470 clamp(1.45rem, 4cqi, 1.85rem)/1.15 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.035em;
+}
+.inbox ul { margin: 0; padding: 0; list-style: none; }
+.inbox li { margin-top: 1rem; }
+.inbox li + li { border-top: 1px dashed #204d404d; padding-top: 1rem; }
+.inbox h4 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+.inbox time { display: block; color: var(--wine); font-weight: 580; }
+.inbox time::first-letter { text-transform: uppercase; }
+.inbox p { margin: .25rem 0 0; font-size: .96rem; }
+.payment { color: var(--pine); font-weight: 610; }
+.payment[data-pending=true] { color: #804110; }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  margin-top: .9rem;
+}
+.actions .confirm { background-color: #f9dfe7; color: var(--wine); }
+@container demo (max-width: 32rem) {
+  .actions > * { width: 100%; }
+}

@@ -26,24 +26,66 @@ function findWorkshop(id) {
   return workshops.find(slot => slot.id === id)
 }
 
+function validWorkshop({ title, audience, capacity, price_cents, payments }) {
+  return typeof title === 'string' && title.trim().length >= 3 && title.trim().length <= 100 && !/\p{Cc}/u.test(title) &&
+    ['adultes', 'enfants'].includes(audience) && Number.isInteger(capacity) && capacity >= 1 && capacity <= 5 &&
+    Number.isInteger(price_cents) && price_cents >= 0 && price_cents <= 50000 &&
+    Array.isArray(payments) && payments.length > 0 && new Set(payments).size === payments.length &&
+    payments.every(method => ['sur_place', 'virement', 'paypal'].includes(method))
+}
+
+function localStart({ date, time, minutes }) {
+  if (typeof date !== 'string' || typeof time !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:[0-5]\d$/.test(time) || time < '08:00' || time > '21:00' ||
+      !Number.isInteger(minutes) || minutes < 30 || minutes > 240) return null
+  const start = new Date(date + 'T' + time)
+  const last = new Date()
+  last.setDate(last.getDate() + 365)
+  last.setHours(23, 59, 59, 999)
+  if (start.getDate() !== Number(date.slice(-2)) || start <= new Date() || start > last ||
+      start.getDate() !== new Date(start.getTime() + minutes * 60000).getDate()) return null
+  return start
+}
+
+function conflicts(planned, includeSeries = false) {
+  const end = slot => Date.parse(slot.starts_at) + slot.minutes * 60000
+  const overlaps = (a, b) => Date.parse(a.starts_at) < end(b) && Date.parse(b.starts_at) < end(a)
+  return planned.some((next, index) =>
+    planned.some((other, i) => i < index && overlaps(next, other)) ||
+    workshops.some(old => old.id !== next.id && overlaps(next, old) &&
+      (!old.closed || old.bookings.size || (includeSeries && old.series_id === next.series_id))))
+}
+
 // Chaque publication a son propre identifiant, même pour deux ateliers de même nom.
 function createWorkshop(params) {
   const series_id = crypto.randomUUID()
-  const slots = params.p_slots ?? Array.from({ length: params.p_count ?? 1 }, (_, index) => {
-    const start = new Date(params.p_start_local)
-    start.setDate(start.getDate() + 7 * index)
-    return { start, minutes: params.p_minutes }
-  })
+  const details = {
+    title: params.p_title, audience: params.p_audience, capacity: params.p_capacity,
+    price_cents: params.p_price_cents, payments: params.p_payments ?? ['sur_place'],
+  }
+  if (!validWorkshop(details)) return 'invalid'
+  let slots = params.p_slots
+  if (slots === undefined) {
+    const count = params.p_count ?? 1
+    const [date, time] = String(params.p_start_local).split('T')
+    const first = localStart({ date, time, minutes: params.p_minutes })
+    if (!first || !Number.isInteger(count) || count < 1 || count > 52) return 'invalid'
+    slots = Array.from({ length: count }, (_, index) => ({
+      date: new Date(Date.parse(date) + index * 7 * 86400000).toISOString().slice(0, 10),
+      time, minutes: params.p_minutes,
+    }))
+  }
   if (!Array.isArray(slots) || !slots.length || slots.length > 364) return 'invalid'
-  const additions = slots.map(slot => ({
-    id: crypto.randomUUID(), series_id, title: params.p_title, audience: params.p_audience,
-    starts_at: (slot.start ?? new Date(slot.date + 'T' + slot.time)).toISOString(),
-    minutes: slot.minutes, capacity: params.p_capacity, price_cents: params.p_price_cents,
-    closed: params.p_closed ?? false, payments: params.p_payments ?? ['sur_place'], bookings: new Map(),
-  }))
-  const end = slot => Date.parse(slot.starts_at) + slot.minutes * 60000
-  if (additions.some(next => workshops.some(old => (!old.closed || old.bookings.size) &&
-      Date.parse(next.starts_at) < end(old) && Date.parse(old.starts_at) < end(next)))) return 'conflict'
+  const additions = []
+  for (const slot of slots) {
+    const start = slot && localStart(slot)
+    if (!start) return 'invalid'
+    additions.push({
+      ...details, title: details.title.trim(), id: crypto.randomUUID(), series_id, starts_at: start.toISOString(), minutes: slot.minutes,
+      closed: params.p_closed ?? false, draft: params.p_closed ?? false, bookings: new Map(),
+    })
+  }
+  if (conflicts(additions)) return 'conflict'
   workshops.push(...additions)
   workshops.sort((a, b) => a.starts_at.localeCompare(b.starts_at))
   return 'created'
@@ -53,13 +95,45 @@ function seriesSummary(id) {
   const selected = findWorkshop(id)
   if (!selected) return null
   const series = workshops.filter(slot => slot.series_id === selected.series_id)
-  const snapshot = series.map(slot => [slot.id, slot.starts_at, slot.minutes, slot.closed,
-    [...slot.bookings.values()].map(person => [person.id, person.paid])])
+  const snapshot = series.map(({ bookings, ...slot }) => [slot,
+    [...bookings.values()].map(person => [person.id, person.payment, person.paid])])
   const version = createHash('sha256').update(JSON.stringify(snapshot)).digest('hex')
   const dates = series.map(({ starts_at, minutes, bookings }) => ({
     starts_at, minutes, bookings: bookings.size, paid: [...bookings.values()].filter(person => person.paid).length,
   }))
   return { version, dates }
+}
+
+function manageSeries({ p_id, p_action, p_changes, p_version }) {
+  const summary = seriesSummary(p_id)
+  if (!summary || !/^[a-f0-9]{64}$/.test(p_version) || !p_changes ||
+      typeof p_changes !== 'object' || Array.isArray(p_changes)) return 'invalid'
+  const keys = Object.keys(p_changes)
+  const start = p_action === 'adjust' && localStart(p_changes)
+  if (p_action === 'edit') {
+    if (keys.length !== 5 || !validWorkshop(p_changes)) return 'invalid'
+  } else if (p_action === 'adjust') {
+    if (keys.length !== 3 || !start) return 'invalid'
+  } else if (!['draft', 'publish'].includes(p_action) || keys.length) return 'invalid'
+  if (p_version !== summary.version) return 'changed'
+  const anchor = findWorkshop(p_id)
+  const targets = workshops.filter(slot => slot.series_id === anchor.series_id &&
+    Date.parse(slot.starts_at) > Date.now() && (p_action !== 'adjust' || slot === anchor))
+  if (!targets.length) return 'invalid'
+  if (['edit', 'adjust'].includes(p_action) && targets.some(slot => slot.bookings.size)) return 'booked'
+  if (p_action === 'adjust') {
+    const next = { ...anchor, starts_at: start.toISOString(), minutes: p_changes.minutes }
+    if (conflicts([next], true)) return 'conflict'
+    Object.assign(anchor, next)
+    workshops.sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+  } else if (p_action === 'edit') {
+    for (const slot of targets) Object.assign(slot, p_changes, { title: p_changes.title.trim() })
+  } else {
+    const draft = p_action === 'draft'
+    if (!draft && conflicts(targets, true)) return 'conflict'
+    for (const slot of targets) Object.assign(slot, { draft, closed: draft })
+  }
+  return 'updated'
 }
 
 function deleteSeries(params) {
@@ -74,7 +148,7 @@ function deleteSeries(params) {
 // Les garanties de concurrence sont testées en SQL.
 function reserve(params) {
   const workshop = findWorkshop(params.p_id)
-  if (!workshop || workshop.closed) return 'closed'
+  if (!workshop || workshop.closed || Date.parse(workshop.starts_at) <= Date.now()) return 'closed'
   if (workshop.bookings.size >= workshop.capacity) return 'full'
   const minor = workshop.audience === 'enfants'
   if (!params.p_request || params.p_privacy !== true || params.p_minor !== minor ||
@@ -106,7 +180,9 @@ function manage(params) {
     if (!entry) return 'invalid'
     workshop.bookings.delete(entry[0])
   } else if (params.p_action === 'open' || params.p_action === 'close') {
+    if (params.p_action === 'open' && conflicts([workshop])) return 'conflict'
     workshop.closed = params.p_action === 'close'
+    if (!workshop.closed) workshop.draft = false
   } else return 'invalid'
   return 'updated'
 }
@@ -153,13 +229,14 @@ async function serve(request, response) {
   if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
   if (params.p_scope !== 'preview') return denied()
   if (pathname === '/rest/v1/rpc/studio_workshops') {
-    return reply(workshops.filter(slot => !slot.closed)
-      .map(({ closed, bookings, ...slot }) => ({ ...slot, remaining: slot.capacity - bookings.size })))
+    return reply(workshops.filter(slot => !slot.closed && Date.parse(slot.starts_at) > Date.now())
+      .map(({ closed, draft, bookings, ...slot }) => ({ ...slot, remaining: slot.capacity - bookings.size })))
   }
   if (pathname === '/rest/v1/rpc/studio_reserve_with_payment') return reply(reserve(params))
   if (pathname === '/rest/v1/rpc/studio_ticket') return reply(ticket(params))
   if (!admin) return denied()
   if (pathname === '/rest/v1/rpc/studio_series_summary') return reply(seriesSummary(params.p_id))
+  if (pathname === '/rest/v1/rpc/studio_manage_series') return reply(manageSeries(params))
   if (pathname === '/rest/v1/rpc/studio_delete_series') return reply(deleteSeries(params))
   if (pathname === '/rest/v1/rpc/studio_admin_ticket') {
     const workshop = findWorkshop(params.p_id)

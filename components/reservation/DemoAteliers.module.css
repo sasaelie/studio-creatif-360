@@ -21,6 +21,22 @@
   color: #50465d;
 }
 .header strong { color: #74304e; }
+.header[data-simulation=true] { background: #fff1df; }
+.header[data-simulation=true] p { flex-basis: 100%; }
+.header .exit {
+  flex: 1 1 auto;
+  min-height: 2.8rem;
+  padding: .55rem .95rem;
+  color: var(--wine);
+  font-size: .95rem;
+  font-weight: 650;
+  line-height: 1.3;
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow: 0 2px 6px #58335422;
+}
+.header .exit:hover, .header .exit:focus-visible { background: #fff3f6; }
+.header .exit:active { box-shadow: inset 0 2px 6px #58335422; }
 .tabs {
   display: flex;
   flex: 1 1 14rem;

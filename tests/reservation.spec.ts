@@ -310,6 +310,125 @@ if (process.env.STUDIO_E2E === '1') {
     }
   })
 
+  test('modifier un atelier et un horaire, retirer la série puis la republier sans toucher aux autres cours', async ({
+    browser, page, baseURL, viewport,
+  }) => {
+    const visitor = await browser.newPage({ baseURL, viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+    const monday = new Date(Date.now() + 21 * 86400000)
+    monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7)
+    const date = (offset: number) => new Date(monday.getTime() + offset * 86400000).toISOString().slice(0, 10)
+    const form = page.locator('#nouvelle')
+    const series = page.locator('[data-series]')
+    const calendar = visitor.locator('[data-calendar]')
+    const day = (offset: number) => calendar.locator('[data-date="' + date(offset) + '"]')
+    const revised = 'Sac brodé'
+    const other = 'Pochette à rabat'
+    try {
+      await page.goto('/admin')
+      await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
+      await page.getByRole('button', { name: 'Se connecter' }).click()
+      await page.getByRole('link', { name: 'Gérer les séances' }).click()
+      for (const title of [other, course]) {
+        await page.getByRole('button', { name: 'Créer un atelier' }).click()
+        await form.locator('[name=title]').fill(title)
+        await form.locator('[name=date]').fill(date(0))
+        await form.locator('[name=time]').fill(title === other ? '09:00' : '15:00')
+        await form.locator('[name=end]').fill(title === other ? '11:00' : '17:00')
+        if (title === course) {
+          await form.getByLabel('Répéter chaque semaine').check()
+          await form.locator('[name=weeks]').fill('2')
+        }
+        await form.getByRole('button', { name: title === other ? 'Publier la séance' : 'Publier la série' }).click()
+        await expect(page.locator('[data-agenda-details]')).toContainText(title)
+      }
+
+      await page.getByRole('button', { name: 'Mes ateliers' }).click()
+      await expect(series).toHaveCount(2)
+      const current = series.filter({ hasText: course })
+      await current.locator('[data-series-toggle]').click()
+      await current.getByRole('button', { name: 'Modifier l’atelier' }).click()
+      const edit = page.locator('[data-edit-series]')
+      await edit.locator('[name=title]').fill(revised)
+      await edit.locator('[name=capacity]').fill('3')
+      await edit.locator('[name=price]').fill('24')
+      await edit.getByRole('button', { name: 'Enregistrer les modifications' }).click()
+
+      const updated = series.filter({ hasText: revised })
+      const adjust = updated.getByRole('button', { name: 'Modifier l’horaire' })
+      await expect(adjust).toHaveCount(2)
+      await adjust.first().click()
+      const slot = page.locator('[data-edit-slot]')
+      await slot.locator('[name=date]').fill(date(1))
+      await slot.locator('[name=time]').fill('12:00')
+      await slot.locator('[name=end]').fill('14:00')
+      await slot.getByRole('button', { name: 'Enregistrer l’horaire' }).click()
+      await expect(updated).toContainText(/12[:h]00.*14[:h]00/)
+
+      await visitor.goto('/reservation')
+      await expect(calendar).not.toContainText(course)
+      await calendar.getByRole('button', { name: /Sac brodé/ }).tap()
+      await expect(day(0)).toBeDisabled()
+      await day(1).tap()
+      await expect(calendar.locator('[data-session]')).toContainText(/12[:h]00.*14[:h]00.*24\s*€.*3 places libres/)
+
+      await updated.getByRole('button', { name: 'Mettre en brouillon' }).click()
+      await page.getByRole('button', { name: 'Confirmer la mise en brouillon' }).click()
+      const publish = updated.getByRole('button', { name: 'Publier l’atelier' })
+      await expect(publish).toBeVisible()
+      await visitor.reload()
+      await expect(calendar).toContainText(other)
+      await expect(calendar).not.toContainText(revised)
+      await day(0).tap()
+      await expect(calendar.locator('[data-session]')).toContainText(/09[:h]00.*11[:h]00.*20\s*€.*5 places libres/)
+
+      await publish.click()
+      await page.getByRole('button', { name: 'Confirmer la publication' }).click()
+      await expect(updated.getByRole('button', { name: 'Mettre en brouillon' })).toBeVisible()
+      await visitor.reload()
+      await expect(calendar).toContainText(other)
+      await calendar.getByRole('button', { name: /Sac brodé/ }).tap()
+      await expect(day(1)).toBeEnabled()
+      await calendar.getByRole('button', { name: 'Semaine suivante' }).tap()
+      await day(7).tap()
+      await expect(calendar.locator('[data-session]')).toContainText(/15[:h]00.*17[:h]00.*24\s*€.*3 places libres/)
+    } finally {
+      await visitor.close()
+    }
+  })
+
+  test('une simulation depuis la gestion préserve le planning et les places du site', async ({ page }) => {
+    await page.goto('/admin')
+    await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
+    await page.getByRole('button', { name: 'Se connecter' }).click()
+    await page.getByRole('link', { name: 'Gérer les séances' }).click()
+    await page.getByRole('button', { name: 'Créer un atelier' }).click()
+    const form = page.locator('#nouvelle')
+    const date = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10)
+    await form.getByRole('button', { name: 'Adultes' }).click()
+    await form.locator('[name=title]').fill(course)
+    await form.locator('[name=date]').fill(date)
+    await form.locator('[name=capacity]').fill('1')
+    await form.getByRole('button', { name: 'Publier la séance' }).click()
+    await expect(page.locator('[data-workshop]')).toContainText('Aucun inscrit')
+    await page.getByRole('button', { name: 'Participants', exact: true }).click()
+    const demo = page.locator('[data-demo]')
+    await expect(demo).toContainText('Simulation en cours')
+    await expect(demo).toContainText(course)
+    await demo.locator('[data-date="' + date + '"]').click()
+    await demo.locator('[name=privacy]').check()
+    await demo.getByRole('button', { name: 'Confirmer ma place' }).click()
+    await expect(demo.locator('[data-inbox]')).toContainText('Camille Exemple')
+    await demo.getByRole('button', { name: 'Organisateur fictif' }).click()
+    await expect(demo.locator('[data-workshop]')).toContainText('1 inscrit sur 1')
+    await demo.getByRole('button', { name: 'Terminer la simulation' }).click()
+    await expect(demo).toHaveCount(0)
+    await expect(page.locator('[data-workshop]')).toContainText('Aucun inscrit')
+    await page.reload()
+    await expect(page.locator('[data-workshop]')).toContainText('Aucun inscrit')
+    await page.goto('/reservation')
+    await expect(page.locator('[data-date="' + date + '"]')).toHaveAccessibleName(/Dernière place/)
+  })
+
   if (process.env.STUDIO_BANK_IBAN === testIban) {
     test('rapprocher le virement, envoyer la réservation puis la retirer', async ({ browser, page, baseURL, viewport }) => {
       const visitor = await browser.newPage({ baseURL, viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })

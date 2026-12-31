@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { reserveSeat } from '@/app/reservation/actions'
 import Billet from './Billet'
 import type { PaymentContact } from '@/lib/ticket'
@@ -15,6 +15,7 @@ type Options = {
   direct?: boolean
   onDemo?: (session: Workshop, payment: Payment, form: FormData) => BookingStatus
   onReview?: (registration: string) => void
+  onReceipt?: (registration?: string) => void
 }
 
 export default function Inscription({ request, ...options }: Options) {
@@ -23,7 +24,7 @@ export default function Inscription({ request, ...options }: Options) {
     another={Boolean(nextRequest)} onAnother={() => startAnother(crypto.randomUUID())} />
 }
 
-function Formulaire({ session, request, contact, direct, onDemo, onReview, another, onAnother }: Options & {
+function Formulaire({ session, request, contact, direct, onDemo, onReview, onReceipt, another, onAnother }: Options & {
   another: boolean; onAnother: () => void
 }) {
   const modes: Payment[] = session.payments ?? ['sur_place']
@@ -39,6 +40,12 @@ function Formulaire({ session, request, contact, direct, onDemo, onReview, anoth
   }, null)
   // Conserver l’identifiant lors d’une nouvelle tentative après une panne réseau.
   const [requestId] = useState(request)
+  // Le récapitulatif d’essai reprend les actions dès que le reçu quitte l’écran.
+  useEffect(() => {
+    if (!onReceipt || status !== 'booked') return
+    onReceipt(requestId)
+    return () => onReceipt(undefined)
+  }, [requestId, status, onReceipt])
   const child = session.audience === 'enfants'
   if (status === 'booked') return <>
     <Billet ticket={{ ...session, payment, paid: false }} request={requestId} contact={contact} demo={Boolean(onDemo)} onReview={onReview} />

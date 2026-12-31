@@ -21,7 +21,7 @@ export async function workshopAdmin() {
 
 type AdminClient = Awaited<ReturnType<typeof workshopAdmin>>
 type WorkshopRpc = 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
-  | 'studio_create_schedule' | 'studio_admin_ticket' | 'studio_series_summary' | 'studio_delete_series'
+  | 'studio_create_schedule' | 'studio_admin_ticket' | 'studio_series_summary' | 'studio_delete_series' | 'studio_manage_series'
 
 export function isSeriesSummary(data: unknown): data is SeriesSummary {
   const summary = data as Partial<SeriesSummary> | null
@@ -47,6 +47,8 @@ export async function workshopRpc(client: AdminClient, name: WorkshopRpc, params
 function isWorkshop(row: AdminWorkshop): boolean {
   return Boolean(row && typeof row.id === 'string' && typeof row.title === 'string' &&
     (row.audience === 'enfants' || row.audience === 'adultes') && typeof row.closed === 'boolean' &&
+    (row.series_id === undefined || typeof row.series_id === 'string') &&
+    (row.draft === undefined || typeof row.draft === 'boolean') &&
     typeof row.starts_at === 'string' && Number.isFinite(Date.parse(row.starts_at)) &&
     Number.isInteger(row.minutes) && Number.isInteger(row.price_cents) && Number.isInteger(row.capacity) &&
     Array.isArray(row.bookings) && row.bookings.every(person => person &&

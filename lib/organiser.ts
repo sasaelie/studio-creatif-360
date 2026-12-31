@@ -11,6 +11,7 @@ export interface Participant {
   paid?: boolean
   reference?: string
   sent?: boolean
+  simulated?: boolean
 }
 
 export type AdminWorkshop = Omit<Workshop, 'remaining'> & {
@@ -29,6 +30,9 @@ export type SeriesSummary = {
   version: string
   dates: Array<Pick<Workshop, 'starts_at' | 'minutes'> & { bookings: number; paid: number }>
 }
+
+export type SeriesResult = 'updated' | 'changed' | 'invalid' | 'conflict' | 'booked' | 'error'
+export type ManageSeries = (id: string, version: string, data: FormData) => Promise<SeriesResult>
 
 export type SeriesActions = {
   loadSeries: (id: string) => Promise<SeriesSummary | null>

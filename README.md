@@ -77,8 +77,8 @@ collective. Le responsable légal autorise chaque enfant séparément. Le calend
 regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
-puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`
-et `supabase/suppression.sql` dans cet ordre avant d’ouvrir les
+puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`,
+`supabase/suppression.sql` et `supabase/gestion.sql` dans cet ordre avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -86,15 +86,36 @@ Aucune clé de service n’est nécessaire. Seul un déploiement de production u
 le planning de production. Aucun compte n’est créé à l’installation.
 
 Sur Vercel Preview, la réservation propose par défaut un essai en mémoire.
-Les onglets Participer et Organiser partagent les mêmes séances et inscriptions
-fictives jusqu’au rechargement de la page. La première séance contient un exemple
-de virement à confirmer. L’envoi simulé affiche la dernière réservation dans Participer.
+Les onglets « Organisateur » et « Participants » partagent les mêmes séances et
+inscriptions fictives jusqu’au rechargement de la page. Ouvrir
+`/reservation?vue=organiser` pour commencer par le planning. La première séance
+contient un exemple de virement à confirmer. Les réservations d’essai apparaissent
+sous le calendrier des participants. Une annulation confirmée libère la place.
+Un QR d’essai est un récapitulatif autonome, sans données personnelles.
+Un exemplaire déjà ouvert peut rester lisible après une annulation fictive.
 Cet essai ne donne aucun droit dans `/admin`. Utiliser des données fictives.
 Utiliser `STUDIO_DEMO=1` en local pour l’essai, ou `STUDIO_DEMO=0` sur un aperçu
 Vercel pour tester les données Supabase du périmètre preview après migration.
 L’environnement de production ignore l’option de démonstration.
 
-Après activation de l’accès administrateur, ouvrir `/admin/seances`, sélectionner
+Après activation de l’accès administrateur, ouvrir `/admin/seances`.
+« Participants » lance une simulation sur une copie des séances publiées.
+Des identités fictives occupent les places déjà réservées. Les actions de
+l’organisateur fictif, dont les confirmations, restent dans le navigateur.
+« Terminer la simulation » rétablit le planning enregistré. Sur le site en
+production, les QR d’essai nécessitent une session administrateur ouverte.
+
+Dans « Mes ateliers », chaque création regroupe ses propres séances. Le filtre
+« Avec inscriptions » porte sur les dates à venir. « Réservations » permet de
+chercher une personne, un atelier ou une référence et de vérifier les paiements.
+Une mise en brouillon suspend les prochaines inscriptions sans annuler les
+réservations existantes. La republication rouvre toutes les prochaines dates.
+Une séance sans inscrit peut changer de date ou d’horaire. Les changements
+communs (intitulé, groupe, capacité, tarif et règlements) exigent que toutes
+les séances à venir soient sans inscription. Le planning conserve 30 jours
+d’historique à l’écran.
+
+Pour créer une série, sélectionner dans « Calendrier »
 une date et choisir « Créer un atelier ». Renseigner les heures de début et de fin.
 Avec « Plusieurs jours », cocher les jours souhaités dans les sept dates à partir
 de la date choisie. « Toute la semaine » active les sept jours. Chaque plage peut
