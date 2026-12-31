@@ -33,14 +33,13 @@ function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: Payment
 }
 
 export default function Billet({ ticket, request, contact, demo, viewing }: Props) {
-  const [simulated, setSimulated] = useState(false)
   const [origin, setOrigin] = useState('')
   const panel = useRef<HTMLElement>(null)
   useEffect(() => {
     setOrigin(window.location.origin)
     if (!viewing) panel.current?.focus()
   }, [viewing])
-  const paid = ticket.paid || Boolean(demo && simulated)
+  const paid = ticket.paid
   const confirmed = ticket.payment === 'sur_place' || paid || ticket.price_cents === 0
   const code = demo ? 'ESSAI' : reference(request)
   const { day, start, end, price } = formatSession(ticket)
@@ -61,11 +60,11 @@ export default function Billet({ ticket, request, contact, demo, viewing }: Prop
           title="QR code pour consulter ce billet" />}
         <p>{demo ? 'Billet fictif. Aucune inscription réelle.' : 'Gardez ce lien privé pour retrouver votre billet sans compte.'}</p>
       </> : <>
-        <p>La place est retenue. Le QR code apparaîtra ici après vérification par l’atelier.</p>
-        {demo ? <button className={buttons.action} onClick={() => setSimulated(true)}>Simuler la réception du paiement</button>
+        <p>La place est retenue. L’atelier doit vérifier le règlement avant de délivrer le billet.</p>
+        {demo ? <p>Dans « Organiser », ouvrez les inscrits de la séance pour confirmer le règlement et envoyer le billet.</p>
           : <Reglement ticket={ticket} contact={contact} code={code} />}
       </>}
-      {!viewing && origin && <a className={buttons.action} href={link}>{confirmed ? 'Ouvrir mon billet' : 'Suivre ma réservation'}</a>}
+      {!viewing && origin && (confirmed || !demo) && <a className={buttons.action} href={link}>{confirmed ? 'Ouvrir mon billet' : 'Suivre ma réservation'}</a>}
       {viewing && !confirmed && !demo && <button className={buttons.action} onClick={() => location.reload()}>Vérifier mon règlement</button>}
     </div>
   </article>

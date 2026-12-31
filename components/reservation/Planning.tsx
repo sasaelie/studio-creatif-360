@@ -9,7 +9,7 @@ type Props = {
   today: string
   sessions: Workshop[]
   contact: PaymentContact
-  onDemo?: (session: Workshop, payment: Payment) => BookingStatus
+  onDemo?: (session: Workshop, payment: Payment, form: FormData) => BookingStatus
 }
 
 export default function Planning({ today, sessions, contact, onDemo }: Props) {

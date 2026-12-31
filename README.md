@@ -77,7 +77,7 @@ collective. Le responsable légal autorise chaque enfant séparément. Le calend
 regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
-puis `supabase/workshops.sql` et enfin `supabase/series.sql` avant d’ouvrir les
+puis `supabase/workshops.sql`, `supabase/series.sql` et `supabase/planning.sql` avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -85,14 +85,20 @@ Aucune clé de service n’est nécessaire. Seul un déploiement de production u
 le planning de production. Aucun compte n’est créé à l’installation.
 
 Sur Vercel Preview, la réservation propose par défaut un essai en mémoire.
-Les onglets Participer et Organiser partagent les mêmes séances fictives jusqu’au
-rechargement de la page. Cet essai ne donne aucun droit dans `/admin`.
+Les onglets Participer et Organiser partagent les mêmes séances et inscriptions
+fictives jusqu’au rechargement de la page. La première séance contient un exemple
+de virement à confirmer. L’envoi simulé affiche le dernier billet dans Participer.
+Cet essai ne donne aucun droit dans `/admin`. Utiliser des données fictives.
 Utiliser `STUDIO_DEMO=1` en local pour l’essai, ou `STUDIO_DEMO=0` sur un aperçu
 Vercel pour tester les données Supabase du périmètre preview après migration.
 L’environnement de production ignore l’option de démonstration.
 
-Après activation de l’accès administrateur, ouvrir `/admin/seances` pour publier une
-date ou une série de 2 à 52 semaines. La première date compte dans la série.
+Après activation de l’accès administrateur, ouvrir `/admin/seances`, sélectionner
+une date et choisir « Créer un atelier ». Renseigner les heures de début et de fin.
+Avec « Plusieurs jours », cocher les jours souhaités dans les sept dates à partir
+de la date choisie. « Toute la semaine » active les sept jours. Chaque plage peut
+ensuite être modifiée séparément. La répétition du planning sur 2 à 52 semaines
+inclut la première semaine. Les horaires restent ceux de la Belgique.
 Les dates doivent se trouver dans les 365 prochains jours. Un conflit annule
 toute la création. Chaque occurrence peut rester en brouillon ou être rouverte
 séparément. Les modèles enfants et adultes préremplissent la durée
@@ -113,6 +119,14 @@ Il n’y a pas d’expiration automatique. Le numéro WhatsApp configuré dans
 
 Le participant doit conserver le lien privé de suivi. Il affiche le billet
 et son QR après confirmation, sans compte ni coordonnées du participant.
+Dans l’agenda, sélectionner la date, puis « Voir les inscrits ». Pour un virement,
+rapprocher le montant et la référence du crédit sur le compte de l’ASBL. Choisir
+« Confirmer le virement », cocher la vérification et confirmer le paiement.
+Avec « Envoyer le billet », le serveur vérifie les droits et la réservation avant
+de délivrer le lien. « Préparer l’e-mail » ouvre un brouillon adressé au contact
+de l’inscription. L’organisateur valide l’envoi dans sa messagerie. Le partage
+natif, si disponible, propose l’image PNG du QR ou le lien. Le téléchargement
+du PNG reste accessible sur ordinateur. Ne pas diffuser le lien personnel.
 Le retrait de l’inscription révoque le billet réel. Le QR de démonstration
 est un exemple autonome et n’atteste aucune réservation. Aucun e-mail automatique
 ni encaissement intégré n’est activé.
@@ -191,7 +205,7 @@ Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/r
 Les deux contextes de navigation représentent l’administration et la famille.
 Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
 
-`tests/workshops.sql` et `tests/series.sql` contrôlent les règles de réservation dans une base locale jetable
+`tests/workshops.sql`, `tests/series.sql` et `tests/planning.sql` contrôlent les règles de réservation dans une base locale jetable
 contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
 une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.
 

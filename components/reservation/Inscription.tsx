@@ -13,7 +13,7 @@ type Options = {
   request: string
   contact: PaymentContact
   direct?: boolean
-  onDemo?: (session: Workshop, payment: Payment) => BookingStatus
+  onDemo?: (session: Workshop, payment: Payment, form: FormData) => BookingStatus
 }
 
 export default function Inscription({ request, ...options }: Options) {
@@ -28,7 +28,7 @@ function Formulaire({ session, request, contact, direct, onDemo, another, onAnot
   const modes: Payment[] = session.payments ?? ['sur_place']
   const [payment, setPayment] = useState<Payment>(modes[0])
   const [status, submit, pending] = useActionState(async (previous: BookingStatus | null, form: FormData) => {
-    if (onDemo) return onDemo(session, payment)
+    if (onDemo) return onDemo(session, payment, form)
     try {
       return await reserveSeat(previous, form)
     } catch (error) {

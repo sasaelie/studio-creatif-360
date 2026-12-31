@@ -19,6 +19,7 @@ const contact = {
   revision: '00000000-0000-4000-8000-000000000002',
 }
 let workshop
+let additional = []
 let signedIn = false
 
 function createWorkshop(params) {
@@ -37,6 +38,17 @@ function publicList() {
   if (!workshop || workshop.closed) return []
   const { id, title, audience, starts_at, minutes, capacity, price_cents, payments, bookings } = workshop
   return [{ id, title, audience, starts_at, minutes, capacity, price_cents, payments, remaining: capacity - bookings.size }]
+}
+
+function createSchedule(params) {
+  if (!Array.isArray(params.p_slots) || params.p_slots.length === 0 || !params.p_payments?.length) return 'invalid'
+  additional = params.p_slots.map(slot => ({
+    id: crypto.randomUUID(), title: params.p_title, audience: params.p_audience,
+    starts_at: new Date(slot.date + 'T' + slot.time).toISOString(),
+    minutes: slot.minutes, capacity: params.p_capacity, price_cents: params.p_price_cents,
+    closed: params.p_closed, payments: params.p_payments, bookings: [],
+  }))
+  return 'created'
 }
 
 // Les garanties de concurrence sont testées en SQL.
@@ -92,6 +104,7 @@ async function serve(request, response) {
   const post = request.method === 'POST'
   if (pathname === '/reset' && post && request.headers['x-studio-test'] === 'reservation') {
     workshop = undefined
+    additional = []
     signedIn = false
     return reply({ fixture: 'studio-reservation' })
   }
@@ -114,13 +127,24 @@ async function serve(request, response) {
   }
   if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
   if (params.p_scope !== 'preview') return denied()
-  if (pathname === '/rest/v1/rpc/studio_workshops') return reply(publicList())
+  if (pathname === '/rest/v1/rpc/studio_workshops') {
+    const active = additional.filter(slot => !slot.closed)
+      .map(({ closed, bookings, ...slot }) => ({ ...slot, remaining: slot.capacity }))
+    return reply([...publicList(), ...active])
+  }
   if (pathname === '/rest/v1/rpc/studio_reserve_with_payment') return reply(reserve(params))
   if (pathname === '/rest/v1/rpc/studio_ticket') return reply(ticket(params))
   if (!admin) return denied()
-  if (pathname === '/rest/v1/rpc/studio_admin_workshops') {
-    return reply(workshop ? [{ ...workshop, bookings: [...workshop.bookings.values()] }] : [])
+  if (pathname === '/rest/v1/rpc/studio_admin_ticket') {
+    if (!workshop || params.p_id !== workshop.id) return reply(null)
+    const match = [...workshop.bookings].find(([, item]) => item.id === params.p_booking &&
+      (item.paid || item.payment === 'sur_place' || workshop.price_cents === 0))
+    return reply(match?.[0] ?? null)
   }
+  if (pathname === '/rest/v1/rpc/studio_admin_workshops') {
+    return reply(workshop ? [{ ...workshop, bookings: [...workshop.bookings.values()] }, ...additional] : additional)
+  }
+  if (pathname === '/rest/v1/rpc/studio_create_schedule') return reply(createSchedule(params))
   if (pathname === '/rest/v1/rpc/studio_mark_paid') return reply(markPaid(params))
   if (pathname === '/rest/v1/rpc/studio_create_workshop') return reply(createWorkshop(params))
   if (pathname === '/rest/v1/rpc/studio_manage_workshop') return reply(manage(params))

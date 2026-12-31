@@ -1,0 +1,66 @@
+.agenda {
+  min-width: 0;
+  line-height: 1.45;
+  color: #322936;
+  overflow-wrap: anywhere;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+.add { composes: action from '../ui/ActionLink.module.css'; background-color: #dbefe9; }
+.pending, .today {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  font-weight: 650;
+  min-height: 2.75rem;
+  min-width: 0;
+  max-width: 100%;
+  font-size: .95rem;
+  color: var(--pine);
+  border-radius: 2rem;
+}
+.pending { color: #773710; background: #ffeace; padding: .5rem .85rem; }
+.pending::before, .dot {
+  content: '';
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: #ad4b0d;
+  flex-shrink: 0;
+}
+.dot { position: absolute; top: .08rem; right: .08rem; box-shadow: 0 0 0 2px #fff; }
+.agenda [data-state="closed"] { --tint: #e7e2ee; --tone: #554560; --dot: #7d698d; }
+.agenda [data-day][data-state="closed"] { border: 1px dashed #7d698d; }
+.agenda [data-day][aria-pressed="true"] { color: #762140; }
+.agenda .toolbar { flex-direction: row; gap: .25rem .65rem; }
+.today { padding-inline: .5rem; }
+.agenda .toolbar button:focus-visible { outline-offset: 1px; }
+.details > h3 {
+  font: 550 clamp(1.7rem, 3.5vw, 2rem)/1.15 var(--font-caveat), cursive;
+  color: #89324e;
+  letter-spacing: -.025em;
+  margin-block: 0 .65rem;
+}
+.details > h3::first-letter { text-transform: uppercase; }
+@container planning (max-width: 22rem) {
+  .agenda .toolbar { justify-content: center; }
+  .agenda .toolbar button { padding-inline: .62rem; }
+}
+@media (max-width: 27.5rem) {
+  .tools { justify-content: center; gap: .35rem; }
+  .pending { background: transparent; padding: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pending, .today { transition: transform .25s var(--studio-ease), background-color .25s ease; }
+  .pending:active, .today:active { transform: scale(.97); }
+}
+@media (forced-colors: active) {
+  .dot, .pending::before { background: ButtonText; }
+}

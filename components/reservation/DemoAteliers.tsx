@@ -1,20 +1,27 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { collision, demoPayments, demoSeries, demoSessions, type DemoSession } from '@/lib/demo-sessions'
-import { readSeries, seriesDates } from '@/lib/series'
+import { brusselsDate } from '@/lib/calendar-dates'
+import { demoParticipant, updateBooking, withBookings } from '@/lib/demo-bookings'
+import { sampleHash } from '@/lib/ticket'
+import { readSchedule, seriesDates } from '@/lib/series'
 import { formatSession, type BookingStatus, type Payment, type Workshop } from '@/lib/workshop-types'
-import AtelierForm from './AtelierForm'
+import GestionAteliers from './GestionAteliers'
 import Planning from './Planning'
 import styles from './DemoAteliers.module.css'
 
 const conflict = 'Ce créneau est déjà occupé. Choisissez un autre horaire.'
-const actions = { open: 'Fermer les inscriptions', closed: 'Rouvrir les inscriptions', draft: 'Publier la séance' }
 
 export default function DemoAteliers({ today }: { today: string }) {
-  const [organising, setOrganising] = useState(false)
+  const search = useSearchParams()
+  const [organising, setOrganising] = useState(search.get('vue') === 'organiser')
   const [sessions, setSessions] = useState(() => demoSessions(today))
-  const [notice, setNotice] = useState<{ text: string; error?: boolean; id?: string }>()
+  const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
+  const [selectedDate, setSelectedDate] = useState<string>()
+  const [revision, setRevision] = useState<string>()
+  const [sent, setSent] = useState<{ workshop: string; registration: string }>()
   const dates = seriesDates(today)
   const current = useRef(sessions)
 
@@ -24,22 +31,25 @@ export default function DemoAteliers({ today }: { today: string }) {
     setSessions(next)
   }
 
-  function book(session: Workshop, payment: Payment): BookingStatus {
+  function book(session: Workshop, payment: Payment, form: FormData): BookingStatus {
     const slot = current.current.find(item => item.id === session.id)
     if (!slot || slot.state !== 'open' || Date.parse(slot.starts_at) <= Date.now()) return 'closed'
     if (!slot.payments?.includes(payment)) return 'invalid'
     if (!slot.remaining) return 'full'
-    update(current.current.map(item => item === slot ? { ...slot, remaining: slot.remaining - 1 } : item))
+    const person = demoParticipant(form, payment)
+    if (slot.bookings.some(entry => entry.id === person.id)) return 'booked'
+    update(current.current.map(item => item === slot ? withBookings(slot, [person, ...slot.bookings]) : item))
+    setSelectedDate(brusselsDate(slot.starts_at))
     return 'booked'
   }
 
   async function publish(data: FormData) {
-    const series = readSeries(data, dates, demoPayments)
+    const series = readSchedule(data, dates, demoPayments)
     if (!series) {
       setNotice({ text: 'Vérifiez les dates, les horaires et les règlements acceptés.', error: true })
       return
     }
-    const created = demoSeries(series, 'atelier-' + current.current.length)
+    const created = series.flatMap((day, index) => demoSeries(day, 'atelier-' + current.current.length + '-' + index))
     if (Date.parse(created[0].starts_at) <= Date.now()) {
       setNotice({ text: 'Choisissez une date et une heure à venir.', error: true })
       return
@@ -49,20 +59,55 @@ export default function DemoAteliers({ today }: { today: string }) {
       return
     }
     update([...created, ...current.current])
-    const result = series.closed ? 'en brouillon' : series.count > 1 ? 'publiées' : 'publiée'
-    setNotice({ text: series.count + (series.count > 1 ? ' séances ' : ' séance ') + result + '.' })
+    const result = series[0].closed ? 'en brouillon' : created.length > 1 ? 'publiées' : 'publiée'
+    setNotice({ text: created.length + (created.length > 1 ? ' séances ' : ' séance ') + result + '.' })
+    setSelectedDate(series[0].date)
+    setRevision(crypto.randomUUID())
   }
 
-  function toggle(slot: DemoSession) {
-    const opening = slot.state !== 'open'
-    if (opening && collision(slot, current.current)) {
-      setNotice({ text: conflict, error: true, id: slot.id })
+  function replace(slot: DemoSession) {
+    update(current.current.map(item => item.id === slot.id ? slot : item))
+    setSelectedDate(brusselsDate(slot.starts_at))
+  }
+
+  async function manage(data: FormData) {
+    const slot = current.current.find(item => item.id === data.get('id'))
+    const operation = String(data.get('action'))
+    if (slot && (operation === 'close' || operation === 'open')) {
+      const opening = operation === 'open'
+      if (opening && collision(slot, current.current)) {
+        setNotice({ text: conflict, error: true })
+        return
+      }
+      replace({ ...slot, state: opening ? 'open' : 'closed' })
+      setNotice({ text: opening ? 'Séance visible dans le calendrier.' : 'Inscriptions fermées.' })
       return
     }
-    update(current.current.map(item => item.id === slot.id ? { ...item, state: opening ? 'open' : 'closed' } : item))
-    setNotice({ text: opening ? 'Séance visible dans le calendrier.' : 'Inscriptions fermées.', id: slot.id })
+    const next = slot && data.get('confirm') === 'yes' && updateBooking(slot, String(data.get('booking')), operation)
+    if (!next) {
+      console.warn('[DemoAteliers.tsx > manage] Opération impossible, action reçue', operation)
+      setNotice({ text: 'Cette inscription est indisponible.', error: true })
+      return
+    }
+    replace(next)
+    setNotice({ text: operation === 'paid' ? 'Règlement confirmé. Vous pouvez envoyer le billet.' : 'Place libérée.' })
   }
 
+  function deliver(workshop: string, registration: string) {
+    const slot = current.current.find(item => item.id === workshop)
+    const next = slot && updateBooking(slot, registration, 'send')
+    if (!next) {
+      console.warn('[DemoAteliers.tsx > deliver] Envoi impossible, séance trouvée', Boolean(slot))
+      setNotice({ text: 'Vérifiez le règlement de cette inscription.', error: true })
+      return
+    }
+    replace(next)
+    setSent({ workshop, registration })
+    setNotice({ text: 'Envoi simulé. Le billet se trouve dans « Participer ».' })
+  }
+
+  const recipientSlot = sessions.find(slot => slot.id === sent?.workshop)
+  const recipient = recipientSlot?.bookings.find(person => person.id === sent?.registration)
   const feedback = notice && <p role={notice.error ? 'alert' : 'status'} className={styles.feedback}>{notice.text}</p>
   return <div data-demo="" className={styles.demo}>
     <div className={styles.header}>
@@ -72,27 +117,18 @@ export default function DemoAteliers({ today }: { today: string }) {
         <button type="button" aria-pressed={organising} onClick={() => setOrganising(true)}>Organiser</button>
       </div>
     </div>
-    {organising ? <div className={styles.manage}>
-      <AtelierForm initial="adultes" action={publish} dates={dates} available={demoPayments} />
-      {!notice?.id && feedback}
-      <h3>Les séances de l’atelier</h3>
-      {sessions.map(slot => {
-        const { day, start, end, price } = formatSession(slot)
-        const count = slot.capacity - slot.remaining
-        return <article className={styles.session} data-demo-session={slot.id} key={slot.id}>
-          <div>
-            <time dateTime={slot.starts_at}>{day} · {start} – {end}</time>
-            <h4>{slot.title} · {slot.audience}</h4>
-            <p>{price} · {count} {count > 1 ? 'inscrits' : 'inscrit'} sur {slot.capacity}
-              {slot.state === 'draft' ? ' · Brouillon' : slot.state === 'closed' ? ' · Fermée' : ''}</p>
-          </div>
-          <button type="button" onClick={() => toggle(slot)}>{actions[slot.state]}
-            <span className="sr-only"> pour {slot.title} le {day} à {start}</span>
-          </button>
-          {notice?.id === slot.id && feedback}
-        </article>
-      })}
-    </div> : <Planning today={today} sessions={sessions.filter(slot => slot.state === 'open')}
-      onDemo={book} contact={{ iban: '', paypal: '', whatsapp: '' }} />}
+    {organising ? <GestionAteliers today={today} sessions={sessions.map(slot => ({
+      ...slot, closed: slot.state !== 'open', draft: slot.state === 'draft',
+    }))} initial="adultes" available={demoPayments} publish={publish} manage={manage}
+      simulateDelivery={deliver} selectedDate={selectedDate} revision={revision} notice={feedback} error={notice?.error} /> : <>
+      {recipientSlot && recipient && <div className={styles.feedback} data-inbox="">
+        <strong>Dernier billet reçu · {recipient.first_name} {recipient.last_name}</strong>
+        <p>{recipientSlot.title} · {formatSession(recipientSlot).day}</p>
+        <a href={'/reservation/billet#' + sampleHash({ ...recipientSlot, paid: Boolean(recipient.paid),
+          payment: recipient.payment ?? 'sur_place' })}>Ouvrir mon billet</a>
+      </div>}
+      <Planning today={today} sessions={sessions.filter(slot => slot.state === 'open')}
+        onDemo={book} contact={{ iban: '', paypal: '', whatsapp: '' }} />
+    </>}
   </div>
 }

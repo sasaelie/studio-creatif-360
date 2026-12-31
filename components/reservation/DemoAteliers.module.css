@@ -30,7 +30,7 @@
   border-radius: 1.6rem;
   background: #e5def2;
 }
-.tabs button, .session button {
+.tabs button {
   min-height: 2.75rem;
   max-width: 100%;
   padding: .5rem .85rem;
@@ -45,30 +45,7 @@
   color: var(--wine);
   box-shadow: 0 2px 6px #58335422;
 }
-.manage > section { background: #fffafb; padding: clamp(.85rem, 3cqi, 1.4rem); }
-.manage h2, .manage h3 {
-  margin-bottom: .85rem;
-  color: #322936;
-  font: 475 1.5rem/1.15 var(--font-fraunces), Georgia, serif;
-  letter-spacing: -.03em;
-}
-.manage form { gap: .85rem; }
-.manage h3 { margin-top: 1.6rem; }
-.session {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .6rem;
-  align-items: center;
-  justify-content: space-between;
-  padding-block: .9rem;
-  border-top: 1px dashed #71445e42;
-}
-.session > div { flex: 1 1 16rem; }
-.session h4 { font-weight: 650; color: inherit; margin-block: .2rem; }
-.session time { display: block; color: #853452; font-size: .94rem; font-weight: 600; }
-.session time::first-letter { text-transform: uppercase; }
-.session button { background: #deeee4; }
-.manage .feedback {
+.demo .feedback {
   width: 100%;
   margin: .85rem 0 0;
   padding: .7rem .95rem;
@@ -76,17 +53,17 @@
   color: var(--pine);
   background: #e7f4e9;
 }
-.manage [role="alert"] { color: var(--wine); background: #fbe0e6; }
+.feedback a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 650; color: var(--pine); }
+.demo .feedback[role="alert"] { color: var(--wine); background: #fbe0e6; }
 @container demo (max-width: 22rem) {
   .header { padding: .75rem; }
   .tabs button { padding-inline: .5rem; }
-  .session button { width: 100%; }
 }
 @media (hover: hover) {
-  .tabs button:hover, .session button:hover { color: var(--wine); background: #fff3f6; }
+  .tabs button:hover { color: var(--wine); background: #fff3f6; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tabs button, .session button { transition: background-color .22s ease, box-shadow .22s ease; }
+  .tabs button { transition: background-color .22s ease, box-shadow .22s ease; }
 }
 @media (forced-colors: active) {
   .tabs button[aria-pressed="true"] { border: 2px solid Highlight; }

@@ -1,9 +1,11 @@
 import { site } from '@/data/site'
+import { seedBookings } from './demo-bookings'
+import type { Participant } from './organiser'
 import { calendarPeriod } from './calendar-dates'
 import { addDays, type Series } from './series'
 import { paymentLabels, type Payment, type Workshop } from './workshop-types'
 
-export type DemoSession = Workshop & { state: 'open' | 'closed' | 'draft' }
+export type DemoSession = Workshop & { state: 'open' | 'closed' | 'draft'; bookings: Participant[] }
 export const demoPayments = Object.keys(paymentLabels) as Payment[]
 
 const brusselsHour = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', hour: '2-digit' })
@@ -28,6 +30,7 @@ export function demoSeries(series: Series, id: string): DemoSession[] {
     price_cents: series.priceCents,
     capacity: series.capacity,
     remaining: series.capacity,
+    bookings: [],
     payments: series.payments,
     state: series.closed ? 'draft' : 'open',
   }))
@@ -51,7 +54,9 @@ export function demoSessions(today: string) {
       capacity: site.groupCapacity, minutes: site.workshopHours[rate] * 60,
       priceCents: site.workshopFee[rate] * 100, payments: demoPayments, closed: false, count: remaining.length,
     }, 'essai-' + day + '-' + time.replace(':', ''))
-    return group.map((session, index) => ({ ...session, remaining: remaining[index] }))
+    return group.map((session, index) => ({ ...session, remaining: remaining[index],
+      bookings: seedBookings(session.capacity - remaining[index], session.audience, day + time.replace(':', '') + index,
+        day === 0 && time === '09:00' && index === 0) }))
   }
   return [
     ...samples(0, '09:00', [3, 1, 5]),

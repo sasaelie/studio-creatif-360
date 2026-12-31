@@ -1,0 +1,94 @@
+'use client'
+
+import { useActionState } from 'react'
+import { ChevronDown, Users } from 'lucide-react'
+import { getEmailHref } from '@/data/site'
+import { brusselsDate } from '@/lib/calendar-dates'
+import { needsReview, type AdminWorkshop, type BookingActions, type Participant } from '@/lib/organiser'
+import { formatSession, paymentLabels } from '@/lib/workshop-types'
+import PartageBillet from './PartageBillet'
+import styles from './FicheSeance.module.css'
+
+type Props = BookingActions & { session: AdminWorkshop }
+
+function Commande({ session, manage, operation, label, person }: Pick<Props, 'manage' | 'session'> & {
+  operation: 'paid' | 'release' | 'open' | 'close'
+  label: string
+  person?: Participant
+}) {
+  const [, run, pending] = useActionState(async (_: void, data: FormData) => manage(data), undefined)
+  const removal = operation === 'release'
+  return <form action={run} className={styles.command} aria-busy={pending}>
+    <input type="hidden" name="id" value={session.id} />
+    <input type="hidden" name="day" value={brusselsDate(session.starts_at)} />
+    <input type="hidden" name="action" value={operation} />
+    {person && <>
+      <input type="hidden" name="booking" value={person.id} />
+      <label><input type="checkbox" name="confirm" value="yes" required />
+        {removal ? 'Je confirme le retrait de cette inscription' : 'J’ai vérifié la réception du paiement.'}
+      </label>
+    </>}
+    <button className={person && !removal ? styles.main : styles.subtle} disabled={pending}>
+      {pending ? 'Enregistrement…' : label}
+    </button>
+  </form>
+}
+
+function Inscrit({ session, person, upcoming, manage, simulateDelivery, loadTicket }: Props & {
+  person: Participant; upcoming: boolean
+}) {
+  const awaiting = needsReview(person, session.price_cents)
+  const transfer = person.payment === 'virement'
+  const { price } = formatSession(session)
+  return <li className={styles.person} data-registration="">
+    <strong>{person.first_name} {person.last_name}</strong>
+    {person.guardian && <p>Responsable légal · {person.guardian}</p>}
+    {simulateDelivery ? <p>{person.email}</p> : <a href={getEmailHref(person.email)}>{person.email}</a>}
+    {person.phone && <a href={'tel:' + person.phone.replace(/[^+0-9]/g, '')}>{person.phone}</a>}
+    <p className={styles.method} data-review={awaiting}>
+      {session.price_cents === 0 ? 'Gratuit' : paymentLabels[person.payment ?? 'sur_place'] + ' · ' +
+        (person.paid ? 'Payé' : awaiting ? 'À vérifier' : 'À régler')}
+    </p>
+    {person.reference && <p>Référence · {person.reference}</p>}
+    {person.payment && !person.paid && session.price_cents > 0 && <details className={styles.validation}>
+      <summary>{transfer ? 'Confirmer le virement' : 'Enregistrer le règlement'}</summary>
+      <p>Montant attendu pour {person.first_name} · {price}</p>
+      {transfer && <p>Vérifiez le crédit sur le compte de l’ASBL avant de valider.</p>}
+      <Commande person={person} session={session} manage={manage} operation="paid" label="Confirmer le paiement" />
+    </details>}
+    {!awaiting && <PartageBillet session={session} person={person} loadTicket={loadTicket} simulateDelivery={simulateDelivery} />}
+    {upcoming && <details className={styles.removal}>
+      <summary>Libérer la place</summary>
+      <p>Le retrait annule le billet. Prévenez la personne avant de continuer.</p>
+      <Commande person={person} session={session} manage={manage} operation="release" label="Confirmer le retrait" />
+    </details>}
+  </li>
+}
+
+export default function FicheSeance(props: Props) {
+  const { session, manage, simulateDelivery } = props
+  const upcoming = Date.parse(session.starts_at) > Date.now()
+  const { start, end, price } = formatSession(session)
+  const count = session.bookings.length
+  const pending = session.bookings.filter(person => needsReview(person, session.price_cents)).length
+  const state = !upcoming ? 'Débutée' : session.draft ? 'Brouillon' : session.closed ? 'Fermée' :
+    count === session.capacity ? 'Complète' : 'Ouverte'
+  return <article className={styles.session} data-workshop={session.id} data-demo-session={simulateDelivery ? session.id : undefined}>
+    <header>
+      <time dateTime={session.starts_at}>{start} – {end}</time>
+      <span>{state}</span>
+    </header>
+    <h4>{session.title} · {session.audience}</h4>
+    <p>{price} la place · {count} {count > 1 ? 'inscrits' : 'inscrit'} sur {session.capacity}</p>
+    {count > 0 && <details className={styles.roster}>
+      <summary>
+        <span><Users size={18} aria-hidden="true" />Voir les inscrits ({count})</span>
+        <ChevronDown size={18} aria-hidden="true" />
+        {pending > 0 && <small>{pending} {pending > 1 ? 'règlements' : 'règlement'} à vérifier</small>}
+      </summary>
+      <ul>{session.bookings.map(person => <Inscrit key={person.id} person={person} upcoming={upcoming} {...props} />)}</ul>
+    </details>}
+    {upcoming && <Commande manage={manage} session={session} operation={session.closed ? 'open' : 'close'}
+      label={session.draft ? 'Publier la séance' : session.closed ? 'Rouvrir les inscriptions' : 'Fermer les inscriptions'} />}
+  </article>
+}

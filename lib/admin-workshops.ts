@@ -3,32 +3,9 @@ import { redirect } from 'next/navigation'
 import { getAdminToken } from './admin-session'
 import { studioScope } from './studio-scope'
 import { studioClient } from './studio-supabase'
-import { isPayment, type Payment } from './workshop-types'
+import { isPayment } from './workshop-types'
+import type { AdminWorkshop } from './organiser'
 import { seriesDates } from './series'
-
-interface Participant {
-  id: string
-  first_name: string
-  last_name: string
-  email: string
-  phone: string
-  guardian: string | null
-  payment?: Payment
-  paid?: boolean
-  reference?: string
-}
-
-export interface AdminWorkshop {
-  id: string
-  title: string
-  audience: 'enfants' | 'adultes'
-  starts_at: string
-  minutes: number
-  capacity: number
-  price_cents: number
-  closed: boolean
-  bookings: Participant[]
-}
 
 export async function workshopAdmin() {
   let token: string | null
@@ -44,6 +21,7 @@ export async function workshopAdmin() {
 
 type AdminClient = Awaited<ReturnType<typeof workshopAdmin>>
 type WorkshopRpc = 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
+  | 'studio_create_schedule' | 'studio_admin_ticket'
 
 export async function workshopRpc(client: AdminClient, name: WorkshopRpc, params: Record<string, unknown> = {}): Promise<unknown> {
   try {
