@@ -1,5 +1,5 @@
 export const about = {
-  introduction: 'StudioCreatif360 ASBL, c’est « de l’imagination à la création » : des cours de couture pour débutants à Seraing, près de Liège, pour les enfants comme pour les adultes, en petits groupes de 5 personnes maximum.',
+  introduction: 'À Seraing, près de Liège, StudioCreatif360 ASBL réunit enfants et adultes pour créer de leurs mains et apprendre les uns des autres. Une idée griffonnée sur un coin de table peut devenir un vêtement, un tapis ou un dessin à offrir. Notre premier atelier est consacré à la couture.',
   startingOut: 'Vous n’avez jamais touché une machine à coudre ? C’est exactement le point de départ de nos cours de couture pour débutants. Chez StudioCreatif360, on apprend les bases de la couture pas à pas, en réalisant ses propres projets, dans une ambiance conviviale.',
   children: 'Imaginer une pochette, choisir sa forme, puis assembler les pièces donne un but à chaque geste. Pour les ados, personnaliser un vêtement peut donner envie d’apprendre à faire un ourlet. Cette activité manuelle complète les loisirs numériques.',
   adults: 'Vous pouvez partir d’un geste du quotidien, comme raccourcir un pantalon. D’une séance à l’autre, vous avancez sur votre projet, échangez des conseils et rencontrez d’autres personnes.',
@@ -11,8 +11,8 @@ export const about = {
     biography: [
       'Ancienne sportive de haut niveau en basket à Pepinster, Assia a toujours jonglé, depuis son plus jeune âge, entre le basket et la couture. Chez elle, la couture est une histoire de famille : trois générations de couturières, de la grand-mère à la mère, puis à elle.',
       'Elle a appris les bases de la couture durant ses études secondaires, puis suivi des cours du soir de stylisme pour se perfectionner. Elle a présenté ses créations lors de plusieurs défilés.',
-      'Passionnée, elle vit déjà de la couture. Mais ce qu’elle aime par-dessus tout, c’est transmettre. Très présente sur les réseaux sociaux, elle veut maintenant passer au contact direct : c’est elle qui animera les cours de couture à Seraing.',
+      'Assia vit de la couture. Ce qu’elle aime par-dessus tout, c’est transmettre. Elle partage ses créations sur les réseaux sociaux et anime les cours de couture à Seraing.',
     ],
   },
-  future: 'Quand les cours seront bien installés, nous aimerions développer d’autres activités : stages de mode, personnalisation de T-shirts, ateliers parents-enfants. Ce sont des pistes, pas encore des propositions.',
+  future: 'Nous aimerions ouvrir des ateliers de dessin, créer des tapis en laine avec le tufting et personnaliser des T-shirts par flocage. Nous pensons aussi à des stages de mode et à des ateliers parents-enfants. Les inscriptions à ces ateliers ne sont pas encore ouvertes.',
 } as const

@@ -1,0 +1,138 @@
+.recit {
+  --art-width: min(52vw, 44rem, 82svh);
+  --alpha: .33;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #f7f7f8;
+  border-block: 1px solid #29263809;
+}
+.fond { display: none; }
+.chapitres {
+  position: relative;
+  margin: auto;
+  width: min(100% - var(--inset) * 2, 73rem);
+}
+.chapitre {
+  display: flex;
+  align-items: center;
+  min-height: clamp(24rem, 61svh, 42rem);
+  position: relative;
+  padding-block: 3rem;
+}
+.page { max-width: 46%; }
+.repere {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  font: 600 .8rem/1.5 var(--font-dm-sans), sans-serif;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 1.3rem;
+}
+.repere::after { content: ''; width: 3.75rem; border-top: 1.5px dashed #ca7f98; }
+.recit .page h2, .ensemble h2 {
+  font: 415 clamp(2.15rem, 4vw, 3.7rem)/1.07 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.055em;
+}
+.page em, .ensemble em { font: 500 1.1em/1.05 var(--hand); color: var(--rose); }
+.page em { display: block; rotate: -2deg; width: fit-content; }
+.page p, .ensemble p {
+  max-width: 38ch;
+  font-size: clamp(1.02rem,1.42vw,1.2rem);
+  letter-spacing: -.015em;
+  line-height: 1.6;
+  margin-top: 1.35rem;
+  color: #47434e;
+  text-wrap: pretty;
+}
+.dessin, .chapitre::before, .groupe {
+  pointer-events: none;
+  background: url('/atelier/motifs.webp') no-repeat;
+  background-size: 200% 200%;
+  aspect-ratio: 1;
+  mix-blend-mode: multiply;
+  opacity: var(--alpha, .34);
+}
+.dessin, .chapitre::before {
+  width: var(--art-width);
+  position: absolute;
+  right: max(-4vw, -4rem);
+  top: 50%;
+  transform: translateY(-53%);
+}
+.chapitre::before { content: ''; width: min(var(--art-width), clamp(24rem, 61svh, 42rem)); }
+[data-scene="0"].dessin, .chapitre[data-etape="0"]::before { background-position: left top; }
+[data-scene="1"].dessin, .chapitre[data-etape="1"]::before { background-position: right top; }
+[data-scene="2"].dessin, .chapitre[data-etape="2"]::before {
+  background-position: left bottom;
+  clip-path: inset(0 3% 0 0);
+}
+.ensemble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2.5rem,5vw,5rem) var(--inset);
+  gap: 5vw;
+  background: #f8f6f7;
+}
+.groupe {
+  width: min(42vw,34rem);
+  background-position: right bottom;
+  --alpha: .53;
+}
+.ensemble article { max-width: 32rem; }
+.ensemble p + p { margin-top: .8rem; }
+.ensemble a { margin-top: 1.65rem; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
+  .recit[data-filigrane] .fond {
+    display: block;
+    position: sticky;
+    top: 54svh;
+    width: min(100% - var(--inset) * 2, 73rem);
+    height: 0;
+    margin-inline: auto;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .recit[data-filigrane] .dessin {
+    opacity: calc(var(--alpha) * var(--encre, 0));
+    top: 0;
+  }
+  .recit[data-filigrane] .chapitre::before { content: none; }
+  .recit[data-filigrane] .chapitre { min-height: max(66svh, 25rem); }
+  .recit[data-filigrane] .chapitres { padding-block: 12svh; }
+}
+@media (max-width: 48rem) {
+  .recit { --art-width: min(92vw, 52svh, 26rem); --alpha: .4; }
+  .chapitres { max-width: 27rem; }
+  .chapitre { display: block; padding-block: 1.5rem 3.5rem; }
+  .page { max-width: 100%; }
+  .page h2 { font-size: clamp(2rem,8vw,2.6rem); }
+  .page p, .ensemble p { margin-top: 1rem; line-height: 1.5; }
+  .repere { margin-bottom: .85rem; }
+  .chapitre::before {
+    display: block;
+    width: var(--art-width);
+    position: relative;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-block: calc(var(--art-width) * -.05) .5rem;
+  }
+  .recit[data-filigrane] .chapitre {
+    display: flex;
+    min-height: 81svh;
+    align-items: center;
+    padding-block: calc(var(--art-width) * .81) 1rem;
+  }
+  .recit[data-filigrane] .dessin { left: 50%; transform: translate(-50%, -97%); }
+  .recit[data-filigrane] .chapitres { padding-block: 5svh 11svh; }
+  .recit[data-filigrane] .page { background: linear-gradient(transparent, #f7f7f8e6 12% 88%,transparent); padding-block: 1.35rem; }
+  .ensemble { flex-direction: column; gap: .35rem; }
+  .groupe { width: min(100%, 22rem); margin-block: -2rem -.6rem; }
+}
+@media (forced-colors: active) {
+  .chapitre::before, .fond, .groupe { display: none; }
+}

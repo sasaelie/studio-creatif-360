@@ -8,12 +8,14 @@ import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata({
   path: '/notre-mission',
-  title: 'Assia et notre ASBL de couture à Seraing',
-  description: 'Découvrez StudioCreatif360 ASBL, sa pédagogie par projet et Assia, animatrice des cours pour débutants, enfants et adultes à Seraing.',
+  title: 'Assia et notre ASBL créative à Seraing',
+  description: 'Rencontrez Assia et découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin, de tufting et de flocage.',
 })
 
 export default function MissionPage() {
-  return <ContentPage title="Notre ASBL de couture à Seraing" description={about.introduction}>
+  return <ContentPage title="Notre ASBL créative à Seraing" description={about.introduction}>
+    <h2>Les ateliers en projet</h2>
+    <p>{about.future}</p>
     <h2>Apprendre la couture à partir de zéro</h2>
     <p>{about.startingOut}</p>
     <h3>Les cours de couture pour enfants et ados</h3>
@@ -35,8 +37,6 @@ export default function MissionPage() {
     <h2>Où nous trouver à Seraing</h2>
     <p>{site.legalName}<br />{site.address.map(line => <span key={line}>{line}<br /></span>)}</p>
     <p><Link href="/localisation">Localiser l’atelier et préparer votre itinéraire.</Link></p>
-    <h2>Et ensuite ?</h2>
-    <p>{about.future}</p>
     <p>Retrouvez les <Link href="/#questions">réponses aux questions fréquentes</Link> avant votre premier cours.</p>
   </ContentPage>
 }

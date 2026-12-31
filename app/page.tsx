@@ -1,29 +1,31 @@
-﻿import Hero from '@/components/Hero'
-import Mission from '@/components/Mission'
+﻿import Accueil from '@/components/atelier/Accueil'
+import Recit, { Rencontres } from '@/components/atelier/Recit'
 import Programs from '@/components/Programs'
 import DiscoveryRail from '@/components/DiscoveryRail'
 import { discoveryCards, openingCardIndex } from '@/data/discovery'
 import Faq from '@/components/Faq'
-import styles from './Home.module.css'
+import styles from '@/components/atelier/Accueil.module.css'
 import { pageMetadata } from '@/lib/page-metadata'
 import { site } from '@/data/site'
 
 export const metadata = pageMetadata({
   path: '/',
-  title: 'Cours de couture à Seraing pour débutants',
-  description: `Apprenez à coudre à Seraing, près de Liège, avec Assia. Enfants ${site.workshopFee.child} €, adultes ${site.workshopFee.adult} € par séance. Groupes de ${site.groupCapacity} personnes maximum.`,
+  title: 'Ateliers créatifs et cours de couture à Seraing',
+  description: `Découvrez notre ASBL près de Liège et ses cours de couture à Seraing pour débutants. Enfants ${site.workshopFee.child} €, adultes ${site.workshopFee.adult} € par séance. Groupes de ${site.groupCapacity} maximum.`,
+  image: { src: '/atelier/table-creative.webp', alt: 'Du dessin à la couture, les ateliers créatifs de StudioCreatif360 à Seraing' },
 })
 
 export default function Home() {
   return (
-    <div className="studio-home">
-      <div className={styles.opening}>
-        <div aria-hidden="true" className={styles.satin} data-parallax="satin" />
-        <Hero />
+    <div className={['studio-home', styles.paper].join(' ')}>
+      <Accueil />
+      <Recit />
+      <div className={styles.notebook}>
+        <h2>Le carnet <em>de l’atelier</em></h2>
         <DiscoveryRail discoveryCards={discoveryCards} startIndex={openingCardIndex} />
       </div>
       <Programs />
-      <Mission />
+      <Rencontres />
       <Faq />
     </div>
   )
