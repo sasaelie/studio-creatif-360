@@ -1,14 +1,14 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { needsReview, type AdminWorkshop, type BookingActions } from '@/lib/organiser'
+import { needsReview, type AdminWorkshop, type BookingActions, type SeriesActions } from '@/lib/organiser'
 import { seriesDates } from '@/lib/series'
 import type { Payment, Workshop } from '@/lib/workshop-types'
 import AgendaOrganisateur from './AgendaOrganisateur'
 import AtelierForm from './AtelierForm'
 import FicheSeance from './FicheSeance'
 
-type Props = BookingActions & {
+type Props = BookingActions & SeriesActions & {
   sessions: AdminWorkshop[]
   today: string
   available: Payment[]

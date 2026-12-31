@@ -3,6 +3,9 @@
 .intro { display: grid; grid-template-columns: minmax(0,1fr) min(23%, 6.5rem); align-items: center; gap: .45rem; padding: .5rem; }
 .intro h1 { margin: 0; }
 .intro p { margin-top: .55rem; line-height: 1.4; }
+.organiser { display: none; }
+.reservation:has([data-organising=true]) .organiser { display: inline; }
+.reservation:has([data-organising=true]) :is(.participant, .intro p, .visit) { display: none; }
 @container studio-sheet (max-width: 20rem) {
   .intro { grid-template-columns: minmax(0,1fr); }
   .intro svg { display: none; }
@@ -12,23 +15,6 @@
   @keyframes calendrier { from { opacity: .4; transform: translateY(10px) rotate(14deg); } }
 }
 .schedule { margin-block: .7rem 2rem; }
-.requests {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 1.8rem;
-}
-.requests section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(1.1rem, 3vw, 1.5rem);
-  border-radius: 1.5rem 1.5rem 1.5rem 3rem;
-  background: #e7f4f1;
-}
-.requests section + section { background: #eeeafa; border-radius: 1.5rem 3rem 1.5rem 1.5rem; }
-.requests p { margin-block: 1rem; }
-.requests a { margin-top: auto; }
-.notice { margin-block: 1.5rem; font-size: .96rem; color: #564e63; }
 .visit { margin-bottom: 1.5rem; border-top: var(--seam); padding-top: 1.5rem; }
 .visit p { margin-top: .8rem; }
 .visit a { color: var(--pine); font-weight: 650; }

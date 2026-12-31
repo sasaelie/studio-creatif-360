@@ -77,7 +77,8 @@ collective. Le responsable légal autorise chaque enfant séparément. Le calend
 regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
-puis `supabase/workshops.sql`, `supabase/series.sql` et `supabase/planning.sql` avant d’ouvrir les
+puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`
+et `supabase/suppression.sql` dans cet ordre avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -87,7 +88,7 @@ le planning de production. Aucun compte n’est créé à l’installation.
 Sur Vercel Preview, la réservation propose par défaut un essai en mémoire.
 Les onglets Participer et Organiser partagent les mêmes séances et inscriptions
 fictives jusqu’au rechargement de la page. La première séance contient un exemple
-de virement à confirmer. L’envoi simulé affiche le dernier billet dans Participer.
+de virement à confirmer. L’envoi simulé affiche la dernière réservation dans Participer.
 Cet essai ne donne aucun droit dans `/admin`. Utiliser des données fictives.
 Utiliser `STUDIO_DEMO=1` en local pour l’essai, ou `STUDIO_DEMO=0` sur un aperçu
 Vercel pour tester les données Supabase du périmètre preview après migration.
@@ -106,7 +107,19 @@ et le prix. La capacité est limitée à cinq personnes. Fermer les inscriptions
 la date tout en conservant les inscrits. Un créneau fermé avec des inscrits reste
 occupé. Prévenir la personne avant de retirer définitivement son inscription.
 
-### Règlements et billets
+Depuis une séance, « Supprimer l’atelier » retire définitivement toutes les dates
+issues de la même création, y compris les séances passées, fermées et en brouillon.
+Les ateliers créés séparément restent indépendants, même si leurs noms sont identiques.
+Déplier le récapitulatif pour vérifier les dates. En présence d’inscriptions, vérifier
+les règlements, contacter les inscrits et traiter les remboursements nécessaires avant
+de confirmer. La suppression efface aussi les inscriptions et leurs références de
+paiement et invalide leurs liens. Elle ne déclenche aucun message ni remboursement.
+Si les données changent entre la lecture et la confirmation, relire le récapitulatif.
+
+Les demandes privées et les anniversaires sont accessibles dans `/ateliers`.
+Le calendrier de `/reservation` est dédié aux cours collectifs.
+
+### Règlements et réservations
 
 Le règlement sur place confirme immédiatement la réservation. Les deux options
 complémentaires sont proposées après configuration des coordonnées publiques
@@ -117,17 +130,17 @@ réception, rapproche la référence et enregistre le règlement ou libère la p
 Il n’y a pas d’expiration automatique. Le numéro WhatsApp configuré dans
 `/admin` permet au participant de joindre lui-même une preuve de virement.
 
-Le participant doit conserver le lien privé de suivi. Il affiche le billet
+Le participant doit conserver le lien privé de suivi. Il affiche la réservation
 et son QR après confirmation, sans compte ni coordonnées du participant.
 Dans l’agenda, sélectionner la date, puis « Voir les inscrits ». Pour un virement,
 rapprocher le montant et la référence du crédit sur le compte de l’ASBL. Choisir
 « Confirmer le virement », cocher la vérification et confirmer le paiement.
-Avec « Envoyer le billet », le serveur vérifie les droits et la réservation avant
+Avec « Envoyer la réservation », le serveur vérifie les droits et la réservation avant
 de délivrer le lien. « Préparer l’e-mail » ouvre un brouillon adressé au contact
 de l’inscription. L’organisateur valide l’envoi dans sa messagerie. Le partage
 natif, si disponible, propose l’image PNG du QR ou le lien. Le téléchargement
 du PNG reste accessible sur ordinateur. Ne pas diffuser le lien personnel.
-Le retrait de l’inscription révoque le billet réel. Le QR de démonstration
+Le retrait de l’inscription invalide le lien de la réservation réelle. Le QR de démonstration
 est un exemple autonome et n’atteste aucune réservation. Aucun e-mail automatique
 ni encaissement intégré n’est activé.
 
@@ -206,7 +219,8 @@ Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/r
 Les deux contextes de navigation représentent l’administration et la famille.
 Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
 
-`tests/workshops.sql`, `tests/series.sql` et `tests/planning.sql` contrôlent les règles de réservation dans une base locale jetable
+`tests/workshops.sql`, `tests/series.sql`, `tests/planning.sql` et `tests/suppression.sql`
+contrôlent les règles de réservation dans une base locale jetable
 contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
 une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.
 

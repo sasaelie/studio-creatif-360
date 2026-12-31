@@ -4,9 +4,10 @@ import { useActionState } from 'react'
 import { ChevronDown, Users } from 'lucide-react'
 import { getEmailHref } from '@/data/site'
 import { brusselsDate } from '@/lib/calendar-dates'
-import { needsReview, type AdminWorkshop, type BookingActions, type Participant } from '@/lib/organiser'
+import { needsReview, type AdminWorkshop, type BookingActions, type Participant, type SeriesActions } from '@/lib/organiser'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
 import PartageBillet from './PartageBillet'
+import SupprimerAtelier from './SupprimerAtelier'
 import styles from './FicheSeance.module.css'
 
 type Props = BookingActions & { session: AdminWorkshop }
@@ -59,13 +60,13 @@ function Inscrit({ session, person, upcoming, manage, simulateDelivery, loadTick
     {!awaiting && <PartageBillet key={person.paid ? 'paid' : 'due'} session={session} person={person} loadTicket={loadTicket} simulateDelivery={simulateDelivery} />}
     {upcoming && <details className={styles.removal}>
       <summary>Libérer la place</summary>
-      <p>Le retrait annule le billet. Prévenez la personne avant de continuer.</p>
+      <p>Le retrait annule cette réservation. Prévenez la personne avant de continuer.</p>
       <Commande person={person} session={session} manage={manage} operation="release" label="Confirmer le retrait" />
     </details>}
   </li>
 }
 
-export default function FicheSeance(props: Props) {
+export default function FicheSeance(props: Props & SeriesActions) {
   const { session, manage, simulateDelivery } = props
   const upcoming = Date.parse(session.starts_at) > Date.now()
   const { start, end, price } = formatSession(session)
@@ -92,5 +93,6 @@ export default function FicheSeance(props: Props) {
     </details>}
     {upcoming && <Commande manage={manage} session={session} operation={session.closed ? 'open' : 'close'}
       label={session.draft ? 'Publier la séance' : session.closed ? 'Rouvrir les inscriptions' : 'Fermer les inscriptions'} />}
+    <SupprimerAtelier session={session} loadSeries={props.loadSeries} deleteSeries={props.deleteSeries} />
   </article>
 }

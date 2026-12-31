@@ -1,7 +1,8 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { collision, demoPayments, demoSeries, demoSessions, type DemoSession } from '@/lib/demo-sessions'
+import { collision, demoPayments, demoSeries, demoSessions, demoSummary, type DemoSession } from '@/lib/demo-sessions'
+import type { SeriesActions } from '@/lib/organiser'
 import { brusselsDate } from '@/lib/calendar-dates'
 import { demoParticipant, sameParticipant, updateBooking, withBookings } from '@/lib/demo-bookings'
 import { sampleHash } from '@/lib/ticket'
@@ -63,7 +64,8 @@ export default function DemoAteliers({ today, organiser }: { today: string; orga
       setNotice({ text: 'Vérifiez les dates, les horaires et les règlements acceptés.', error: true })
       return
     }
-    const created = series.flatMap((day, index) => demoSeries(day, 'atelier-' + current.current.length + '-' + index))
+    const seriesId = crypto.randomUUID()
+    const created = series.flatMap((day, index) => demoSeries(day, seriesId + '-' + index, seriesId))
     if (Date.parse(created[0].starts_at) <= Date.now()) {
       setNotice({ text: 'Choisissez une date et une heure à venir.', error: true })
       return
@@ -82,6 +84,19 @@ export default function DemoAteliers({ today, organiser }: { today: string; orga
   function replace(slot: DemoSession) {
     update(current.current.map(item => item.id === slot.id ? slot : item))
     setSelectedDate(brusselsDate(slot.starts_at))
+  }
+
+  const deleteSeries: SeriesActions['deleteSeries'] = async (id, version, _day, confirmed) => {
+    const slot = current.current.find(item => item.id === id)
+    if (!slot || !confirmed) return 'error'
+    if (demoSummary(current.current, id)?.version !== version) return 'changed'
+    const remaining = current.current.filter(item => item.series_id !== slot.series_id)
+    update(remaining)
+    if (sent && !remaining.some(item => item.id === sent.workshop)) setSent(undefined)
+    setSelectedDate(brusselsDate(slot.starts_at))
+    setRevision(crypto.randomUUID())
+    setNotice({ text: 'Atelier supprimé. Toutes ses dates ont été retirées du calendrier.' })
+    return 'deleted'
   }
 
   async function manage(data: FormData) {
@@ -104,7 +119,7 @@ export default function DemoAteliers({ today, organiser }: { today: string; orga
       return
     }
     replace(next)
-    setNotice({ text: operation === 'paid' ? 'Règlement confirmé. Vous pouvez envoyer le billet.' : 'Place libérée.' })
+    setNotice({ text: operation === 'paid' ? 'Règlement confirmé. Vous pouvez envoyer la réservation.' : 'Place libérée.' })
   }
 
   function deliver(workshop: string, registration: string) {
@@ -117,13 +132,13 @@ export default function DemoAteliers({ today, organiser }: { today: string; orga
     }
     replace(next)
     setSent({ workshop, registration })
-    setNotice({ text: 'Envoi simulé. Le billet se trouve dans « Participer ».' })
+    setNotice({ text: 'Envoi simulé. La réservation se trouve dans « Participer ».' })
   }
 
   const recipientSlot = sessions.find(slot => slot.id === sent?.workshop)
   const recipient = recipientSlot?.bookings.find(person => person.id === sent?.registration)
   const feedback = notice && <p role={notice.error ? 'alert' : 'status'} className={styles.feedback}>{notice.text}</p>
-  return <div data-demo="" className={styles.demo}>
+  return <div data-demo="" data-organising={organising} className={styles.demo}>
     <div className={styles.header}>
       <p><strong>Essai fictif</strong> · Aucune réservation réelle. Recharger la page efface vos essais.</p>
       <div role="group" aria-label="Essayer la réservation" className={styles.tabs}>
@@ -134,12 +149,13 @@ export default function DemoAteliers({ today, organiser }: { today: string; orga
     {organising ? <GestionAteliers today={today} sessions={sessions.map(slot => ({
       ...slot, closed: slot.state !== 'open', draft: slot.state === 'draft',
     }))} initial="adultes" available={demoPayments} publish={publish} manage={manage}
+      loadSeries={async id => demoSummary(current.current, id)} deleteSeries={deleteSeries}
       simulateDelivery={deliver} selectedDate={selectedDate} revision={revision} notice={feedback} error={notice?.error} /> : <>
       {recipientSlot && recipient && <div className={styles.feedback} data-inbox="">
-        <strong>Dernier billet reçu · {recipient.first_name} {recipient.last_name}</strong>
+        <strong>Dernière réservation reçue · {recipient.first_name} {recipient.last_name}</strong>
         <p>{recipientSlot.title} · {formatSession(recipientSlot).day}</p>
         <a target="_blank" rel="noopener noreferrer" href={'/reservation/billet#' + sampleHash({ ...recipientSlot, paid: Boolean(recipient.paid),
-          payment: recipient.payment ?? 'sur_place' }, recipient.reference)}>Ouvrir mon billet<span className="sr-only"> (nouvel onglet)</span></a>
+          payment: recipient.payment ?? 'sur_place' }, recipient.reference)}>Ouvrir ma réservation<span className="sr-only"> (nouvel onglet)</span></a>
       </div>}
       <Planning today={today} sessions={sessions.filter(slot => slot.state === 'open')}
         onDemo={book} onReview={review} contact={{ iban: '', paypal: '', whatsapp: '' }} />

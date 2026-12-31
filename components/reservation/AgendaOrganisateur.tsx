@@ -71,7 +71,7 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
   const [day, select] = useState(() => selectedDate ?? Array.from(days.keys()).find(date => date >= today) ?? today)
   const [view, setView] = useState<CalendarView>('week')
   const [creating, setCreating] = useState(false)
-  const lastChange = useRef({ revision, selectedDate })
+  const lastChange = useRef({ revision, selectedDate, count: items.length })
   const grid = useRef<HTMLDivElement>(null)
   const details = useRef<HTMLDivElement>(null)
   const current = days.get(day) ?? []
@@ -83,10 +83,11 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
   useEffect(() => {
     // Un refus garde les horaires saisis. Une publication ramène à sa première date.
     if (error || (lastChange.current.revision === revision && lastChange.current.selectedDate === selectedDate)) return
-    lastChange.current = { revision, selectedDate }
+    const removed = items.length < lastChange.current.count
+    lastChange.current = { revision, selectedDate, count: items.length }
     if (selectedDate) select(selectedDate)
-    // Seule la création quitte le formulaire. Un règlement doit garder l’inscrit à l’écran.
-    if (!creating) return
+    // Revenir au calendrier après une création ou suppression, garder l’inscrit à l’écran après un paiement.
+    if (!creating && !removed) return
     setCreating(false)
     const frame = requestAnimationFrame(() => {
       const active = grid.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
@@ -94,7 +95,7 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
       active?.scrollIntoView({ block: 'center' })
     })
     return () => cancelAnimationFrame(frame)
-  }, [selectedDate, revision, error])
+  }, [selectedDate, revision, error, items.length])
 
   function showDay(date: string, focus = false) {
     select(date)

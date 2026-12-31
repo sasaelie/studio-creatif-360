@@ -5,9 +5,10 @@ import { redirect } from 'next/navigation'
 import { paymentOptions } from '@/lib/payment-options'
 import { addDays, readSchedule } from '@/lib/series'
 import { validRequest } from '@/lib/ticket'
-import { workshopAdmin, workshopDates, workshopRpc } from '@/lib/admin-workshops'
+import { isSeriesSummary, workshopAdmin, workshopDates, workshopRpc } from '@/lib/admin-workshops'
+import type { SeriesSummary } from '@/lib/organiser'
 
-export type WorkshopStatus = 'created' | 'closed' | 'opened' | 'released' | 'invalid' | 'conflict' | 'error' | 'draft' | 'paid'
+export type WorkshopStatus = 'created' | 'closed' | 'opened' | 'released' | 'invalid' | 'conflict' | 'error' | 'draft' | 'paid' | 'deleted'
 
 function finish(status: WorkshopStatus, day?: string): never {
   if (!['invalid', 'conflict', 'error'].includes(status)) {
@@ -62,6 +63,27 @@ export async function publishWorkshop(data: FormData): Promise<void> {
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+// L’agenda ne montre que 30 jours d’historique. Demander la série entière à la base.
+export async function loadSeries(id: string): Promise<SeriesSummary | null> {
+  const client = await workshopAdmin()
+  if (typeof id !== 'string' || !uuid.test(id)) return null
+  const summary = await workshopRpc(client, 'studio_series_summary', { p_id: id })
+  if (isSeriesSummary(summary)) return summary
+  console.warn('[actions.ts > loadSeries] Récapitulatif indisponible, type reçu', typeof summary)
+  return null
+}
+
+export async function deleteSeries(id: string, version: string, day: string, confirmed: boolean): Promise<'changed' | 'error'> {
+  const client = await workshopAdmin()
+  if (typeof id !== 'string' || !uuid.test(id) || typeof version !== 'string' || !/^[a-f0-9]{64}$/.test(version) ||
+      typeof day !== 'string' || confirmed !== true) return 'error'
+  const result = await workshopRpc(client, 'studio_delete_series', { p_id: id, p_version: version, p_confirm: confirmed })
+  if (result === 'deleted') finish('deleted', day)
+  if (result === 'changed') return 'changed'
+  console.warn('[actions.ts > deleteSeries] Suppression non confirmée, type reçu', typeof result)
+  return 'error'
+}
+
 export async function loadTicket(id: string, registration: string): Promise<string | null> {
   const client = await workshopAdmin()
   if (!uuid.test(id) || !uuid.test(registration)) {
@@ -70,7 +92,7 @@ export async function loadTicket(id: string, registration: string): Promise<stri
   }
   const token = await workshopRpc(client, 'studio_admin_ticket', { p_id: id, p_booking: registration })
   if (typeof token === 'string' && validRequest(token)) return token
-  console.warn('[actions.ts > loadTicket] Billet inaccessible, résultat reçu', token === null ? 'absent' : typeof token)
+  console.warn('[actions.ts > loadTicket] Réservation inaccessible, résultat reçu', token === null ? 'absent' : typeof token)
   return null
 }
 

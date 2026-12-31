@@ -7,7 +7,7 @@ import { readAdminWorkshops, workshopDates } from '@/lib/admin-workshops'
 import { studioScope } from '@/lib/studio-scope'
 import { logoutAction } from '../actions'
 import admin from '../Admin.module.css'
-import { loadTicket, manageWorkshop, publishWorkshop, type WorkshopStatus } from './actions'
+import { deleteSeries, loadSeries, loadTicket, manageWorkshop, publishWorkshop, type WorkshopStatus } from './actions'
 import styles from './Seances.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -19,7 +19,8 @@ export const metadata: Metadata = {
 const notices: Record<WorkshopStatus, string> = {
   created: 'Publication réussie. Les créneaux sont visibles dans le calendrier.',
   draft: 'Brouillon enregistré. Ouvrez les inscriptions sur chaque date souhaitée.',
-  paid: 'Règlement enregistré. Le billet est disponible.',
+  paid: 'Règlement enregistré. Vous pouvez envoyer la réservation.',
+  deleted: 'Atelier supprimé. Toutes ses dates ont été retirées du calendrier.',
   closed: 'Inscriptions fermées. Les places déjà réservées sont conservées.',
   opened: 'Inscriptions rouvertes pour les places restantes.',
   released: 'Inscription retirée. Prévenez la personne directement.',
@@ -65,7 +66,8 @@ export default async function WorkshopsPage({ searchParams }: {
         : <CalendrierInteractif><GestionAteliers today={workshopDates().minimum} sessions={workshops} selectedDate={selected}
           revision={!error && status ? crypto.randomUUID() : undefined} error={error} notice={<Notice status={status} />}
           initial={groupe === 'adultes' ? 'adultes' : 'enfants'} available={paymentOptions().available}
-          publish={publishWorkshop} manage={manageWorkshop} loadTicket={loadTicket} /></CalendrierInteractif>}
+          publish={publishWorkshop} manage={manageWorkshop} loadTicket={loadTicket}
+          loadSeries={loadSeries} deleteSeries={deleteSeries} /></CalendrierInteractif>}
     </div>
   </div>
 }

@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { createHash } from 'node:crypto'
 
 const origin = 'http://127.0.0.1:37391'
 const env = process.env
@@ -18,43 +19,62 @@ const contact = {
   email: 'contact-ateliers@example.test', whatsapp: '', note: '',
   revision: '00000000-0000-4000-8000-000000000002',
 }
-let workshop
-let additional = []
+let workshops = []
 let signedIn = false
 
+function findWorkshop(id) {
+  return workshops.find(slot => slot.id === id)
+}
+
+// Chaque publication a son propre identifiant, même pour deux ateliers de même nom.
 function createWorkshop(params) {
-  if (workshop) return 'conflict'
-  const payments = params.p_payments ?? ['sur_place']
-  workshop = {
-    id: '00000000-0000-4000-8000-000000000003',
-    title: params.p_title, audience: params.p_audience,
-    starts_at: new Date(params.p_start_local).toISOString(),
-    minutes: params.p_minutes, capacity: params.p_capacity,
-    price_cents: params.p_price_cents, closed: params.p_closed ?? false, payments, bookings: new Map(),
-  }
-  return 'created'
-}
-
-function publicList() {
-  if (!workshop || workshop.closed) return []
-  const { id, title, audience, starts_at, minutes, capacity, price_cents, payments, bookings } = workshop
-  return [{ id, title, audience, starts_at, minutes, capacity, price_cents, payments, remaining: capacity - bookings.size }]
-}
-
-function createSchedule(params) {
-  if (!Array.isArray(params.p_slots) || params.p_slots.length === 0 || !params.p_payments?.length) return 'invalid'
-  additional = params.p_slots.map(slot => ({
-    id: crypto.randomUUID(), title: params.p_title, audience: params.p_audience,
-    starts_at: new Date(slot.date + 'T' + slot.time).toISOString(),
+  const series_id = crypto.randomUUID()
+  const slots = params.p_slots ?? Array.from({ length: params.p_count ?? 1 }, (_, index) => {
+    const start = new Date(params.p_start_local)
+    start.setDate(start.getDate() + 7 * index)
+    return { start, minutes: params.p_minutes }
+  })
+  if (!Array.isArray(slots) || !slots.length || slots.length > 364) return 'invalid'
+  const additions = slots.map(slot => ({
+    id: crypto.randomUUID(), series_id, title: params.p_title, audience: params.p_audience,
+    starts_at: (slot.start ?? new Date(slot.date + 'T' + slot.time)).toISOString(),
     minutes: slot.minutes, capacity: params.p_capacity, price_cents: params.p_price_cents,
-    closed: params.p_closed, payments: params.p_payments, bookings: [],
+    closed: params.p_closed ?? false, payments: params.p_payments ?? ['sur_place'], bookings: new Map(),
   }))
+  const end = slot => Date.parse(slot.starts_at) + slot.minutes * 60000
+  if (additions.some(next => workshops.some(old => (!old.closed || old.bookings.size) &&
+      Date.parse(next.starts_at) < end(old) && Date.parse(old.starts_at) < end(next)))) return 'conflict'
+  workshops.push(...additions)
+  workshops.sort((a, b) => a.starts_at.localeCompare(b.starts_at))
   return 'created'
+}
+
+function seriesSummary(id) {
+  const selected = findWorkshop(id)
+  if (!selected) return null
+  const series = workshops.filter(slot => slot.series_id === selected.series_id)
+  const snapshot = series.map(slot => [slot.id, slot.starts_at, slot.minutes, slot.closed,
+    [...slot.bookings.values()].map(person => [person.id, person.paid])])
+  const version = createHash('sha256').update(JSON.stringify(snapshot)).digest('hex')
+  const dates = series.map(({ starts_at, minutes, bookings }) => ({
+    starts_at, minutes, bookings: bookings.size, paid: [...bookings.values()].filter(person => person.paid).length,
+  }))
+  return { version, dates }
+}
+
+function deleteSeries(params) {
+  const summary = seriesSummary(params.p_id)
+  if (!summary || params.p_confirm !== true || !/^[a-f0-9]{64}$/.test(params.p_version)) return 'invalid'
+  if (params.p_version !== summary.version) return 'changed'
+  const series = findWorkshop(params.p_id).series_id
+  workshops = workshops.filter(slot => slot.series_id !== series)
+  return 'deleted'
 }
 
 // Les garanties de concurrence sont testées en SQL.
 function reserve(params) {
-  if (!workshop || params.p_id !== workshop.id || workshop.closed) return 'closed'
+  const workshop = findWorkshop(params.p_id)
+  if (!workshop || workshop.closed) return 'closed'
   if (workshop.bookings.size >= workshop.capacity) return 'full'
   const minor = workshop.audience === 'enfants'
   if (!params.p_request || params.p_privacy !== true || params.p_minor !== minor ||
@@ -71,6 +91,7 @@ function reserve(params) {
 }
 
 function ticket(params) {
+  const workshop = workshops.find(slot => slot.bookings.has(params.p_request))
   const booking = workshop?.bookings.get(params.p_request)
   if (!booking) return null
   const { title, audience, starts_at, minutes, price_cents } = workshop
@@ -78,7 +99,8 @@ function ticket(params) {
 }
 
 function manage(params) {
-  if (!workshop || params.p_id !== workshop.id) return 'invalid'
+  const workshop = findWorkshop(params.p_id)
+  if (!workshop) return 'invalid'
   if (params.p_action === 'release') {
     const entry = [...workshop.bookings].find(([, person]) => person.id === params.p_booking)
     if (!entry) return 'invalid'
@@ -90,7 +112,8 @@ function manage(params) {
 }
 
 function markPaid(params) {
-  if (!workshop || params.p_id !== workshop.id) return 'invalid'
+  const workshop = findWorkshop(params.p_id)
+  if (!workshop) return 'invalid'
   const person = [...workshop.bookings.values()].find(person => person.id === params.p_booking)
   if (!person) return 'invalid'
   person.paid = true
@@ -106,8 +129,7 @@ async function serve(request, response) {
   const denied = () => reply({ code: '42501', message: 'Accès local refusé.' }, 403)
   const post = request.method === 'POST'
   if (pathname === '/reset' && post && request.headers['x-studio-test'] === 'reservation') {
-    workshop = undefined
-    additional = []
+    workshops = []
     signedIn = false
     return reply({ fixture: 'studio-reservation' })
   }
@@ -131,29 +153,27 @@ async function serve(request, response) {
   if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
   if (params.p_scope !== 'preview') return denied()
   if (pathname === '/rest/v1/rpc/studio_workshops') {
-    const active = additional.filter(slot => !slot.closed)
-      .map(({ closed, bookings, ...slot }) => ({ ...slot, remaining: slot.capacity }))
-    return reply([...publicList(), ...active])
+    return reply(workshops.filter(slot => !slot.closed)
+      .map(({ closed, bookings, ...slot }) => ({ ...slot, remaining: slot.capacity - bookings.size })))
   }
   if (pathname === '/rest/v1/rpc/studio_reserve_with_payment') return reply(reserve(params))
   if (pathname === '/rest/v1/rpc/studio_ticket') return reply(ticket(params))
   if (!admin) return denied()
+  if (pathname === '/rest/v1/rpc/studio_series_summary') return reply(seriesSummary(params.p_id))
+  if (pathname === '/rest/v1/rpc/studio_delete_series') return reply(deleteSeries(params))
   if (pathname === '/rest/v1/rpc/studio_admin_ticket') {
-    if (!workshop || params.p_id !== workshop.id) return reply(null)
+    const workshop = findWorkshop(params.p_id)
+    if (!workshop) return reply(null)
     const match = [...workshop.bookings].find(([, item]) => item.id === params.p_booking &&
       (item.paid || item.payment === 'sur_place' || workshop.price_cents === 0))
     return reply(match?.[0] ?? null)
   }
   if (pathname === '/rest/v1/rpc/studio_admin_workshops') {
-    return reply(workshop ? [{ ...workshop, bookings: [...workshop.bookings.values()] }, ...additional] : additional)
+    return reply(workshops.map(slot => ({ ...slot, bookings: [...slot.bookings.values()] })))
   }
-  if (pathname === '/rest/v1/rpc/studio_create_schedule') return reply(createSchedule(params))
-  if (pathname === '/rest/v1/rpc/studio_create_series') {
-    // Cette simulation ne gère qu'une occurrence. Les séries sont contrôlées dans les tests SQL.
-    return reply(params.p_count === 1 && params.p_payments?.length ? createWorkshop(params) : 'invalid')
-  }
+  if (pathname === '/rest/v1/rpc/studio_create_schedule' || pathname === '/rest/v1/rpc/studio_create_series' ||
+      pathname === '/rest/v1/rpc/studio_create_workshop') return reply(createWorkshop(params))
   if (pathname === '/rest/v1/rpc/studio_mark_paid') return reply(markPaid(params))
-  if (pathname === '/rest/v1/rpc/studio_create_workshop') return reply(createWorkshop(params))
   if (pathname === '/rest/v1/rpc/studio_manage_workshop') return reply(manage(params))
   console.error('[studio-api.mjs > serve] Route non simulée, chemin reçu', pathname)
   reply({ message: 'Route de test inconnue.' }, 404)

@@ -121,11 +121,11 @@ test('la demande privée et l’anniversaire restent séparés du calendrier des
   await page.goto('/ateliers/couture')
   const main = page.getByRole('main')
   const request = main.getByRole('link', { name: /Demander un atelier privé/i })
-  await expect(request).toHaveAttribute('href', '/reservation#prive')
+  await expect(request).toHaveAttribute('href', '/ateliers#prive')
   await request.click()
-  await expect(page).toHaveURL(/\/reservation#prive$/)
+  await expect(page).toHaveURL(/\/ateliers#prive$/)
   await expect(main.locator('#prive')).toBeInViewport()
-  await expect(main.locator('#collectifs [data-seances]')).toHaveCount(1)
+  await expect(main.locator('[data-seances]')).toHaveCount(0)
   for (const [id, topic] of [['prive', 'atelier privé'], ['anniversaire', 'anniversaire']]) {
     const section = main.locator('#' + id)
     await expect(section).toBeVisible()
@@ -135,4 +135,13 @@ test('la demande privée et l’anniversaire restent séparés du calendrier des
     expect(url.searchParams.get(url.protocol === 'mailto:' ? 'body' : 'text')).toContain(topic)
     await expect(section.locator('form, [data-seances]')).toHaveCount(0)
   }
+  for (const path of ['/reservation', '/reservation?vue=organiser']) {
+    await page.goto(path)
+    await expect(main.locator('#collectifs [data-seances]')).toHaveCount(1)
+    await expect(main.locator('#prive, #anniversaire')).toHaveCount(0)
+    await expect(main.getByRole('link', { name: /Demander un atelier privé|Préparer un anniversaire/i })).toHaveCount(0)
+  }
+  await page.goto('/reservation#anniversaire')
+  await expect(page).toHaveURL(/\/ateliers#anniversaire$/)
+  await expect(main.locator('#anniversaire')).toBeInViewport()
 })

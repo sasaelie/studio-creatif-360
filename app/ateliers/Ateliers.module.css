@@ -58,6 +58,26 @@
   mix-blend-mode: multiply;
 }
 .scene[data-motif="flocage"] { background-position: left bottom; clip-path: inset(0 3% 0 0); }
+.requests {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.8rem;
+}
+.requests section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  border-radius: 1.5rem 1.5rem 1.5rem 3rem;
+  background: #e7f4f1;
+}
+.requests section + section { background: #eeeafa; border-radius: 1.5rem 3rem 1.5rem 1.5rem; }
+.requests p { margin-block: 1rem; }
+.requests a { margin-top: auto; }
+.notice { margin-top: 1.5rem; font-size: .96rem; color: #564e63; }
 .begin { margin-top: 2rem; }
 .begin p, .story + h2 + p { margin-top: .75rem; }
 .begin a { color: var(--pine); font-weight: 650; }

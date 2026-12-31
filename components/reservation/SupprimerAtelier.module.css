@@ -1,0 +1,68 @@
+.trigger {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: #872844;
+  font-weight: 580;
+  margin: .35rem auto 0;
+  padding: .5rem .85rem;
+  border-radius: 2rem;
+}
+.trigger:is(:hover, :focus-visible) { background: #fae9ee; }
+.trigger:active { background: #f5dce3; }
+.panel {
+  width: min(29rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: clamp(1.05rem, 5vw, 1.65rem);
+  color: #322936;
+  background: #fffcfc;
+  border: 0;
+  border-radius: 1.65rem;
+  box-shadow: 0 1.65rem 4rem #32182730;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.panel::backdrop { background: #31223569; }
+.panel[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.panel h2 { font: 470 clamp(1.55rem, 5vw, 2rem)/1.15 var(--font-fraunces), Georgia, serif; margin: 0; letter-spacing: -.04em; }
+.panel .title { color: var(--wine); font-weight: 630; margin-top: -.5rem; }
+.panel p { font-size: 1rem; }
+.panel .list, .panel > .dates { background: #f6edf0; border-radius: 1rem; padding-inline: .85rem; }
+.list summary { justify-content: space-between; font-size: .99rem; }
+.list summary svg { flex: none; }
+.list[open] svg { transform: rotate(180deg); }
+.dates { max-height: 12rem; overflow: auto; }
+.dates li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .7rem; padding-block: .6rem; }
+.dates li + li { border-top: 1px dashed #69416a42; }
+.dates li time { color: inherit; font: inherit; }
+.panel label { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; color: #6d253c; font-weight: 590; }
+.panel input { width: 1.3rem; height: 1.3rem; margin-top: .1rem; flex: none; accent-color: var(--wine); }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .25rem; }
+.actions button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 1.6rem;
+  background: #f0ecef;
+  color: var(--pine);
+  padding: .65rem 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.actions .confirm { background: #8e2544; color: #fff; }
+.actions button:disabled { background: #efe7ea; color: #695b62; cursor: default; }
+.actions button:enabled:active { box-shadow: inset 0 2px 6px #35223244; }
+@media (max-width: 28rem) {
+  .actions button { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel[open] { animation: appear .24s var(--studio-ease); }
+  @keyframes appear { from { opacity: 0; transform: translateY(.6rem); } }
+}

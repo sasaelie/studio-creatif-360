@@ -25,6 +25,16 @@ export type BookingActions = {
   simulateDelivery?: (workshop: string, registration: string) => void
 }
 
+export type SeriesSummary = {
+  version: string
+  dates: Array<Pick<Workshop, 'starts_at' | 'minutes'> & { bookings: number; paid: number }>
+}
+
+export type SeriesActions = {
+  loadSeries: (id: string) => Promise<SeriesSummary | null>
+  deleteSeries: (id: string, version: string, day: string, confirmed: boolean) => Promise<'changed' | 'deleted' | 'error'>
+}
+
 export function needsReview(person: Participant, price: number) {
   return price > 0 && !person.paid && (person.payment === 'virement' || person.payment === 'paypal')
 }

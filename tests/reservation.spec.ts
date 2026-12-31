@@ -20,7 +20,7 @@ if (process.env.STUDIO_E2E === '1') {
     expect(await reset.json()).toEqual({ fixture: 'studio-reservation' })
   })
 
-  test('publier, réserver, consulter le billet et rendre la dernière place depuis un téléphone', async ({
+  test('publier, réserver, consulter la réservation et rendre la dernière place depuis un téléphone', async ({
     browser, page, baseURL, viewport,
   }) => {
     // Utiliser deux contextes empêche le navigateur du participant d’hériter du cookie admin.
@@ -69,7 +69,7 @@ if (process.env.STUDIO_E2E === '1') {
       await schedule.getByRole('button', { name: 'Confirmer ma place' }).tap()
       await expect(visitor.locator('main')).toContainText('Votre place est réservée')
       await expect(schedule).toContainText('Dernière place')
-      const ticketLink = schedule.getByRole('link', { name: 'Ouvrir mon billet' })
+      const ticketLink = schedule.getByRole('link', { name: 'Ouvrir ma réservation' })
       await expect(ticketLink).toHaveJSProperty('href', baseURL + '/reservation/billet#' + firstRequestId)
       const again = schedule.getByRole('button', { name: 'Inscrire un autre enfant' })
       await again.tap()
@@ -90,11 +90,15 @@ if (process.env.STUDIO_E2E === '1') {
       await expect(ticketLink).toHaveJSProperty('href', ticketUrl)
 
       // Contrôler aussi les données renvoyées au navigateur, même si elles ne sont pas affichées.
-      const [lookup] = await Promise.all([
-        visitor.waitForResponse(response =>
-          response.request().method() === 'POST' && new URL(response.url()).pathname === '/reservation/billet'),
-        ticketLink.tap(),
-      ])
+      // Lire la réponse de l’application avant que Chromium ne libère son contenu.
+      let lookup = ''
+      await visitor.route('**/reservation/billet', async route => {
+        if (route.request().method() !== 'POST') return route.continue()
+        const response = await route.fetch()
+        lookup = await response.text()
+        await route.fulfill({ response })
+      })
+      await ticketLink.tap()
       await expect(visitor).toHaveURL(ticketUrl)
       const ticket = visitor.locator('main')
       await expect(ticket).toContainText(course + ' · enfants')
@@ -102,9 +106,11 @@ if (process.env.STUDIO_E2E === '1') {
       await expect(ticket).toContainText(/14[:h]00.*16[:h]00/)
       await expect(ticket).toContainText(/20\s*€/)
       await expect(ticket).toContainText(/sur place/i)
-      await expect(ticket.getByRole('img', { name: 'QR code pour consulter ce billet' })).toBeVisible()
+      await expect(ticket.getByRole('img', { name: 'QR code pour consulter cette réservation' })).toBeVisible()
       await expect(ticket).not.toContainText('Règlement reçu')
-      for (const content of [await visitor.content(), await lookup.text()]) {
+      await visitor.unroute('**/reservation/billet')
+      expect(lookup).toContain(course)
+      for (const content of [await visitor.content(), lookup]) {
         expect(content).not.toContain(email)
         expect(content).not.toMatch(/Camille|André Exemple/)
       }
@@ -135,17 +141,18 @@ if (process.env.STUDIO_E2E === '1') {
       await person.getByRole('button', { name: 'Confirmer le paiement' }).click()
       await expect(page).toHaveURL(/status=paid/)
       await expect(person).toContainText('Sur place · Payé')
-      await person.getByRole('button', { name: 'Envoyer le billet' }).click()
+      await person.getByRole('button', { name: 'Envoyer la réservation' }).click()
       const emailLink = person.getByRole('link', { name: 'Préparer l’e-mail' })
       await expect(emailLink).toBeVisible()
       const mail = new URL((await emailLink.getAttribute('href'))!)
       expect(mail.protocol).toBe('mailto:')
       expect(mail.pathname).toBe(email)
+      expect(mail.searchParams.get('subject')).toBe('Votre réservation · ' + course)
       expect(mail.searchParams.get('body')).toContain(ticketUrl)
-      await expect(person.getByRole('img', { name: 'QR code du billet' })).toBeVisible()
+      await expect(person.getByRole('img', { name: 'QR code de la réservation' })).toBeVisible()
       const png = page.waitForEvent('download')
       await person.getByRole('button', { name: 'Télécharger le QR code' }).click()
-      expect((await png).suggestedFilename()).toBe('billet-studio360.png')
+      expect((await png).suggestedFilename()).toBe('reservation-studio360.png')
       await session.getByRole('button', { name: 'Fermer les inscriptions' }).click()
       await expect(page).toHaveURL(/status=closed/)
       await visitor.goto('/reservation')
@@ -170,7 +177,7 @@ if (process.env.STUDIO_E2E === '1') {
       await expect(session).not.toContainText('Camille Exemple')
       await expect(session).toContainText('Lou Exemple')
       await visitor.goto(ticketUrl)
-      await expect(ticket).toContainText('Billet introuvable')
+      await expect(ticket).toContainText('Réservation introuvable')
       await expect(ticket).not.toContainText(course)
       await visitor.goto('/reservation')
       await expect(day).toHaveAccessibleName(/Dernière place/)
@@ -214,8 +221,97 @@ if (process.env.STUDIO_E2E === '1') {
     }
   })
 
+  test('supprimer toute une série après une inscription tardive et garder son homonyme', async ({
+    browser, page, baseURL, viewport,
+  }) => {
+    const visitor = await browser.newPage({ baseURL, viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+    const first = new Date(Date.now() + 21 * 86400000)
+    first.setUTCDate(first.getUTCDate() - (first.getUTCDay() + 6) % 7)
+    const date = (offset: number) => new Date(first.getTime() + offset * 86400000).toISOString().slice(0, 10)
+    const form = page.locator('#nouvelle')
+    const sessions = page.locator('[data-workshop]')
+    const calendar = visitor.locator('[data-calendar]')
+    try {
+      await page.goto('/admin')
+      await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
+      await page.getByRole('button', { name: 'Se connecter' }).click()
+      await page.getByRole('link', { name: 'Gérer les séances' }).click()
+
+      // Même intitulé, même public et même lundi, mais deux créations distinctes.
+      for (const series of [false, true]) {
+        await page.getByRole('button', { name: 'Créer un atelier' }).click()
+        await form.getByRole('button', { name: 'Adultes' }).click()
+        await form.locator('[name=title]').fill(course)
+        await form.locator('[name=date]').fill(date(0))
+        await form.locator('[name=time]').fill(series ? '15:00' : '09:00')
+        await form.locator('[name=end]').fill(series ? '17:00' : '11:00')
+        if (series) {
+          await form.getByRole('button', { name: 'Plusieurs jours' }).click()
+          await form.locator('[name=days]').nth(1).check()
+          await form.getByLabel('Répéter chaque semaine').check()
+          await form.locator('[name=weeks]').fill('2')
+        }
+        await form.getByRole('button', { name: series ? 'Publier la série' : 'Publier la séance' }).click()
+        await expect(sessions).toHaveCount(series ? 2 : 1)
+      }
+
+      const selected = sessions.filter({ hasText: /15[:h]00.*17[:h]00/ })
+      const remove = selected.getByRole('button', { name: 'Supprimer l’atelier', exact: true })
+      const panel = page.locator('[data-deletion]')
+      const confirm = panel.getByRole('button', { name: 'Confirmer la suppression', exact: true })
+      await remove.click()
+      await expect(confirm).toBeEnabled()
+      await expect(panel.getByRole('checkbox')).toHaveCount(0)
+      await panel.getByRole('button', { name: 'Annuler', exact: true }).click()
+      await expect(panel).not.toBeVisible()
+      await expect(sessions).toHaveCount(2)
+      await remove.click()
+      await expect(confirm).toBeEnabled()
+
+      // Le récapitulatif du premier lundi doit aussi protéger le mardi de la semaine suivante.
+      await visitor.goto('/reservation')
+      await calendar.getByRole('button', { name: 'Semaine suivante' }).tap()
+      await calendar.locator('[data-date="' + date(8) + '"]').tap()
+      await calendar.locator('[name=first]').fill('Sam')
+      await calendar.locator('[name=last]').fill('Exemple')
+      await calendar.locator('[name=email]').fill('sam@example.test')
+      await calendar.locator('[name=privacy]').check()
+      await calendar.getByRole('button', { name: 'Confirmer ma place' }).tap()
+      await calendar.getByRole('link', { name: 'Ouvrir ma réservation' }).tap()
+      await expect(visitor).toHaveURL(/\/reservation\/billet#/)
+      await expect(visitor.locator('main')).toContainText('Votre place est réservée')
+
+      await confirm.click()
+      await expect(panel.getByRole('alert')).toContainText(/changé/)
+      await visitor.reload()
+      await expect(visitor.locator('main')).toContainText('Votre place est réservée')
+      await panel.getByRole('button', { name: 'Actualiser le récapitulatif' }).click()
+      const acknowledge = panel.getByRole('checkbox')
+      await expect(acknowledge).not.toBeChecked()
+      await acknowledge.check()
+      await confirm.click()
+      await expect(page.getByRole('status').filter({ hasText: 'Atelier supprimé' })).toBeVisible()
+      await expect(sessions).toHaveCount(1)
+      await expect(sessions).toContainText(/09[:h]00.*11[:h]00/)
+      await page.getByRole('button', { name: 'Semaine suivante' }).click()
+      await expect(page.locator('[data-day]:not([data-state=empty])')).toHaveCount(0)
+
+      await visitor.reload()
+      await expect(visitor.locator('main')).toContainText('Réservation introuvable')
+      await visitor.goto('/reservation')
+      await expect(calendar.locator('[data-date]:enabled')).toHaveCount(1)
+      await calendar.locator('[data-date="' + date(0) + '"]').tap()
+      await expect(calendar.locator('[data-session]')).toHaveCount(1)
+      await expect(calendar.locator('[data-session]')).toContainText(/09[:h]00.*11[:h]00/)
+      await calendar.getByRole('button', { name: 'Semaine suivante' }).tap()
+      await expect(calendar.locator('[data-date]:enabled')).toHaveCount(0)
+    } finally {
+      await visitor.close()
+    }
+  })
+
   if (process.env.STUDIO_BANK_IBAN === testIban) {
-    test('rapprocher le virement, remettre le billet puis le retirer', async ({ browser, page, baseURL, viewport }) => {
+    test('rapprocher le virement, envoyer la réservation puis la retirer', async ({ browser, page, baseURL, viewport }) => {
       const visitor = await browser.newPage({ baseURL, viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
       const participant = 'lucie@example.test'
       const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
@@ -248,8 +344,8 @@ if (process.env.STUDIO_E2E === '1') {
         const reference = 'SC-' + requestId.slice(0, 8).toUpperCase()
         const url = baseURL + '/reservation/billet#' + requestId
         await visitor.getByRole('button', { name: 'Confirmer ma place' }).tap()
-        const ticket = visitor.getByRole('article', { name: 'Billet de réservation' })
-        const qr = ticket.getByRole('img', { name: 'QR code pour consulter ce billet' })
+        const ticket = visitor.getByRole('article', { name: 'Détails de la réservation' })
+        const qr = ticket.getByRole('img', { name: 'QR code pour consulter cette réservation' })
         await expect(ticket).toContainText('En attente de règlement')
         await expect(ticket).toContainText(testIban)
         await expect(ticket).toContainText('Communication · ' + reference)
@@ -266,7 +362,7 @@ if (process.env.STUDIO_E2E === '1') {
         await expect(person).toContainText('Lucie Exemple')
         await expect(person).toContainText(reference)
         await expect(person).toContainText('Virement bancaire · À vérifier')
-        const send = person.getByRole('button', { name: 'Envoyer le billet' })
+        const send = person.getByRole('button', { name: 'Envoyer la réservation' })
         await expect(send).toHaveCount(0)
         await person.getByText('Confirmer le virement', { exact: true }).click()
         await expect(person).toContainText(/Montant attendu.*30\s*€/)
@@ -275,7 +371,7 @@ if (process.env.STUDIO_E2E === '1') {
         await expect(page).toHaveURL(/status=paid/)
         await expect(person).toContainText('Virement bancaire · Payé')
         await send.click()
-        await expect(person.getByRole('img', { name: 'QR code du billet' })).toBeVisible()
+        await expect(person.getByRole('img', { name: 'QR code de la réservation' })).toBeVisible()
         const mail = new URL((await person.getByRole('link', { name: 'Préparer l’e-mail' }).getAttribute('href'))!)
         expect(mail.protocol).toBe('mailto:')
         expect(mail.pathname).toBe(participant)
@@ -291,7 +387,7 @@ if (process.env.STUDIO_E2E === '1') {
         await person.getByRole('button', { name: 'Confirmer le retrait' }).click()
         await expect(page).toHaveURL(/status=released/)
         await visitor.reload()
-        await expect(visitor.locator('main')).toContainText('Billet introuvable')
+        await expect(visitor.locator('main')).toContainText('Réservation introuvable')
         await expect(qr).toHaveCount(0)
       } finally {
         await visitor.close()

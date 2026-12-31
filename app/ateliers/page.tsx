@@ -1,13 +1,16 @@
 import Link from 'next/link'
 import Machine from '@/components/atelier/Machine'
-import { site } from '@/data/site'
+import { getEmailHref, getWorkshopContact, site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 import { pageMetadata } from '@/lib/page-metadata'
 import styles from './Ateliers.module.css'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata = pageMetadata({
   path: '/ateliers',
   title: 'Ateliers créatifs à Seraing, près de Liège',
-  description: 'Découvrez nos cours de couture pour débutants à Seraing, les groupes enfants et adultes et les ateliers de dessin et de flocage en préparation.',
+  description: 'À Seraing, découvrez les cours de couture pour enfants et adultes, les ateliers privés et les anniversaires créatifs. Dessin et flocage en préparation.',
   image: { src: '/atelier/table-creative.webp', alt: 'Une fleur prend forme sur le papier et le tissu à l’atelier' },
 })
 
@@ -16,7 +19,34 @@ const upcoming = [
   { name: 'Flocage', scene: 'flocage', text: 'Découper un motif, le poser sur un T-shirt et soulever la feuille pour le découvrir sur le coton.' },
 ]
 
-export default function WorkshopsPage() {
+const requests = [
+  {
+    id: 'prive',
+    title: 'Cours particuliers et ateliers privés',
+    description: 'Envie de coudre à deux avec votre enfant ? Dites-nous ce que vous aimeriez créer, le nombre de participants et vos disponibilités.',
+    subject: 'Cours particulier ou atelier privé',
+    message: 'Bonjour, j’aimerais organiser un atelier privé. Pourriez-vous me renseigner sur les dates et les tarifs ?',
+    action: 'Demander un atelier privé',
+  },
+  {
+    id: 'anniversaire',
+    title: 'Anniversaires en groupe',
+    description: 'Pour souffler les bougies autour d’une création commune, indiquez-nous la date souhaitée, l’âge et le nombre de participants.',
+    subject: 'Anniversaire créatif en groupe',
+    message: 'Bonjour, j’aimerais organiser un anniversaire en groupe. Pourriez-vous me renseigner sur les dates et les tarifs ?',
+    action: 'Préparer un anniversaire',
+  },
+] as const
+
+function requestHref(contact: Parameters<typeof getWorkshopContact>[0], request: typeof requests[number]) {
+  const message = encodeURIComponent(request.message)
+  return contact.whatsapp
+    ? `${getWorkshopContact(contact).href}?text=${message}`
+    : `${getEmailHref(contact.email, request.subject)}&body=${message}`
+}
+
+export default async function WorkshopsPage() {
+  const contact = await getPublicContact()
   const firstPrice = Math.min(site.workshopFee.child, site.workshopFee.adult)
   return <section className={styles.page}>
     <div className={styles.sheet}>
@@ -41,6 +71,14 @@ export default function WorkshopsPage() {
           <p>{text}</p>
         </li>)}
       </ul>
+      <div className={styles.requests}>
+        {requests.map(request => <section key={request.id} id={request.id}>
+          <h2>{request.title}</h2>
+          <p>{request.description}</p>
+          <a className={styles.action} href={requestHref(contact, request)}>{request.action}</a>
+        </section>)}
+      </div>
+      <p className={styles.notice}>Nous convenons ensemble de la date et du tarif avant de confirmer votre réservation.</p>
     </div>
   </section>
 }

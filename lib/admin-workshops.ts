@@ -4,7 +4,7 @@ import { getAdminToken } from './admin-session'
 import { studioScope } from './studio-scope'
 import { studioClient } from './studio-supabase'
 import { isPayment } from './workshop-types'
-import type { AdminWorkshop } from './organiser'
+import type { AdminWorkshop, SeriesSummary } from './organiser'
 import { seriesDates } from './series'
 
 export async function workshopAdmin() {
@@ -21,7 +21,16 @@ export async function workshopAdmin() {
 
 type AdminClient = Awaited<ReturnType<typeof workshopAdmin>>
 type WorkshopRpc = 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
-  | 'studio_create_schedule' | 'studio_admin_ticket'
+  | 'studio_create_schedule' | 'studio_admin_ticket' | 'studio_series_summary' | 'studio_delete_series'
+
+export function isSeriesSummary(data: unknown): data is SeriesSummary {
+  const summary = data as Partial<SeriesSummary> | null
+  return Boolean(summary && typeof summary.version === 'string' && /^[a-f0-9]{64}$/.test(summary.version) &&
+    Array.isArray(summary.dates) && summary.dates.length > 0 && summary.dates.every(slot =>
+      slot && typeof slot.starts_at === 'string' && Number.isFinite(Date.parse(slot.starts_at)) &&
+      Number.isInteger(slot.minutes) && slot.minutes > 0 && Number.isInteger(slot.bookings) &&
+      Number.isInteger(slot.paid) && slot.paid >= 0 && slot.paid <= slot.bookings))
+}
 
 export async function workshopRpc(client: AdminClient, name: WorkshopRpc, params: Record<string, unknown> = {}): Promise<unknown> {
   try {

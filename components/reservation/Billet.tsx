@@ -52,7 +52,7 @@ export default function Billet({ ticket, request, contact, demo, viewing, onRevi
   const { day, start, end, price } = formatSession(ticket)
   // Le fragment privé reste hors des requêtes HTTP de navigation et des liens de paiement.
   const link = origin + '/reservation/billet#' + (demo ? sampleHash(ticket, code) : request)
-  return <article className={styles.ticket} ref={panel} tabIndex={-1} aria-label="Billet de réservation">
+  return <article className={styles.ticket} ref={panel} tabIndex={-1} aria-label="Détails de la réservation">
     <div className={styles.stub}>
       <span>{demo ? 'Exemple sans valeur' : site.name} · {code}</span>
       <h3 role="status">{confirmed ? 'Votre place est réservée.' : 'En attente de règlement'}</h3>
@@ -64,10 +64,10 @@ export default function Billet({ ticket, request, contact, demo, viewing, onRevi
     <div className={styles.bottom}>
       {confirmed ? <>
         {origin && <QRCodeSVG value={link} marginSize={4} size={216} level="M" fgColor="#292638" role="img"
-          title="QR code pour consulter ce billet" />}
-        <p>{demo ? 'Billet fictif. Aucune inscription réelle.' : 'Gardez ce lien privé pour retrouver votre billet sans compte.'}</p>
+          title="QR code pour consulter cette réservation" />}
+        <p>{demo ? 'Exemple de réservation. Aucune inscription réelle.' : 'Gardez ce lien privé pour retrouver votre réservation sans compte.'}</p>
       </> : <>
-        <p>La place est retenue. L’atelier doit vérifier le règlement avant de délivrer le billet.</p>
+        <p>La place est retenue. L’atelier doit vérifier le règlement avant de délivrer le QR code.</p>
         {demo ? onReview && <button className={buttons.action} type="button" onClick={() => onReview(request)}>
           Voir la demande côté organisateur
         </button>
@@ -75,7 +75,7 @@ export default function Billet({ ticket, request, contact, demo, viewing, onRevi
       </>}
       {!viewing && origin && (confirmed || !demo) && <a className={buttons.action} href={link}
         target={demo ? '_blank' : undefined} rel={demo ? 'noopener noreferrer' : undefined}>
-        {confirmed ? 'Ouvrir mon billet' : 'Suivre ma réservation'}{demo && <span className="sr-only"> (nouvel onglet)</span>}
+        {confirmed ? 'Ouvrir ma réservation' : 'Suivre ma réservation'}{demo && <span className="sr-only"> (nouvel onglet)</span>}
       </a>}
       {viewing && !confirmed && !demo && <button className={buttons.action} onClick={() => location.reload()}>Vérifier mon règlement</button>}
     </div>
@@ -97,7 +97,7 @@ export function Consultation({ preview, contact }: { preview: boolean; contact: 
         const value = demo ? sampleTicket(request) ?? 'missing' : await readTicket(request)
         if (version === current) setResult({ value, request, demo })
       } catch (error) {
-        console.error('[Billet.tsx > refresh] Billet inaccessible, type reçu', error instanceof Error ? error.name : typeof error)
+        console.error('[Billet.tsx > refresh] Réservation inaccessible, type reçu', error instanceof Error ? error.name : typeof error)
         if (version === current) setResult({ value: 'unavailable', request, demo })
       }
     }
@@ -105,8 +105,8 @@ export function Consultation({ preview, contact }: { preview: boolean; contact: 
     window.addEventListener('hashchange', refresh)
     return () => { version++; window.removeEventListener('hashchange', refresh) }
   }, [preview])
-  if (!result) return <p role="status">Ouverture du billet…</p>
-  if (result.value === 'missing') return <p role="alert">Billet introuvable. Vérifiez le lien ou contactez l’atelier.</p>
-  if (result.value === 'unavailable') return <p role="alert">Le billet est momentanément inaccessible. Réessayez dans quelques instants.</p>
+  if (!result) return <p role="status">Ouverture de la réservation…</p>
+  if (result.value === 'missing') return <p role="alert">Réservation introuvable. Vérifiez le lien ou contactez l’atelier.</p>
+  if (result.value === 'unavailable') return <p role="alert">La réservation est momentanément inaccessible. Réessayez dans quelques instants.</p>
   return <Billet key={result.request} ticket={result.value} request={result.request} demo={result.demo} viewing contact={contact} />
 }
