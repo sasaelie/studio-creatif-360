@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="1000" viewBox="0 0 400 500">
+  <defs>
+    <g id="flower" stroke="none">
+      <path d="M-3.4-4C-9-17 9-17 3.4-4C14-13 18 2 5 1C19 7 3 19 0 6C-4 19-17 7-5 1C-18 2-14-13-3.4-4Z"/>
+      <circle r="3.6" fill="#ffd385"/>
+    </g>
+    <g id="glint" fill="none" stroke="#b65c7d" stroke-width="2.35" stroke-linecap="round">
+      <path d="M-3-7L-8-16M3-9L4-21M10-6L17-13"/>
+    </g>
+    <path id="tape" d="M301 265C357 264 378 291 333 330C284 371 347 431 199 407"/>
+    <g id="spool">
+      <path d="M-42 34V41A42 12 0 0 0 42 41V34Z" fill="#ffdeab"/>
+      <ellipse rx="42" ry="12" cy="34" fill="#fff5da"/>
+      <path d="M-34-37V32C-33 42 34 44 34 32V-37Z"/>
+      <path d="M-34 25Q-10 34 34 21M-34-12Q14-5 34 7M-34 10Q-18 17 34 16M-34-18Q12-7 34-18M-34 19Q-3 15 34-8M-34-6Q-15 2 34 2M-34 32Q12 23 34 13" stroke="#302a4e" stroke-opacity=".44" stroke-width="1.75"/>
+      <path d="M-42-42V-35A42 12 0 0 0 42-35V-42Z" fill="#ffdeab"/>
+      <ellipse rx="42" ry="12" cy="-42" fill="#fff5da"/>
+      <ellipse rx="9" ry="3" cy="-42" fill="#302a4e" stroke="none"/>
+    </g>
+  </defs>
+  <path fill="#edf3fa" d="M0 0H400V500H0Z"/>
+  <g stroke="#302a4e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <use xlink:href="#glint" transform="translate(195 128) rotate(-17) scale(1.3)"/>
+    <circle cx="106" cy="111" r="9" stroke="none" fill="#edb8c2"/>
+    <path d="M56 178L79 174L73 195Z" fill="#b9dacb" stroke="#b9dacb"/>
+    <g transform="translate(210 198) rotate(-33)">
+      <path d="M-91 45C-118 13-171 31-160 64C-150 96-94 95-76 70C-66 59-69 41-53 34L-4 12C14 17 102-17 172-46C118-48 18-21-9-13L-45 16C-61 24-74 26-91 45Z" fill="#cacbde"/>
+      <path d="M-24 2L-46 17C-67 30-73 19-101 26C-147 8-188 64-145 86C-113 104-65 86-65 56L-51 34L-12 17Z" fill="#da6288"/>
+      <path d="M-98 42C-115 30-153 46-144 64C-136 83-90 76-86 58C-85 51-91 46-98 42Z" fill="#edf3fa"/>
+      <path d="M16-8L105-34M65-11L133-36" stroke="#797896" stroke-width="1.5"/>
+      <path d="M-83-37Q-103-69-153-59Q-177-54-165-34C-151-9-102-16-83-14Q-39-5-21 6C-6 15 79 11 174 34C131 6 48-6-4-16Q-23-23-50-23Z" fill="#e1dfeb"/>
+      <path d="M-86-45C-98-69-151-89-171-62C-196-27-145-2-104-10Q-72-16-22 8L-11-18Q-54-25-86-45Z" fill="#ef96a9"/>
+      <path d="M-108-44C-126-60-151-62-156-52C-165-32-109-20-102-31Q-101-37-108-44Z" fill="#edf3fa"/>
+      <path d="M14 4C61 7 125 20 154 30" stroke="#797896" stroke-width="1.55"/>
+      <circle r="12" cx="-1" cy="-2" fill="#ffda87"/>
+      <path d="M-6 3L4-7" stroke-width="1.9"/>
+    </g>
+    <g transform="translate(299 239) rotate(-12)">
+      <ellipse rx="46" ry="37" fill="#ffdf91"/>
+      <ellipse rx="46" ry="37" cy="-12" fill="#fff5df"/>
+      <path d="M41 3C28 35-45 20-40-17S46-55 33-11C22 23-45 3-27-22C-9-47 41-24 16-6C0 6-29-9-14-19Q-3-26 8-17L-3-11" stroke="#ad714f" stroke-width="1.8"/>
+      <ellipse rx="10" ry="8" cy="-12" fill="#754353"/>
+    </g>
+    <use xlink:href="#tape" stroke-width="32" stroke-linecap="butt"/>
+    <use xlink:href="#tape" stroke="#ffdf91" stroke-linecap="butt" stroke-width="27.5"/>
+    <use xlink:href="#tape" stroke-width="13" stroke-linecap="butt" stroke-dasharray="1.7 8.3" stroke="#795052"/>
+    <use xlink:href="#tape" stroke-width="20" stroke-linecap="butt" stroke-dasharray="2 48" stroke="#795052"/>
+    <path d="M200 390L210 392L205 425L195 423Z" fill="#e4a957"/>
+    <path d="M136 357C182 334 173 433 92 430C59 429 70 401 89 425Q104 449 148 433" stroke="#bd6687" stroke-width="1.75"/>
+    <g transform="translate(103 384) rotate(-12) scale(.88)">
+      <use xlink:href="#spool" fill="#efa3b4" />
+    </g>
+    <g transform="translate(230 328) rotate(16) scale(.88)">
+      <use xlink:href="#spool" fill="#a8d1c5" />
+    </g>
+  </g>
+</svg>

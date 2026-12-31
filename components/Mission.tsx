@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { about } from '@/data/about'
 import Container from './ui/Container'
 import styles from './Mission.module.css'
 
@@ -18,10 +17,10 @@ export default function Mission() {
             </p>
             <p>
               Autour de la table, on peut montrer son essai, échanger une astuce et recommencer
-              ensemble. {about.teacher.name} vous accompagne jusqu’à ce que le geste devienne familier.
+              ensemble. Notre équipe vous accompagne jusqu’à ce que le geste devienne familier.
             </p>
             <Link href="/notre-mission" className={styles.teacherLink}>
-              Découvrir le parcours d’Assia
+              Découvrir l’ASBL
             </Link>
           </div>
         </article>

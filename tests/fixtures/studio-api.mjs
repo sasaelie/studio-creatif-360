@@ -1,0 +1,116 @@
+import { createServer } from 'node:http'
+
+const origin = 'http://127.0.0.1:37391'
+const env = process.env
+if (env.STUDIO_E2E !== '1' || env.STUDIO_SUPABASE_URL !== origin ||
+    env.STUDIO_SUPABASE_PUBLISHABLE_KEY !== 'studio-local-publishable' ||
+    env.STUDIO_ADMIN_EMAIL !== 'admin@example.test' || env.VERCEL_ENV === 'production') {
+  throw new Error('[studio-api.mjs > démarrage] Configuration locale fictive requise.')
+}
+
+// La saisie administrateur correspond à l’heure de Bruxelles, quel que soit le fuseau de la machine.
+process.env.TZ = 'Europe/Brussels'
+const user = {
+  id: '00000000-0000-4000-8000-000000000001', email: env.STUDIO_ADMIN_EMAIL,
+  email_confirmed_at: new Date().toISOString(), is_anonymous: false,
+}
+const contact = {
+  email: 'contact-ateliers@example.test', whatsapp: '', note: '',
+  revision: '00000000-0000-4000-8000-000000000002',
+}
+let workshop
+let signedIn = false
+
+function createWorkshop(params) {
+  if (workshop) return 'conflict'
+  workshop = {
+    id: '00000000-0000-4000-8000-000000000003',
+    title: params.p_title, audience: params.p_audience,
+    starts_at: new Date(params.p_start_local).toISOString(),
+    minutes: params.p_minutes, capacity: params.p_capacity,
+    price_cents: params.p_price_cents, closed: false, bookings: [],
+  }
+  return 'created'
+}
+
+function publicList() {
+  if (!workshop || workshop.closed) return []
+  const { id, title, audience, starts_at, minutes, capacity, price_cents, bookings } = workshop
+  return [{ id, title, audience, starts_at, minutes, capacity, price_cents, remaining: capacity - bookings.length }]
+}
+
+// Les garanties de concurrence sont testées en SQL.
+function reserve(params) {
+  if (!workshop || params.p_id !== workshop.id || workshop.closed) return 'closed'
+  if (workshop.bookings.length >= workshop.capacity) return 'full'
+  if (!params.p_request || params.p_privacy !== true || params.p_parental !== true ||
+      params.p_minor !== true || !params.p_guardian || !params.p_first || !params.p_last ||
+      !params.p_email || !params.p_phone) return 'invalid'
+  workshop.bookings.push({
+    id: crypto.randomUUID(),
+    first_name: params.p_first, last_name: params.p_last,
+    email: params.p_email, phone: params.p_phone, guardian: params.p_guardian,
+  })
+  return 'booked'
+}
+
+function manage(params) {
+  if (!workshop || params.p_id !== workshop.id) return 'invalid'
+  if (params.p_action === 'release') {
+    const index = workshop.bookings.findIndex(person => person.id === params.p_booking)
+    if (index < 0) return 'invalid'
+    workshop.bookings.splice(index, 1)
+  } else if (params.p_action === 'open' || params.p_action === 'close') {
+    workshop.closed = params.p_action === 'close'
+  } else return 'invalid'
+  return 'updated'
+}
+
+async function serve(request, response) {
+  const { pathname } = new URL(request.url, origin)
+  const reply = (value, status = 200) => {
+    response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    response.end(JSON.stringify(value))
+  }
+  const denied = () => reply({ code: '42501', message: 'Accès local refusé.' }, 403)
+  const post = request.method === 'POST'
+  if (pathname === '/reset' && post && request.headers['x-studio-test'] === 'reservation') {
+    workshop = undefined
+    signedIn = false
+    return reply({ fixture: 'studio-reservation' })
+  }
+  if (request.headers.apikey !== env.STUDIO_SUPABASE_PUBLISHABLE_KEY) return denied()
+  const admin = signedIn && request.headers.authorization === 'Bearer local-studio-session'
+  if (request.method === 'GET' && pathname === '/auth/v1/user') return admin ? reply(user) : denied()
+  if (request.method === 'GET' && pathname === '/rest/v1/studio_contact_settings') return reply(contact)
+  if (!post) return denied()
+
+  let body = ''
+  for await (const chunk of request) {
+    body += chunk
+    if (body.length > 10000) throw new RangeError('Corps de test trop long.')
+  }
+  const params = JSON.parse(body || '{}')
+  if (pathname === '/auth/v1/token') {
+    if (params.email !== user.email || params.password !== 'atelier-local-essai') return denied()
+    signedIn = true
+    return reply({ user, access_token: 'local-studio-session', token_type: 'bearer', refresh_token: 'local-only', expires_in: 3600 })
+  }
+  if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
+  if (params.p_scope !== 'preview') return denied()
+  if (pathname === '/rest/v1/rpc/studio_workshops') return reply(publicList())
+  if (pathname === '/rest/v1/rpc/studio_reserve') return reply(reserve(params))
+  if (!admin) return denied()
+  if (pathname === '/rest/v1/rpc/studio_admin_workshops') return reply(workshop ? [workshop] : [])
+  if (pathname === '/rest/v1/rpc/studio_create_workshop') return reply(createWorkshop(params))
+  if (pathname === '/rest/v1/rpc/studio_manage_workshop') return reply(manage(params))
+  console.error('[studio-api.mjs > serve] Route non simulée, chemin reçu', pathname)
+  reply({ message: 'Route de test inconnue.' }, 404)
+}
+
+createServer((request, response) => {
+  serve(request, response).catch(error => {
+    console.error('[studio-api.mjs > serve] Requête invalide, type reçu', error.name)
+    response.writeHead(400).end()
+  })
+}).listen(37391, '127.0.0.1', () => console.log('Simulation des séances prête sur', origin))

@@ -1,7 +1,20 @@
-import { test, expect } from '@playwright/test'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
+import { test, expect, type Page } from '@playwright/test'
 
-test.beforeEach(async ({ page }) => { await installBookingWidgetMock(page) })
+async function checkStudioSchedule(page: Page) {
+  const schedule = page.locator('main [data-seances]')
+  await expect(schedule).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+  expect(await page.locator('script[src]').evaluateAll(scripts =>
+    scripts.every(script => new URL((script as HTMLScriptElement).src).origin === location.origin)
+  )).toBe(true)
+  if (!process.env.STUDIO_SUPABASE_URL || !process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY) {
+    await expect(schedule.getByRole('status')).toHaveText(/^(Les disponibilités sont momentanément indisponibles|Aucune séance publiée pour le moment)\.$/)
+    await expect(schedule.locator('time, form')).toHaveCount(0)
+    const contact = schedule.getByRole('link', { name: /Poser une question/i })
+    await expect(contact).toBeVisible()
+    await expect(contact).toHaveAttribute('href', /^(?:mailto:[^\s@?]+@[^\s@?]+|https:\/\/wa\.me\/[1-9]\d{6,14})/i)
+  }
+}
 
 const paths = ['/', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/mentions-legales', '/rgpd']
 const corruptedText = /\u00C3[\u0080-\u00BF]|\u00C2[\u0080-\u00BF]|\u00E2[\u0080-\u00BF\u20AC\u2010-\u2027]|\uFFFD/
@@ -59,9 +72,11 @@ test('navigation mobile, clavier, ancres et menu paysage', async ({ page }) => {
   await trigger.click()
   await page.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('link', { name: 'Ateliers', exact: true }).click()
   await expect(dialog).not.toBeVisible()
-  await expect(page).toHaveURL(/#programme$/)
-  await expect.poll(() => page.locator('#programme h2').evaluate(element => Math.round(element.getBoundingClientRect().top))).toBeLessThan(200)
-  const anchorIsVisible = await page.locator('#programme h2').evaluate(element => element.getBoundingClientRect().top > document.querySelector('body > header')!.getBoundingClientRect().bottom)
+  await expect(page).toHaveURL(/#activites$/)
+  const section = page.locator('#activites')
+  await expect(section.getByRole('link')).toHaveText(['Couture', 'Dessin', 'Tufting', 'Flocage'])
+  await expect.poll(() => section.evaluate(element => Math.round(element.getBoundingClientRect().top))).toBeLessThan(200)
+  const anchorIsVisible = await section.evaluate(element => element.getBoundingClientRect().top > document.querySelector('body > header')!.getBoundingClientRect().bottom)
   expect(anchorIsVisible).toBe(true)
   await page.setViewportSize({ width: 844, height: 390 })
   await trigger.click()
@@ -90,24 +105,26 @@ test('les tarifs, le contact et les destinations du bandeau sont disponibles san
     await expect(contactLink).toHaveAccessibleName(/question|contact|écrire|whatsapp|e-mail/i)
     await expect(contactLink).toHaveAttribute('href', /^(?:mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+|https:\/\/wa\.me\/[1-9]\d{6,14})$/i)
 
-    const rail = page.getByRole('region', { name: 'Explorer l’atelier', exact: true })
+    const couture = page.locator('#couture')
+    const rail = couture.getByRole('region', { name: 'Explorer l’atelier', exact: true })
     for (const path of ['/reservation', '/cours/tissu', '/blog/chouchou']) {
       const card = rail.locator(`a[href="${path}"]`)
       await expect(card).toHaveAccessibleName(/\S/)
       await expect(card.locator('img')).toHaveCount(1)
     }
-    const sections = [hero, page.locator('#programme'), page.locator('#mission'), page.locator('#questions')]
-    const galleryBox = await rail.boundingBox()
-    const offerBox = await hero.boundingBox()
-    expect(await rail.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(await page.locator('#programme').evaluate(el => el.getBoundingClientRect().top))
-    const story = await page.locator('#au-fil').boundingBox()
-    expect(story!.y).toBeGreaterThanOrEqual(offerBox!.y + offerBox!.height - 1)
-    expect(galleryBox!.y).toBeGreaterThanOrEqual(story!.y + story!.height - 1)
-    const tops = await Promise.all(sections.map(section => section.evaluate(element => element.getBoundingClientRect().top)))
-    for (let index = 1; index < tops.length; index++) expect(tops[index]).toBeGreaterThan(tops[index - 1])
+    const sections = [hero, rail, page.locator('#programme'), page.locator('#au-fil'), page.locator('#mission'), page.locator('#questions')]
+    const bounds = await Promise.all(sections.map(section => section.evaluate(element => {
+      const { top, bottom } = element.getBoundingClientRect()
+      return { top, bottom }
+    })))
+    for (let index = 1; index < bounds.length; index++) {
+      expect(bounds[index].top).toBeGreaterThanOrEqual(bounds[index - 1].bottom - 1)
+    }
     await bookingLink.click()
     await expect(page).toHaveURL(/\/#programme$/)
-    await expect(page.locator('#programme a[data-booking-fallback]')).toBeVisible()
+    await checkStudioSchedule(page)
+    await page.goto('/reservation')
+    await checkStudioSchedule(page)
   } finally {
     await page.close()
   }
@@ -256,12 +273,11 @@ test('le retour reste sous le menu, même avec le texte agrandi sur petit écran
 
 test('les informations confirmées sont cohérentes entre les horaires, la FAQ et les pages', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#programme article')).toHaveCount(0)
-  await expect(page.locator('#programme')).not.toContainText('Mercredi')
+  await checkStudioSchedule(page)
   await page.getByText('Combien coûte un cours de couture ?', { exact: true }).click()
-  await expect(page.locator('#questions details[open]')).toContainText('module de réservation')
+  await expect(page.locator('#questions details[open]')).toContainText('Consultez les séances disponibles pour choisir une date.')
   await page.goto('/notre-mission')
-  await expect(page.getByRole('heading', { name: 'Qui est Assia, votre professeure de couture ?', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Qui anime les cours de couture ?', exact: true })).toBeVisible()
   await expect(page.locator('main')).toContainText('trois générations')
   await expect(page.locator('main')).toContainText('Les inscriptions à ces ateliers ne sont pas encore ouvertes.')
   for (const path of ['/localisation', '/mentions-legales', '/rgpd']) {
@@ -273,8 +289,28 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   await page.goto('/mentions-legales')
   await expect(page.locator('main')).toContainText('21 août 2026')
   await page.goto('/reservation?atelier=vendredi-enfants')
-  await expect(page.frameLocator('main iframe').getByRole('heading', { name: 'Choisissez un atelier' })).toBeVisible()
-  await expect(page.locator('main form')).toHaveCount(0)
+  await checkStudioSchedule(page)
+  await expect(page.locator('main')).not.toContainText('vendredi-enfants')
+})
+
+test('la fiche couture ouvre les séances du studio et revient aux disponibilités sans service tiers', async ({ page, baseURL }) => {
+  const external: string[] = []
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (['document', 'script'].includes(request.resourceType()) && url.origin !== baseURL) external.push(url.origin)
+  })
+  await page.goto('/')
+  const rail = page.locator('#couture')
+  const previous = rail.getByRole('button', { name: 'Fiche précédente' })
+  await previous.click()
+  await previous.click()
+  await rail.locator('[data-emphasis="active"] a[href="/reservation"]').click()
+  await expect(page).toHaveURL(/\/reservation$/)
+  await checkStudioSchedule(page)
+  await page.getByRole('link', { name: /Retour aux ateliers/ }).click()
+  await expect(page).toHaveURL(/\/#programme$/)
+  await checkStudioSchedule(page)
+  expect(external).toEqual([])
 })
 
 test('le patron reste dans les cours et les trois disponibilités sont lisibles sans lien d’inscription', async ({ page }) => {

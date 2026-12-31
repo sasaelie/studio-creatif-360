@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Ouvrir http://localhost:3000. Aucun fichier `.env` n'est nécessaire actuellement.
+Ouvrir http://localhost:3000. Sans configuration Supabase, la vitrine fonctionne et le planning propose le contact de l’atelier.
 
 ## Vérifications avant publication
 
@@ -53,40 +53,30 @@ nécessite une configuration et une validation spécifiques des liens et images.
 
 Les pages mission (`/notre-mission`), localisation (`/localisation`), catalogue
 (`/cours`), réservation, blog et informations légales sont implémentées.
-La réservation d’atelier est intégrée à la place de l’ancienne grille sur
-l’accueil et sur `/reservation`. Le même module présente les activités,
-horaires, tarifs et disponibilités gérés dans l’outil de réservation. L’ancienne
-grille et le formulaire de demande par e-mail sont supprimés. Les cours en ligne
-affichent leur programme, leur tarif indicatif et la mention « Bientôt disponible ».
 
-`data/booking.ts` centralise le script v4 fourni, l’organisation `studiocreatif360`, le
-mode `inline` et l’adresse de secours. Le code d’installation correspondant est :
+## Ateliers et inscriptions
 
-```html
-<a href="https://saas-booking-public-test.vercel.app/studiocreatif360" data-booking-fallback target="_blank" rel="noopener noreferrer">Ouvrir la réservation dans une nouvelle fenêtre</a>
-<script src="https://saas-booking-public-test.vercel.app/widget.js?v=4" data-organization="studiocreatif360" data-mode="inline" defer></script>
-```
+Sur l’accueil, `#activites` relie le carnet de couture aux trois ateliers en projet
+(dessin, tufting, flocage). Leurs dates et tarifs restent à définir.
+Les cours en ligne présentent leur programme et la mention « Bientôt disponible ».
 
-Dans cette application React, `useBookingWidget` crée le lien immédiatement avant
-le script, dans un conteneur réservé au SDK. Le script dépend de
-`document.currentScript` et reprend le lien précédent pour l’intégrer à son UI.
-Le SDK v4 gère ses propres messages, le redimensionnement, la connexion au
-calendrier, les erreurs et le nouvel essai. Le site attend seulement la création
-du module, sans exiger que l’iframe ait déjà une adresse : la v4 initialise son
-URL ensuite. Aucun masquage CSS de l’iframe n’est ajouté par le site.
+L’accueil (`#programme`) et `/reservation` utilisent tous deux
+`components/reservation/Seances.tsx`. Une demande réserve une place dans une séance
+collective de couture. Le responsable légal autorise chaque enfant séparément.
+La confirmation est affichée sur place. Il n’y a ni paiement ni e-mail automatique.
 
-Si le script lui-même échoue ou ne crée pas son module, le site propose le lien
-externe, un nouvel essai et le contact. Le lien est aussi rendu sans JavaScript.
-Les nœuds créés par le SDK sont retirés à la navigation ; la v4 dispose alors
-de son propre nettoyage. Aucune réservation ou disponibilité n’est inventée.
+Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
+puis `supabase/workshops.sql`. Les variables serveur `STUDIO_SUPABASE_URL` et
+`STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
+Aucune clé de service n’est nécessaire. Le code choisit les données de démonstration
+en local et sur les aperçus Vercel. Seul un déploiement de production utilise
+le planning de production. Aucun compte n’est créé à l’installation.
 
-Le dernier code fourni utilise le domaine `saas-booking-public-test.vercel.app`.
-Au contrôle du 6 décembre 2026, le script v4, `/studiocreatif360` et
-`/embed/studiocreatif360` y répondent HTTP 200 sans connexion Vercel. L’ancien domaine
-de recette demandait une connexion. Le service public affiche une mention de
-démonstration TEST : aucune place réelle, aucun paiement ni e-mail. Les contrôles
-portent sur l’intégration, sans création de réservation. Aucun réglage de l’outil
-ni aucune protection du service externe n’est modifié.
+Après activation de l’accès administrateur, ouvrir `/admin/seances` pour publier une
+date à l’heure de Bruxelles. Les modèles enfants et adultes préremplissent la durée
+et le prix. La capacité est limitée à cinq personnes. Fermer les inscriptions cache
+la date tout en conservant les inscrits. Un créneau fermé avec des inscrits reste
+occupé. Prévenir la personne avant de retirer définitivement son inscription.
 
 ## Modifier les coordonnées depuis son téléphone
 
@@ -94,11 +84,9 @@ L’administrateur ouvre `/admin`, saisit son mot de passe Supabase Auth et peut
 enregistrer l’e-mail public, un numéro WhatsApp au format international et une
 précision de contact. Laisser WhatsApp vide propose l’e-mail aux visiteurs.
 Une session dure au maximum 30 minutes. Les élèves peuvent consulter les cours
-et ouvrir le module de réservation sans compte sur ce site.
+et réserver une place sans compte sur ce site.
 
-L’espace admin utilise un projet Supabase dédié au site. Avant de le connecter,
-vérifier sa référence dans le tableau de bord, puis installer
-`supabase/contact-settings.sql` dans **ce projet**. Dans Supabase Auth,
+Pour activer l’accès, vérifier la référence du projet dédié au Studio. Dans Supabase Auth,
 préparer le compte administrateur avec une adresse vérifiée, puis inscrire son
 identifiant utilisateur (UUID) dans `studio_private.contact_admins.user_id`.
 La base limite les modifications à cette liste. Le formulaire ne crée pas de comptes.
@@ -144,6 +132,26 @@ Le scénario vérifie la connexion, la publication des coordonnées, un conflit
 entre deux onglets, le retrait de WhatsApp et la déconnexion. Arrêter le
 simulateur avec `Ctrl+C` dans le premier terminal pour effacer les données d’essai.
 
+### Tester les réservations sur des données fictives
+
+Après `npm run check`, utiliser deux terminaux distincts à la racine du projet.
+Dans chacun, définir uniquement les valeurs de simulation ci-dessous (shell POSIX).
+
+```sh
+export STUDIO_E2E=1 CI=1 VERCEL_ENV=preview STUDIO_ADMIN_EMAIL=admin@example.test
+export STUDIO_SUPABASE_URL=http://127.0.0.1:37391
+export STUDIO_SUPABASE_PUBLISHABLE_KEY=studio-local-publishable
+```
+
+Dans le premier, lancer `node tests/fixtures/studio-api.mjs`.
+Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/reservation.spec.ts`.
+Les deux contextes de navigation représentent l’administration et la famille.
+Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
+
+`tests/workshops.sql` contrôle les règles de réservation dans une base locale jetable
+contenant les schémas du Studio et un administrateur fictif. Le script s’exécute dans
+une transaction annulée à la fin. Ne jamais le lancer sur les bases hébergées.
+
 ## Organisation
 
 - `app/` : routes, layout et styles globaux.
@@ -152,8 +160,8 @@ simulateur avec `Ctrl+C` dans le premier terminal pour effacer les données d’
 - `components/cards/` : cartes de cours et d'articles.
 - `components/navigation/` : menu mobile avec dialogue natif accessible.
 - `data/` : contenu typé et navigation commune.
-- `hooks/` : logique React de l’en-tête et du chargement du module de réservation.
-- `tests/` : tests Playwright des routes, du responsive, du menu et du widget.
+- `hooks/` : logique React de navigation et de présentation.
+- `tests/` : tests Playwright des routes, du responsive, du menu, du planning et des inscriptions.
 - `docs/SUIVI-CORRECTIONS.md` : état de chaque point de la revue.
 
 Les composants gardent le JSX, les fichiers `.module.css` portent leurs styles,
@@ -188,7 +196,7 @@ le menu peut passer sur une deuxième ligne lorsque le texte est agrandi.
 
 `data/site.ts` centralise l’adresse confirmée par l’association : Rue Sous les
 Vignes 8, boîte 1, 4100 Seraing, Belgique. `data/about.ts` contient la mission et
-la présentation d’Assia ; `data/faq.ts` reprend les réponses fréquentes.
+la présentation de l’équipe. `data/faq.ts` reprend les réponses fréquentes.
 Les métadonnées, les URL canoniques, le sitemap et les données structurées de
 l’association relient ces pages. Aucun classement dans Google n’est garanti.
 
@@ -208,17 +216,11 @@ remplacés par les tests du code.
 Les mentions légales indiquent la publication aux Annexes du Moniteur belge du
 21 août 2026, d’après les renseignements fournis. L’association doit maintenir
 ces renseignements à jour et préciser ses
-modalités de conservation des correspondances. Le code n’ajoute pas de traceur
-publicitaire ni de stockage des champs côté vitrine. Le module de réservation
-traite les renseignements dans l’outil externe ; les informations de
-confidentialité doivent rester conformes à ses pratiques réelles.
-
-Les tests d’intégration utilisent un doublage du script et de l’iframe, isolé
-dans `tests/fixtures/booking-widget.ts`. Ils vérifient l’ordre lien/script, la
-navigation, le chargement du script, ses erreurs et l’accès sans JavaScript,
-sans appel d’écriture à l’outil. Leur réussite ne vaut pas validation d’une
-réservation réelle. Les contrôles du service réel sont consignés dans le suivi
-des corrections et restent distincts de ces tests simulés.
+modalités de conservation des correspondances et des inscriptions.
+Les inscriptions sont stockées dans le schéma privé `studio_classes` de Supabase.
+Les séances passées disparaissent du planning administrateur après 30 jours.
+Ce filtre ne supprime aucune donnée. Définir les délais et la procédure de
+suppression avec l’association avant les premières inscriptions réelles.
 
 Les tests nécessitent un build (`npm run check`). En CI, Chromium est installé
 automatiquement. Pour utiliser un navigateur déjà installé, renseigner la variable

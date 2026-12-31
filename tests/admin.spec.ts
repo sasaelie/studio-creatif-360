@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { validateContactValues } from '../lib/contact-values'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
 
 test('le numéro WhatsApp belge perd un seul zéro national après son indicatif', () => {
   const contact = { email: 'contact@example.test', note: '' }
@@ -35,7 +34,8 @@ test('la page admin invite le visiteur à se connecter et reste hors du référe
   const main = page.getByRole('main')
   const password = main.getByLabel('Mot de passe administrateur', { exact: true })
   const unavailable = main.getByRole('alert').filter({ hasText: /administration est momentanément indisponible/i })
-  await expect(password.or(unavailable)).toBeVisible()
+  const inactive = main.getByRole('status').filter({ hasText: 'L’accès administrateur n’est pas encore activé.' })
+  await expect(password.or(unavailable).or(inactive)).toBeVisible()
   await expect(main.locator('input[type="email"], input[type="tel"]')).toHaveCount(0)
   await expect(main.getByRole('button', { name: /enregistrer|s’inscrire|créer un compte/i })).toHaveCount(0)
   await expect(main.getByRole('link', { name: /s’inscrire|créer un compte/i })).toHaveCount(0)
@@ -62,7 +62,6 @@ if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
     const visitor = await browser.newPage({ baseURL })
     const secondTab = await page.context().newPage()
     try {
-      await installBookingWidgetMock(visitor)
       await page.goto('/admin')
       const password = page.getByLabel('Mot de passe administrateur', { exact: true })
       await expect(password).toHaveAttribute('type', 'password')

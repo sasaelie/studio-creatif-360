@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { articles } from '../data/articles'
 import { courses } from '../data/courses'
 import { site } from '../data/site'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
 
 test('les pages publiques restent lisibles et partageables sans JavaScript', async ({ browser, baseURL, request }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
@@ -72,7 +71,6 @@ test('les guides et les cours présentent le bon fil de navigation et des lectur
 })
 
 test('la navigation entre guides actualise le titre et la canonique, retour compris', async ({ page }) => {
-  await installBookingWidgetMock(page)
   await page.goto('/blog/chouchou')
   const title = await page.title()
   await page.locator('main a[href="/blog/materiel"]').click()

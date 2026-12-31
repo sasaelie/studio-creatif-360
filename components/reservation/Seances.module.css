@@ -1,0 +1,25 @@
+.list { max-width: 47rem; margin-inline: auto; color: #302939; text-align: left; }
+.empty { text-align: center; padding-bottom: .85rem; }
+.empty a, .form button { margin-top: 1.3rem; }
+.list p { margin: 0; color: #514955; line-height: 1.55; }
+.preview { background: #fff3e8; padding: 1rem; border-radius: 1rem; }
+.session { border-top: 1px solid #e8dbe0; padding-block: 1.5rem; }
+.overview { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; align-items: center; }
+.overview time { color: #903251; font-weight: 600; }
+.overview time::first-letter { text-transform: uppercase; }
+.overview h3 { font: 440 clamp(1.45rem, 3.8vw, 2rem)/1.15 var(--font-fraunces), Georgia, serif; margin: .5rem 0; color: #302939; }
+.count, .list .success { color: #204d40; background: #e8f4eb; padding: .5rem 1rem; border-radius: 2rem; font-weight: 600; }
+.list .success { border-radius: 1rem; padding: 1rem; margin-top: .9rem; }
+.list .full, .list [role=alert] { color: #923151; font-weight: 650; margin-top: 1rem; }
+.booking { margin-top: 1.25rem; }
+.booking summary { cursor: pointer; list-style: none; }
+.booking summary::-webkit-details-marker { display: none; }
+.form { margin-top: 1.25rem; padding: clamp(1rem, 3vw, 1.8rem); background: #fbf3f5; border-radius: 1.5rem; }
+.form a { color: #77304e; text-decoration: underline; text-underline-offset: .15em; }
+.fields { display: grid; gap: 1rem; margin-block: 1.3rem; }
+.fields label { display: grid; min-width: 0; gap: .35rem; font-weight: 600; }
+.fields input { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; min-width: 0; min-height: 3rem; padding: .6rem .8rem; border-radius: .75rem; background: #fff; border: 1px solid #897781; }
+.wide { grid-column: 1 / -1; }
+.check { display: flex; gap: .75rem; align-items: flex-start; min-height: 44px; margin-top: .8rem; cursor: pointer; }
+.check input { margin-top: .18rem; width: 1.18rem; height: 1.18rem; flex-shrink: 0; accent-color: #204d40; }
+@media (min-width: 39rem) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

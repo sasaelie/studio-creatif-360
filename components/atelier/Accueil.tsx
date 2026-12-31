@@ -32,8 +32,8 @@ export default async function Accueil() {
       </h1>
       <TableCreative />
       <div className={styles.info}>
-        <p>Les <strong>cours de couture à Seraing</strong> ouvrent le premier chapitre de notre ASBL. Assia accueille les débutants par groupes de {site.groupCapacity} personnes maximum.</p>
-        <dl id="tarifs" className={styles.fees} aria-label="Tarifs par séance">
+        <p>Du crayon à la laine, notre ASBL réunit petits et grands autour des arts manuels. Les <strong>cours de couture à Seraing</strong> accueillent les débutants par groupes de {site.groupCapacity} maximum.</p>
+        <dl id="tarifs" className={styles.fees} aria-label="Tarifs habituels par séance">
           <div>
             <dt>Enfants</dt><dd>{site.workshopHours.child} h</dd><dd>{site.workshopFee.child} €</dd>
           </div>
@@ -51,12 +51,15 @@ export default async function Accueil() {
         </div>
       </div>
     </section>
-    <a className={styles.follow} href="#au-fil">
+    <nav id="activites" className={styles.follow} aria-label="Activités créatives">
       <svg viewBox="0 0 32 32" stroke="currentColor" strokeWidth="1.35" aria-hidden="true">
         <path fill="#f3ced9" d="M12 11 C7 -1 25 -2 20 11 C31 2 36 20 22 18 C35 26 17 35 16 22 C13 36 -2 25 10 18 C-4 20 1 4 12 11Z" />
         <circle cx="16" cy="16" r="3.7" fill="#ffdf9a" />
       </svg>
-      Suivre la fleur
-    </a>
+      <a href="#couture">Couture</a>
+      <a href="#dessin">Dessin</a>
+      <a href="#tufting">Tufting</a>
+      <a href="#flocage">Flocage</a>
+    </nav>
   </div>
 }

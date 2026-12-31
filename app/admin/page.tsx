@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { adminConfigured, isAdmin } from '@/lib/admin-session'
 import { contactStoreConfigured, readContactRecord } from '@/lib/contact-store'
 import type { ContactRecord } from '@/lib/contact-values'
@@ -91,8 +92,14 @@ export default async function AdminPage({ searchParams }: {
           </div>
           {authenticated && <form action={logoutAction}><button className={styles.secondary} type="submit">Se déconnecter</button></form>}
         </header>
-        {!available ? <Notice status="unavailable" /> : authenticated ? (
-          <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />
+        {!configured ? <p role="status" className={styles.intro}>L’accès administrateur n’est pas encore activé.</p> :
+          !available ? <Notice status="unavailable" /> : authenticated ? (
+          <>
+            <p className={styles.intro}>
+              <Link href="/admin/seances" prefetch={false} className={styles.primary}>Gérer les séances</Link>
+            </p>
+            <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />
+          </>
         ) : (
           <>
             <Notice status={status === 'login-error' || status === 'session-expired' || status === 'signed-out' || status === 'unavailable' || status === 'logout-error' ? status : undefined} />

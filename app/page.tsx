@@ -8,6 +8,8 @@ import styles from '@/components/atelier/Accueil.module.css'
 import { pageMetadata } from '@/lib/page-metadata'
 import { site } from '@/data/site'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = pageMetadata({
   path: '/',
   title: 'Ateliers créatifs et cours de couture à Seraing',
@@ -19,12 +21,13 @@ export default function Home() {
   return (
     <div className={['studio-home', styles.paper].join(' ')}>
       <Accueil />
-      <Recit />
-      <div className={styles.notebook}>
-        <h2>Le carnet <em>de l’atelier</em></h2>
+      <div id="couture" className={styles.notebook}>
+        <h2>Le carnet <em>de couture</em></h2>
+        <p>Un premier projet, des gestes à essayer et quelques conseils de l’atelier.</p>
         <DiscoveryRail discoveryCards={discoveryCards} startIndex={openingCardIndex} />
       </div>
       <Programs />
+      <Recit />
       <Rencontres />
       <Faq />
     </div>

@@ -1,9 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
-
-test.beforeEach(async ({ page }) => {
-  await installBookingWidgetMock(page)
-})
 
 test('le dessin accompagne la lecture dans les deux sens et après rotation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -26,7 +21,9 @@ test('le dessin accompagne la lecture dans les deux sens et après rotation', as
   }
   await page.setViewportSize({ width: 844, height: 390 })
   await expect(story).not.toHaveAttribute('data-filigrane', '')
-  await expect(steps.last().locator('p')).toBeVisible()
+  const paragraphs = steps.last().locator('p')
+  await expect(paragraphs).toHaveCount(2)
+  for (const paragraph of await paragraphs.all()) await expect(paragraph).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(story).toHaveAttribute('data-filigrane', '')
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -34,7 +31,7 @@ test('le dessin accompagne la lecture dans les deux sens et après rotation', as
   await expect(pictures.first()).toBeHidden()
 })
 
-test('les dessins restent dans la page sans mouvement et le calendrier est directement accessible', async ({ page }) => {
+test('les dessins restent dans la page sans mouvement et les séances sont directement accessibles', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#au-fil')).not.toHaveAttribute('data-filigrane', '')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('une idée fleurit.')
@@ -44,7 +41,8 @@ test('les dessins restent dans la page sans mouvement et le calendrier est direc
   const main = page.getByRole('main')
   await main.getByRole('link', { name: 'Voir les séances', exact: true }).click()
   await expect(page).toHaveURL(/#programme$/)
-  await expect(page.frameLocator('#programme iframe').getByRole('heading')).toHaveText('Choisissez un atelier')
+  await expect(page.locator('#programme [data-seances]')).toBeVisible()
+  await expect(page.locator('#programme h2')).toHaveText('Les séances de couture à Seraing')
   await expect(page.locator('#programme h2')).toBeInViewport()
 })
 

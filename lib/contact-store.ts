@@ -5,6 +5,7 @@ import { site } from '@/data/site'
 import { getAdminToken } from './admin-session'
 import { validateContactValues, type ContactRecord, type ContactValues } from './contact-values'
 import { studioClient, studioConfigured } from './studio-supabase'
+import { studioScope as activeScope } from './studio-scope'
 
 const publicCacheTag = 'studio-public-contact'
 const fallback: ContactValues = { email: site.email, whatsapp: '', note: '' }
@@ -18,13 +19,6 @@ export class ContactConflictError extends Error {
     super('Les coordonnées ont changé. Rechargez la fiche avant de réessayer.')
     this.name = 'ContactConflictError'
   }
-}
-
-function activeScope(): ContactScope {
-  // Un build local ou un environnement Vercel personnalisé utilise la fiche de prévisualisation.
-  return process.env.VERCEL_ENV === 'production' &&
-    (!process.env.VERCEL_TARGET_ENV || process.env.VERCEL_TARGET_ENV === 'production')
-    ? 'production' : 'preview'
 }
 
 function initialValues(): ContactValues {

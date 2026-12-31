@@ -1,6 +1,4 @@
 import { expect, test, type Locator } from '@playwright/test'
-import { booking } from '../data/booking'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
 
 async function surface(control: Locator) {
   return control.evaluate(element => {
@@ -12,8 +10,6 @@ async function surface(control: Locator) {
     }
   })
 }
-
-test.beforeEach(async ({ page }) => { await installBookingWidgetMock(page) })
 
 test('les boutons des pages et des menus partagent le relief de Voir les séances', async ({ page }) => {
   await page.goto('/')
@@ -45,7 +41,10 @@ test('les boutons des pages et des menus partagent le relief de Voir les séance
   } else {
     await checkButtons(page.locator('body > header nav:visible a:last-child'))
   }
-  await checkButtons(page.locator('main button, #cours, #blog, #mission a, #questions a'))
+  await checkButtons(page.locator('main button:visible, #cours, #blog, #mission a, #questions a'))
+  if (!process.env.STUDIO_SUPABASE_URL || !process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY) {
+    await checkButtons(page.locator('#programme [data-seances]').getByRole('link', { name: /Poser une question/ }))
+  }
   const main = page.getByRole('main')
   const pages = {
     '/cours': /Découvrir ce cours/,
@@ -59,12 +58,12 @@ test('les boutons des pages et des menus partagent le relief de Voir les séance
     await checkButtons(main.getByRole('link', { name: 'Retour à l’accueil' }))
     await checkButtons(main.getByRole('link', { name }))
   }
-  await page.route(booking.scriptUrl, route => route.abort(), { times: 1 })
   await page.goto('/reservation')
-  await expect(main.getByRole('alert')).toContainText('indisponible')
-  await checkButtons(main.getByRole('button', { name: 'Réessayer' }))
-  await checkButtons(main.getByRole('link', { name: booking.fallbackLabel }))
-  await checkButtons(main.getByRole('link', { name: /Poser une question/ }))
+  const schedule = main.locator('[data-seances]')
+  await expect(schedule).toBeVisible()
+  if (!process.env.STUDIO_SUPABASE_URL || !process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY) {
+    await checkButtons(schedule.getByRole('link', { name: /Poser une question/ }))
+  }
 })
 
 test('les boutons se placent en colonne sur téléphone et les libellés restent entiers', async ({ page }) => {

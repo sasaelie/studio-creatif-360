@@ -8,17 +8,20 @@ import styles from './Recit.module.css'
 
 const histoire = [
   {
-    atelier: 'Dessin',
+    atelier: 'Dessin', id: 'dessin',
+    pratique: 'Au crayon, explorer les formes, les contours et les couleurs à partir d’un objet du quotidien.',
     debut: 'Dans un carnet,', fin: 'une petite fleur.',
     texte: 'Un enfant trace un rond. Sa voisine ajoute un pétale, puis lui passe le crayon. À eux deux, ils en dessinent cinq.',
   },
   {
-    atelier: 'Tufting',
+    atelier: 'Tufting', id: 'tufting',
+    pratique: 'Du tracé du motif au choix des fils, découvrir comment créer du relief avec la laine.',
     debut: 'Et si on marchait', fin: 'sur les pétales ?',
     texte: 'Avec le tufting, on pique des brins de laine dans une toile tendue. La fleur du carnet devient un tapis tout doux pour les pieds nus.',
   },
   {
-    atelier: 'Flocage',
+    atelier: 'Flocage', id: 'flocage',
+    pratique: 'Imaginer un motif, retirer les parties inutiles du film puis le transférer sur un vêtement.',
     debut: 'Sur un T-shirt,', fin: 'un bout de printemps.',
     texte: 'On découpe la fleur dans un film de flocage. Un coup de presse à chaud et le dessin part en balade sur un T-shirt.',
   },
@@ -34,14 +37,15 @@ export default function Recit() {
       )}
     </div>
     <div className={styles.chapitres}>
-      {histoire.map(({ atelier, debut, fin, texte }, index) =>
-        <article className={styles.chapitre} data-etape={index} key={debut}>
+      {histoire.map(({ atelier, debut, fin, texte, id, pratique }, index) =>
+        <section id={id} aria-labelledby={'titre-' + id} className={styles.chapitre} data-etape={index} key={id}>
           <div className={styles.page}>
             <span className={styles.repere}>{atelier} · en projet</span>
-            <h2>{debut}{' '}<em>{fin}</em></h2>
+            <h2 id={'titre-' + id}><span className="sr-only">{atelier} </span>{debut}{' '}<em>{fin}</em></h2>
             <p>{texte}</p>
+            <p className={styles.geste}>{pratique}</p>
           </div>
-        </article>
+        </section>
       )}
     </div>
   </section>
@@ -52,9 +56,9 @@ export function Rencontres() {
     <div className={styles.groupe} aria-hidden="true" />
     <article>
       <h2 id="titre-mission">Autour de <em>la même table.</em></h2>
-      <p>Dans la famille d’Assia, on coud depuis trois générations. Ce qu’elle a voulu garder de cette histoire, c’est la place à côté de soi, pour quelqu’un qui apprend.</p>
+      <p>À l’origine du studio, il y a trois générations de couturières et cette petite habitude de garder une place à côté de soi pour quelqu’un qui apprend.</p>
       <p>À Seraing, notre ASBL réunit petits et grands autour des activités manuelles. Aujourd’hui, on se passe le fil. Demain, ce sera peut-être un crayon.</p>
-      <Link href="/notre-mission" className={buttons.action}>Découvrir l’ASBL et Assia</Link>
+      <Link href="/notre-mission" className={buttons.action}>Découvrir l’ASBL</Link>
     </article>
   </section>
 }

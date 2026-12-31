@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
 
 const preview = '/essai-tissu'
 const paths = ['/reservation', '/cours/machine', '/blog/chouchou', '/cours/tissu', '/blog/materiel']
 
 test.beforeEach(async ({ page }) => {
-  await installBookingWidgetMock(page)
   await page.goto(preview)
 })
 

@@ -120,9 +120,12 @@ body:has(.paper) > header { box-shadow: 0 4px 21px #4121310c; }
 .confetti { inset: 0; z-index: 1; }
 .thread { top: 90.75%; left: 0; color: #ba6081; }
 .follow {
-  font: 550 .78rem/1.3 var(--font-dm-sans), sans-serif;
+  font: 550 clamp(.82rem, 1.2vw, .95rem)/1.3 var(--font-dm-sans), sans-serif;
   display: flex;
-  gap: .55rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: clamp(.75rem, 2vw, 1.75rem);
+  padding-inline: .5rem;
   align-items: center;
   min-height: 44px;
   color: #6a5a64;
@@ -130,9 +133,10 @@ body:has(.paper) > header { box-shadow: 0 4px 21px #4121310c; }
   margin: clamp(2.8rem, 5vw, 6rem) auto 0;
 }
 .follow svg { width: 1.45rem; color: var(--rose); }
-.follow:is(:hover, :focus-visible) { color: var(--rose); }
+.follow a { display: inline-flex; align-items: center; min-height: 44px; }
+.follow a:is(:hover, :focus-visible) { color: var(--rose); }
 .notebook {
-  background: #f9f0f3;
+  background: #fbf8fa;
   position: relative;
   isolation: isolate;
   padding: clamp(2.7rem, 5vw, 5rem) 0;
@@ -142,17 +146,24 @@ body:has(.paper) > header { box-shadow: 0 4px 21px #4121310c; }
   position: absolute;
   inset: 0;
   background: url('/satin-atelier.webp') center / cover no-repeat;
-  opacity: .14;
+  opacity: .08;
   z-index: -1;
 }
 .notebook > h2 {
   text-align: center;
   font-size: clamp(2rem,4.4vw,3.8rem);
   line-height: 1.12;
-  margin: 0 1rem 1.4rem;
+  margin: 0 1rem .75rem;
+}
+.notebook > p {
+  margin: 0 auto clamp(1.2rem, 2.8vw, 2.5rem);
+  text-align: center;
+  padding-inline: 1.5rem;
+  color: #574e59;
+  text-wrap: balance;
 }
 .notebook > h2 em { font: 500 1.1em/1 var(--hand); color: var(--rose); }
-.notebook > section { padding-right: 0; width: min(100%, 57rem); }
+.notebook > section { padding-right: 0; width: min(100%, 70rem); }
 @media (min-width: 62rem) {
   .entry { display: flex; flex-direction: column; justify-content: center; min-height: min(94svh, 64rem); }
 }
@@ -174,7 +185,7 @@ body:has(.paper) > header { box-shadow: 0 4px 21px #4121310c; }
   .fees { margin-block: 1.3rem; gap: 0; }
   .fees > div { justify-content: center; gap: .42em; }
   .fees > div + div { padding-left: 0; }
-  .follow { margin-top: 1.55rem; }
+  .follow { margin-top: .9rem; }
 }
 @media (max-width: 27.5rem) {
   .actions { grid-template-columns: 1fr; gap: .7rem; }

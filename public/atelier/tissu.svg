@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="1000" viewBox="0 0 400 500">
+  <defs>
+    <g id="flower" stroke="none">
+      <path d="M-3.4-4C-9-17 9-17 3.4-4C14-13 18 2 5 1C19 7 3 19 0 6C-4 19-17 7-5 1C-18 2-14-13-3.4-4Z"/>
+      <circle r="3.6" fill="#ffd385"/>
+    </g>
+    <g id="glint" fill="none" stroke="#b65c7d" stroke-width="2.35" stroke-linecap="round">
+      <path d="M-3-7L-8-16M3-9L4-21M10-6L17-13"/>
+    </g>
+    <pattern id="blossom" patternUnits="userSpaceOnUse" width="56" height="56">
+      <g fill="#fff8eb">
+        <use xlink:href="#flower" transform="translate(14 14) scale(.8)"/>
+        <use xlink:href="#flower" transform="translate(42 42) rotate(-35) scale(.74)"/>
+        <circle cx="42" cy="14" r="2"/><circle cx="14" cy="42" r="2"/>
+      </g>
+    </pattern>
+    <pattern id="pinstripes" patternUnits="userSpaceOnUse" width="16" height="25" patternTransform="rotate(-19)">
+      <path d="M4 0V25M10 0V25" stroke="#f8f6e5" stroke-width="2"/>
+    </pattern>
+    <pattern id="check" patternUnits="userSpaceOnUse" width="30" height="30">
+      <path d="M10 0V30M0 10H30" stroke="#fffbef" stroke-opacity=".65" stroke-width="14"/>
+    </pattern>
+    <pattern id="berries" patternUnits="userSpaceOnUse" width="28" height="28">
+      <circle cx="7" cy="7" r="3" fill="#cd6b87"/><circle cx="21" cy="21" r="3" fill="#cd6b87"/>
+    </pattern>
+  </defs>
+  <path fill="#f0eef9" d="M0 0H400V500H0Z"/>
+  <g stroke="#302a4e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <use xlink:href="#glint" transform="translate(75 179) rotate(-39) scale(1.3)"/>
+    <circle cx="128" cy="104" r="8.5" stroke="none" fill="#ecb1c2"/>
+    <path d="M312 94L334 86L331 109Z" fill="#b9dacb" stroke="#b9dacb"/>
+    <path d="M24 386H373" stroke-width="2.1"/>
+    <g transform="rotate(1.3 210 345)">
+      <path d="M97 332L323 329C359 329 362 379 327 384L79 385Q61 385 56 370Q60 355 78 352Q84 336 97 332Z" fill="#a6cfc5"/>
+      <path d="M97 332L323 329C359 329 362 379 327 384L79 385Q61 385 56 370Q60 355 78 352Q84 336 97 332Z" fill="url(#pinstripes)"/>
+      <path d="M79 352L315 352Q339 352 330 364M309 363L68 367" stroke="#426566" stroke-width="1.7"/>
+    </g>
+    <g transform="rotate(-3 197 319)">
+      <path d="M314 298Q349 297 354 311Q337 330 316 332L82 332C46 330 43 278 77 277L310 277Q328 277 335 283Q330 293 314 298Z" fill="#ffd987"/>
+      <path d="M314 298Q349 297 354 311Q337 330 316 332L82 332C46 330 43 278 77 277L310 277Q328 277 335 283Q330 293 314 298Z" fill="url(#check)"/>
+      <path d="M332 309L87 309Q75 310 78 317M314 298Q293 294 264 297M130 298L93 298" stroke="#9e6843" stroke-width="1.8"/>
+    </g>
+    <g transform="rotate(2.4 190 259)">
+      <path d="M78 228H306C356 225 357 288 311 287L91 287Q62 287 51 272Q66 258 78 258Q61 253 59 241Z" fill="#efd4de"/>
+      <path d="M78 228H306C356 225 357 288 311 287L91 287Q62 287 51 272Q66 258 78 258Q61 253 59 241Z" fill="url(#berries)"/>
+      <path d="M78 258H303Q321 259 315 268M62 272H303M78 248H108" stroke="#9f466c" stroke-width="1.75"/>
+    </g>
+    <g transform="rotate(-2 194 228)">
+      <path d="M92 195Q76 197 79 208L52 216Q63 231 78 232L96 235L311 234C349 234 347 190 312 190Z" fill="#fff5e3"/>
+      <path d="M79 208Q109 210 135 208L301 205Q324 205 318 215M87 220L280 218" stroke="#b88461" stroke-width="1.75"/>
+    </g>
+    <g transform="rotate(-15 219 176)">
+      <path d="M121 132H303A47 47 0 0 1 303 226H121Z" fill="#d65d86"/>
+      <path d="M121 132H303A47 47 0 0 1 303 226H121Z" fill="url(#blossom)"/>
+      <circle cx="121" cy="179" r="47" fill="#ffb5c3"/>
+      <path d="M114 225C55 215 78 124 131 143C183 162 152 228 111 211C71 195 97 137 131 157C160 175 135 212 111 195C92 181 117 154 131 172C139 181 125 194 117 183" stroke="#903b63" stroke-width="1.8"/>
+      <ellipse cx="121" cy="179" rx="8" ry="7" fill="#fff5e3"/>
+      <path d="M161 175C191 223 160 317 217 334C244 343 268 322 300 346C260 321 299 190 262 165Z" fill="#ec94aa"/>
+      <path d="M161 175C191 223 160 317 217 334C244 343 268 322 300 346C260 321 299 190 262 165Z" fill="url(#blossom)" stroke="none"/>
+      <path d="M266 334Q249 322 249 283M196 201Q187 290 215 310M175 178Q184 184 183 211" stroke="#af476f" stroke-width="1.8"/>
+      <path d="M201 311C221 338 249 311 283 328" stroke="#fffae9" stroke-width="2" stroke-dasharray="4.3 5.3"/>
+    </g>
+    <path d="M105 399C122 430 64 431 69 415C77 391 148 443 237 411" stroke="#bd6687" stroke-width="1.75"/>
+    <g transform="translate(262 413) rotate(-26)">
+      <ellipse rx="25" ry="16" fill="#f3a5b6"/>
+      <ellipse rx="19" ry="10" stroke-width="1.5"/>
+      <path d="M-5-3L5 3M5-3L-5 3" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

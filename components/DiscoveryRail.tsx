@@ -108,9 +108,7 @@ export default function DiscoveryRail({ discoveryCards, startIndex }: { discover
                   if (event.currentTarget.matches(':focus-visible')) glideRef.current?.moveTo(index, false)
                 }}>
                 <div className={styles.picture} data-fabric="">
-                  <Illustration src={card.image} alt={card.imageAlt}
-                    sizes="(min-width: 992px) min(19vw, 282px), (min-width: 528px) min(36vw, 282px), 64vw"
-                    priority={index === startIndex} />
+                  <Illustration src={card.image} alt={card.imageAlt} />
                 </div>
                 <span className={styles.caption} data-caption="">
                   <span className={styles.category}>{card.category}</span>

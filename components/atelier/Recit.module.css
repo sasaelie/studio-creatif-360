@@ -47,6 +47,16 @@
   color: #47434e;
   text-wrap: pretty;
 }
+.page .geste {
+  border-left: 2px solid #d5a5b6;
+  padding-left: 1rem;
+  font-size: clamp(.95rem, 1.16vw, 1.02rem);
+  color: #595362;
+  line-height: 1.5;
+  max-width: 43ch;
+}
+.chapitre[data-etape="1"] .geste { border-color: #9dc8bc; }
+.chapitre[data-etape="2"] .geste { border-color: #b6b6d6; }
 .dessin, .chapitre::before, .groupe {
   pointer-events: none;
   background: url('/atelier/motifs.webp') no-repeat;

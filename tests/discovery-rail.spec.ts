@@ -1,5 +1,4 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
 
 function imageFrame(card: Locator) {
   return card.locator('a > div').first()
@@ -37,7 +36,6 @@ async function swipeLeft(page: Page, track: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await installBookingWidgetMock(page)
   await page.goto('/')
 })
 
@@ -49,6 +47,7 @@ test('le titre et les fiches restent sobres et la matière est partagée', async
   await expect(active).not.toContainText(/\d+\s*\/\s*\d+/)
   await expect(rail.locator('canvas')).toHaveCount(0)
   await expect(rail.locator('a')).toHaveCount(5)
+  await expect(rail.locator('img[src*=".svg"]')).toHaveCount(5)
   await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource')
     .filter(resource => resource.name.endsWith('/satin-atelier.webp')).length)).toBe(1)
   const texture = await page.request.get('/satin-atelier.webp')

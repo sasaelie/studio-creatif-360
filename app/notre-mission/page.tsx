@@ -8,8 +8,8 @@ import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata({
   path: '/notre-mission',
-  title: 'Assia et notre ASBL créative à Seraing',
-  description: 'Rencontrez Assia et découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin, de tufting et de flocage.',
+  title: 'Notre ASBL créative à Seraing',
+  description: 'Découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin, de tufting et de flocage.',
 })
 
 export default function MissionPage() {
@@ -26,12 +26,12 @@ export default function MissionPage() {
     <p>{about.pedagogy}</p>
     <p>Pour essayer chez vous, notre guide explique <Link href="/blog/chouchou">comment coudre un chouchou avec une chute de tissu</Link>.</p>
     <h2>Horaires et tarifs des cours de couture à Seraing</h2>
-    <p>Les horaires, tarifs et disponibilités de chaque atelier sont présentés dans le module de réservation.</p>
+    <p>Retrouvez les horaires, le tarif et les places restantes sur chaque séance publiée par l’ASBL.</p>
     <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Choisir un atelier et réserver</Link>
     <h2>Cours de couture en ligne</h2>
     <p>{about.online}</p>
     <p><Link href="/cours">Découvrir les prochains cours en ligne</Link></p>
-    <h2>Qui est {about.teacher.name}, votre professeure de couture ?</h2>
+    <h2>Qui anime les cours de couture ?</h2>
     <p><strong>{about.teacher.role}</strong></p>
     {about.teacher.biography.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
     <h2>Où nous trouver à Seraing</h2>

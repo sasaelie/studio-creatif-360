@@ -1,14 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
-import { installBookingWidgetMock } from './fixtures/booking-widget'
 
 test.use({ reducedMotion: 'no-preference', hasTouch: true, launchOptions: {
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 } })
-
-test.beforeEach(async ({ page }) => {
-  await installBookingWidgetMock(page)
-})
 
 test('deux commandes, cinq coupons et des liens de collection sans flèches', async ({ page }) => {
   await page.goto('/essai-tissu')
