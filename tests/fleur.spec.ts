@@ -72,6 +72,18 @@ test('les trois personnages saluent une fois puis reprennent leur pose', async (
   }))
   expect(new Set(gestes.map(g => g[0])).size).toBe(3)
   expect(gestes.every(g => g[1] === 1)).toBe(true)
+  const ecart = await salut.evaluate(svg => {
+    const horaire = (nom: string) => {
+      const bras = svg.querySelector('[data-salut="' + nom + '"] [data-bras]')!
+      const t = bras.getAnimations()[0].effect!.getComputedTiming()
+      return { debut: t.delay ?? 0, duree: Number(t.duration) }
+    }
+    const adulte = horaire('mascotte')
+    const enfant = horaire('enfant')
+    // Au début de la descente les doigts sont encore à hauteur du visage.
+    return adulte.debut + .8 * adulte.duree - (enfant.debut + enfant.duree)
+  })
+  expect(ecart).toBeGreaterThan(0)
   await expect.poll(() => salut.locator('[data-salut]').evaluateAll(groupes =>
     groupes.every(g => getComputedStyle(g).opacity === '0' && g.getAnimations().length === 0)
   ), { timeout: 9000 }).toBe(true)

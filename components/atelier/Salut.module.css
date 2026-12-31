@@ -7,6 +7,7 @@
 .mascotte {
   --laine: #d4457a;
   --debut: .35s;
+  --duree: 3.78s;
   --repos: -53deg;
   --angle: -26deg;
   --poignet: -58deg;
@@ -16,6 +17,8 @@
 .enfant {
   --laine: #d8bdd8;
   --debut: .78s;
+  /* L’enfant repose la main avant que la mascotte ne la rejoigne à hauteur de table. */
+  --duree: 2.52s;
   --repos: -108deg;
   --angle: -30deg;
   --poignet: -20deg;
@@ -25,6 +28,7 @@
 .couturiere {
   --laine: #c0c8b9;
   --debut: 1.07s;
+  --duree: 3.25s;
   --repos: 24deg;
   --angle: -14deg;
   --poignet: 26deg;
@@ -35,11 +39,11 @@
   .salut[data-pret] { display: block; }
   .salut [data-salut] {
     opacity: 0;
-    animation: presence 3.25s var(--debut);
+    animation: presence var(--duree) var(--debut);
   }
   .bras, .manche, .poignet, .main {
     transform-origin: 0 0;
-    animation: lever 3.25s cubic-bezier(.36,0,.32,1) var(--debut) both;
+    animation: lever var(--duree) cubic-bezier(.36,0,.32,1) var(--debut) both;
   }
   .manche { animation-name: deplier; }
   .poignet { animation-name: accompagner; }
