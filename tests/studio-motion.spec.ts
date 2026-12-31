@@ -37,7 +37,7 @@ test('deux commandes, cinq coupons et des liens de collection sans flèches', as
 })
 
 test('le pli réagit au toucher, se défait sur annulation et laisse ouvrir le bon lien', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/essai-tissu')
   const picture = page.locator('#fiches-atelier [data-emphasis="active"] [data-fabric]')
   await picture.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const input = await page.context().newCDPSession(page)
@@ -52,7 +52,7 @@ test('le pli réagit au toucher, se défait sur annulation et laisse ouvrir le b
     await input.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
     await expect(picture).not.toHaveAttribute('data-fold', /mesh|css/)
     await expect(page.locator('main canvas')).toHaveCount(0)
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/essai-tissu$/)
     await picture.tap()
     await expect(page).toHaveURL(/\/blog\/chouchou$/)
   } finally { await input.detach() }

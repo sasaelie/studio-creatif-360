@@ -1,0 +1,92 @@
+.art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 174 / 114;
+  position: relative;
+  pointer-events: none;
+  --cycle: 4.2s cubic-bezier(.42, 0, .22, 1);
+}
+.art svg,
+.book,
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art svg {
+  fill: none;
+  stroke: #342e50;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.65;
+  overflow: visible;
+}
+.book {
+  transform-origin: 44.25% 50%;
+  transform: rotate(-13deg);
+  transform-style: preserve-3d;
+  perspective: 460px;
+  perspective-origin: 23.56% 44%;
+}
+/* L’axe de la reliure est à 41 sur les 174 unités de la vue. */
+.cover, .leaf { transform-origin: 23.56% 44%; }
+.cover { transform-style: preserve-3d; }
+.cover svg { backface-visibility: hidden; }
+.lining { transform: rotateY(180deg) scaleX(-1); }
+.pencil { transform-origin: 75.3% 50%; }
+.flower, .rock { transform-origin: 0 0; }
+.rock { transform: rotate(-17deg); }
+.thread { transform-origin: 127px 54px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-playing]) .book { animation: centreBook var(--cycle); }
+  :global([data-playing]) .pencil { animation: movePencil var(--cycle); }
+  :global([data-playing]) .flower { animation: turnFlower var(--cycle); }
+  :global([data-playing]) .cover { animation: openCover var(--cycle); }
+  :global([data-playing]) .leaf { animation: turnLeaf var(--cycle); }
+  :global([data-playing]) .spool { animation: moveSpool var(--cycle); }
+  :global([data-playing]) .rock { animation: tiltSpool var(--cycle); }
+  :global([data-playing]) .thread { animation: unwind var(--cycle); }
+}
+
+@keyframes centreBook {
+  0%, 5%, 100% { transform: rotate(-13deg); }
+  33%, 74% { transform: translateX(19%) rotate(-3deg) scale(.91); }
+}
+@keyframes movePencil {
+  0%, 100% { transform: none; }
+  27%, 76% { transform: translateX(15%) rotate(-17deg); }
+}
+@keyframes turnFlower {
+  0% { transform: rotate(0); }
+  28%, 100% { transform: rotate(360deg); }
+}
+@keyframes openCover {
+  0%, 12%, 94%, 100% { transform: rotateY(0); }
+  42%, 65% { transform: rotateY(-166deg); }
+}
+@keyframes turnLeaf {
+  0%, 28%, 81%, 100% { transform: rotateY(0); }
+  54%, 59% { transform: rotateY(-151deg); }
+}
+
+/* Le fil rejoint toujours le centre de la bobine, à 44 unités du bout fixe au repos. */
+@keyframes moveSpool {
+  0%, 100% { transform: none; }
+  22% { transform: translateX(-22px); }
+  61% { transform: translateX(24px); }
+  87% { transform: translateX(-5px); }
+}
+@keyframes unwind {
+  0%, 100% { transform: scaleX(1); }
+  22% { transform: scaleX(1.5); }
+  61% { transform: scaleX(.455); }
+  87% { transform: scaleX(1.114); }
+}
+@keyframes tiltSpool {
+  0%, 100% { transform: rotate(-17deg); }
+  22% { transform: rotate(-4deg); }
+  61% { transform: rotate(14deg); }
+  87% { transform: rotate(-12deg); }
+}

@@ -4,7 +4,8 @@ import { DM_Sans, Caveat, Fraunces } from 'next/font/google'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import StudioMotion from '@/components/motion/StudioMotion'
-import { site } from '@/data/site'
+import { getWorkshopContact, site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 import OrganizationJsonLd from '@/components/seo/OrganizationJsonLd'
 
 const dmSans = DM_Sans({
@@ -32,7 +33,7 @@ export const metadata = {
   icons: { icon: '/logo-noir.jpg' },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
@@ -43,7 +44,7 @@ export default function RootLayout({
         <OrganizationJsonLd />
         <div className="site-atmosphere" aria-hidden="true" />
         <a href="#contenu" className="skip-link">Aller au contenu</a>
-        <Header />
+        <Header contact={getWorkshopContact(await getPublicContact())} />
         <StudioMotion />
         <main id="contenu" tabIndex={-1} className="site-main">
           {/* La clé permet à React de reprendre la route sans monter une seconde fois le document. */}

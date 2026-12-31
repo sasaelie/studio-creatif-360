@@ -12,7 +12,7 @@ async function surface(control: Locator) {
 }
 
 test('les boutons des pages et des menus partagent le relief de Voir les séances', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/essai-tissu')
   const reference = await surface(page.locator('main a[href="#programme"]'))
   expect(reference.shadow).toContain('inset')
   expect(reference.fill).toContain('linear-gradient')
@@ -42,8 +42,15 @@ test('les boutons des pages et des menus partagent le relief de Voir les séance
     await checkButtons(page.locator('body > header nav:visible a:last-child'))
   }
   await checkButtons(page.locator('main button:visible, #cours, #blog, #mission a, #questions a'))
-  if (!process.env.STUDIO_SUPABASE_URL || !process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY) {
-    await checkButtons(page.locator('#programme [data-seances]').getByRole('link', { name: /Poser une question/ }))
+  await page.goto('/')
+  const header = page.getByRole('banner')
+  const contact = header.getByRole('link', { name: /^Contact/ })
+  await expect(contact).toBeVisible()
+  await expect(contact).toHaveAttribute('href', /^(mailto:|https:\/\/wa\.me\/)/)
+  for (const control of await header.locator('a:visible,button:visible').all()) {
+    const bounds = await control.boundingBox()
+    expect(bounds?.height).toBeGreaterThanOrEqual(44)
+    expect(bounds?.width).toBeGreaterThanOrEqual(44)
   }
   const main = page.getByRole('main')
   const pages = {
@@ -67,7 +74,7 @@ test('les boutons des pages et des menus partagent le relief de Voir les séance
 })
 
 test('les boutons se placent en colonne sur téléphone et les libellés restent entiers', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/essai-tissu')
   const actions = page.locator('section').filter({ has: page.locator('h1') }).locator('a')
   const first = await actions.first().boundingBox()
   const second = await actions.last().boundingBox()

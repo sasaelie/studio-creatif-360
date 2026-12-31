@@ -1,5 +1,5 @@
 export const about = {
-  introduction: 'À Seraing, près de Liège, StudioCreatif360 ASBL réunit enfants et adultes pour créer de leurs mains et apprendre les uns des autres. Une idée griffonnée sur un coin de table peut devenir un vêtement, un tapis ou un dessin à offrir. Notre premier atelier est consacré à la couture.',
+  introduction: 'À Seraing, près de Liège, une idée griffonnée sur un coin de table peut devenir un vêtement, un tapis ou un dessin à offrir. Dans notre ASBL, la couture ouvre le bal. Les enfants et les adultes apprennent lors de séances distinctes, en groupes de cinq maximum.',
   startingOut: 'Vous n’avez jamais touché une machine à coudre ? C’est exactement le point de départ de nos cours de couture pour débutants. Chez StudioCreatif360, on apprend les bases de la couture pas à pas, en réalisant ses propres projets, dans une ambiance conviviale.',
   children: 'Imaginer une pochette, choisir sa forme, puis assembler les pièces donne un but à chaque geste. Pour les ados, personnaliser un vêtement peut donner envie d’apprendre à faire un ourlet. Cette activité manuelle complète les loisirs numériques.',
   adults: 'Vous pouvez partir d’un geste du quotidien, comme raccourcir un pantalon. D’une séance à l’autre, vous avancez sur votre projet, échangez des conseils et rencontrez d’autres personnes.',
@@ -13,5 +13,6 @@ export const about = {
       'Elle vit de la couture. Ce qu’elle aime par-dessus tout, c’est transmettre. Elle partage ses créations sur les réseaux sociaux et anime les cours de couture à Seraing.',
     ],
   },
-  future: 'Nous aimerions ouvrir des ateliers de dessin, créer des tapis en laine avec le tufting et personnaliser des T-shirts par flocage. Nous pensons aussi à des stages de mode et à des ateliers parents-enfants. Les inscriptions à ces ateliers ne sont pas encore ouvertes.',
+  privateLesson: 'Vous aimeriez coudre à deux, avec votre enfant ? Vous pouvez réserver un cours particulier pour partager ce moment. Écrivez-nous pour choisir votre projet et convenir d’une date et du tarif.',
+  future: 'Nous aimerions ouvrir des ateliers de dessin, créer des tapis en laine avec le tufting et personnaliser des T-shirts par flocage. Nous pensons aussi à des stages de mode. Les inscriptions à ces ateliers ne sont pas encore ouvertes.',
 } as const

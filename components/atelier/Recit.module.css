@@ -1,13 +1,8 @@
 .recit {
-  --art-width: min(52vw, 44rem, 82svh);
-  --alpha: .33;
   position: relative;
-  isolation: isolate;
+  background: linear-gradient(var(--paper), #f7f7f8 9% 92%, #f9f7f8);
   overflow: clip;
-  background: #f7f7f8;
-  border-block: 1px solid #29263809;
 }
-.fond { display: none; }
 .chapitres {
   position: relative;
   margin: auto;
@@ -15,12 +10,15 @@
 }
 .chapitre {
   display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
   align-items: center;
-  min-height: clamp(24rem, 61svh, 42rem);
-  position: relative;
-  padding-block: 3rem;
+  min-height: clamp(29rem, 76svh, 52rem);
+  gap: 5%;
+  padding-block: 2rem;
 }
-.page { max-width: 46%; }
+.chapitre:nth-child(even) { flex-direction: row; }
+.page, .ensemble article { width: 46%; max-width: 33rem; }
 .repere {
   display: flex;
   align-items: center;
@@ -37,112 +35,89 @@
   letter-spacing: -.055em;
 }
 .page em, .ensemble em { font: 500 1.1em/1.05 var(--hand); color: var(--rose); }
-.page em { display: block; rotate: -2deg; width: fit-content; }
+.page em { display: block; width: fit-content; }
 .page p, .ensemble p {
   max-width: 38ch;
-  font-size: clamp(1.02rem,1.42vw,1.2rem);
+  font-size: clamp(1.1875rem, 1.55vw, 1.36rem);
   letter-spacing: -.015em;
-  line-height: 1.6;
-  margin-top: 1.35rem;
-  color: #47434e;
+  line-height: 1.58;
+  margin-top: 1.25rem;
+  color: #3e3948;
   text-wrap: pretty;
 }
-.page .geste {
-  border-left: 2px solid #d5a5b6;
-  padding-left: 1rem;
-  font-size: clamp(.95rem, 1.16vw, 1.02rem);
-  color: #595362;
-  line-height: 1.5;
-  max-width: 43ch;
-}
-.chapitre[data-etape="1"] .geste { border-color: #9dc8bc; }
-.chapitre[data-etape="2"] .geste { border-color: #b6b6d6; }
-.dessin, .chapitre::before, .groupe {
-  pointer-events: none;
-  background: url('/atelier/motifs.webp') no-repeat;
-  background-size: 200% 200%;
+.page .geste, .ensemble p + p { margin-top: .9rem; }
+.dessin {
+  position: relative;
+  width: min(49%, 73svh);
+  flex-shrink: 0;
   aspect-ratio: 1;
+  pointer-events: none;
   mix-blend-mode: multiply;
-  opacity: var(--alpha, .34);
 }
-.dessin, .chapitre::before {
-  width: var(--art-width);
+.dessin::before {
+  content: '';
   position: absolute;
-  right: max(-4vw, -4rem);
-  top: 50%;
-  transform: translateY(-53%);
+  inset: 0;
+  background: url('/atelier/recit-couleur.webp') no-repeat;
+  background-size: 200% 200%;
+  opacity: .73;
+  filter: saturate(.82);
 }
-.chapitre::before { content: ''; width: min(var(--art-width), clamp(24rem, 61svh, 42rem)); }
-[data-scene="0"].dessin, .chapitre[data-etape="0"]::before { background-position: left top; }
-[data-scene="1"].dessin, .chapitre[data-etape="1"]::before { background-position: right top; }
-[data-scene="2"].dessin, .chapitre[data-etape="2"]::before {
-  background-position: left bottom;
-  clip-path: inset(0 3% 0 0);
-}
+.dessin[data-scene="1"]::before { background-position: right top; }
+.dessin[data-scene="2"]::before { background-position: left bottom; clip-path: inset(0 3% 0 0); }
+.dessin[data-scene="3"]::before { background-position: right bottom; background-size: 197.3% 200%; }
 .ensemble {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(2.5rem,5vw,5rem) var(--inset);
   gap: 5vw;
-  background: #f8f6f7;
+  padding: clamp(2.5rem, 5vw, 5rem) var(--inset);
+  background: linear-gradient(#f9f7f8, #faf0f3 60%, var(--paper));
 }
-.groupe {
-  width: min(42vw,34rem);
-  background-position: right bottom;
-  --alpha: .53;
-}
-.ensemble article { max-width: 32rem; }
-.ensemble p + p { margin-top: .8rem; }
-.ensemble a { margin-top: 1.65rem; }
-@media (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
-  .recit[data-filigrane] .fond {
-    display: block;
-    position: sticky;
-    top: 54svh;
-    width: min(100% - var(--inset) * 2, 73rem);
-    height: 0;
-    margin-inline: auto;
-    pointer-events: none;
-    mix-blend-mode: multiply;
-  }
-  .recit[data-filigrane] .dessin {
-    opacity: calc(var(--alpha) * var(--encre, 0));
-    top: 0;
-  }
-  .recit[data-filigrane] .chapitre::before { content: none; }
-  .recit[data-filigrane] .chapitre { min-height: max(66svh, 25rem); }
-  .recit[data-filigrane] .chapitres { padding-block: 12svh; }
-}
+.ensemble .dessin { width: min(42vw, 34rem); }
+.ensemble a { margin-top: 1.6rem; }
 @media (max-width: 48rem) {
-  .recit { --art-width: min(92vw, 52svh, 26rem); --alpha: .4; }
-  .chapitres { max-width: 27rem; }
-  .chapitre { display: block; padding-block: 1.5rem 3.5rem; }
-  .page { max-width: 100%; }
-  .page h2 { font-size: clamp(2rem,8vw,2.6rem); }
-  .page p, .ensemble p { margin-top: 1rem; line-height: 1.5; }
-  .repere { margin-bottom: .85rem; }
-  .chapitre::before {
-    display: block;
-    width: var(--art-width);
-    position: relative;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-block: calc(var(--art-width) * -.05) .5rem;
-  }
-  .recit[data-filigrane] .chapitre {
+  .chapitres { width: 100%; max-width: 34rem; }
+  .chapitre, .chapitre:nth-child(even), .ensemble {
     display: flex;
-    min-height: 81svh;
-    align-items: center;
-    padding-block: calc(var(--art-width) * .81) 1rem;
+    flex-direction: column;
+    padding: 1.5rem 0 2.25rem;
+    min-height: 0;
+    gap: 0;
   }
-  .recit[data-filigrane] .dessin { left: 50%; transform: translate(-50%, -97%); }
-  .recit[data-filigrane] .chapitres { padding-block: 5svh 11svh; }
-  .recit[data-filigrane] .page { background: linear-gradient(transparent, #f7f7f8e6 12% 88%,transparent); padding-block: 1.35rem; }
-  .ensemble { flex-direction: column; gap: .35rem; }
-  .groupe { width: min(100%, 22rem); margin-block: -2rem -.6rem; }
+  .dessin, .ensemble .dessin { width: min(93%, 27rem); }
+  .page, .ensemble article {
+    width: 100%;
+    max-width: 34rem;
+    padding-inline: var(--inset);
+    position: relative;
+  }
+  /* Le masque suit toute l'image, indépendamment de la largeur des paragraphes. */
+  .chapitre .dessin {
+    margin-bottom: max(-8rem, -26vw);
+    mask-image: linear-gradient(transparent, black 14% 42%, #0007 63%, #0001 82%, transparent 100%);
+  }
+  .repere { margin-bottom: .78rem; font-size: .82rem; }
+  .recit .page h2, .ensemble h2 { font-size: clamp(2rem, 9vw, 2.75rem); }
+  .ensemble .dessin { margin-block: -2.4rem -.5rem; }
+  .ensemble a { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dessin::before {
+    transform: translateY(calc(var(--passage, 0) * -1.6rem));
+    opacity: calc(.15 + var(--couleur, 1) * .63);
+    filter: grayscale(calc(1 - var(--couleur, 1))) saturate(.84);
+  }
+  .page h2, .ensemble h2 {
+    transform: translateY(calc(var(--entree-texte, 0) * 2.4rem));
+  }
+  .page em, .ensemble em {
+    display: block;
+    rotate: -1.6deg;
+    translate: calc(var(--entree-texte, 0) * 1.8rem) 0;
+  }
+  .repere { translate: calc(var(--entree-texte, 0) * -.85rem) 0; }
 }
 @media (forced-colors: active) {
-  .chapitre::before, .fond, .groupe { display: none; }
+  .recit .dessin, .ensemble .dessin { display: none; }
 }

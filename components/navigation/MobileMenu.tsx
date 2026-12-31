@@ -6,7 +6,7 @@ import { navigation } from '@/data/navigation'
 import { CalendarDays, Menu, X } from 'lucide-react'
 import styles from './MobileMenu.module.css'
 
-export default function MobileMenu() {
+export default function MobileMenu({ compact = false }: { compact?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
 
@@ -61,8 +61,8 @@ export default function MobileMenu() {
   }, [])
 
   return <div className={styles.mobile}>
-    <button type="button" className={styles.trigger} aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog" onClick={openMenu}>
-      Menu <Menu size={19} aria-hidden="true" />
+    <button type="button" className={styles.trigger} data-compact={compact || undefined} aria-label="Menu" aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog" onClick={openMenu}>
+      {!compact && 'Menu'} <Menu size={19} aria-hidden="true" />
     </button>
     <dialog ref={dialogRef} id="mobile-menu" aria-labelledby="mobile-menu-title" className={styles.dialog} onKeyDown={keepFocusInMenu} onClose={() => setOpen(false)} onClick={event => {
       if (event.target === event.currentTarget) closeMenu()

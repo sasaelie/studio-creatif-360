@@ -22,6 +22,27 @@
 }
 
 .scrolled { box-shadow: 0 6px 25px rgb(75 64 69 / .16); }
+.contact {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .35rem;
+  font-size: .94rem;
+  font-weight: 650;
+  color: #214e43;
+}
+.header[data-home] .navigation a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+@media (max-width: 1023px) {
+  .header[data-home] { padding-block: .3rem; width: 94%; }
+  .header[data-home] .layout { padding-inline: .5rem; gap: .3rem; }
+  .header[data-home] .logo { flex-basis: 9.5rem; }
+}
+@container site-header (max-width: 21em) {
+  .contact svg { display: none; }
+}
+@media (min-width: 1024px) {
+  .header[data-home] .layout { column-gap: clamp(1.2rem, 3vw, 2.5rem); }
+}
 
 .layout {
   display: flex;

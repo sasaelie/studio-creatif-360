@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 
-function intensite(distance: number) {
-  const part = Math.max(0, Math.min(1, (0.63 - Math.abs(distance)) / 0.42))
+function lisser(value: number) {
+  const part = Math.max(0, Math.min(1, value))
   return part * part * (3 - 2 * part)
 }
 
@@ -12,30 +12,37 @@ export function useFiligrane(cadre: RefObject<HTMLElement>) {
       console.warn('[useFiligrane.ts > useFiligrane] Récit introuvable, élément reçu', racine)
       return
     }
-    const etapes = Array.from(racine.querySelectorAll<HTMLElement>('[data-etape]'))
     const dessins = Array.from(racine.querySelectorAll<HTMLElement>('[data-scene]'))
-    const fond = dessins[0]?.parentElement
-    if (!fond || etapes.length !== dessins.length || !etapes.length) {
-      console.warn('[useFiligrane.ts > useFiligrane] Nombre d’étapes et de scènes incompatible', etapes.length, dessins.length)
+    if (!dessins.length) {
+      console.warn('[useFiligrane.ts > useFiligrane] Aucun dessin dans la section reçue', racine.id)
       return
     }
 
-    const mouvement = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 32rem) and (forced-colors: none)')
+    const mouvement = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)')
     let trame = 0
     function tracer() {
       trame = 0
-      if (!racine || !fond || !mouvement.matches) return
-      const limite = racine.getBoundingClientRect()
-      if (limite.top > innerHeight || limite.bottom < 0) return
-
-      // La barre d’adresse mobile peut changer innerHeight sans déplacer le fond.
-      const centre = fond.getBoundingClientRect().top
-      const forces = etapes.map(etape => {
-        const { top, height } = etape.getBoundingClientRect()
-        return intensite((top + height / 2 - centre) / Math.max(height, 1))
-      })
-      forces.forEach((force, index) => {
-        dessins[index].style.setProperty('--encre', force.toFixed(3))
+      if (!racine || !mouvement.matches) return
+      // Mesurer le cadre fixe, jamais la couche illustrée qui se déplace à l’intérieur.
+      const hauteur = window.innerHeight
+      if (!hauteur) return
+      const cadres = dessins.map(dessin => dessin.getBoundingClientRect())
+      cadres.forEach(({ top, height }, index) => {
+        const illustration = dessins[index]
+        // Un saut d’ancre peut faire sortir une scène en une seule trame.
+        if (top > hauteur + 60 || top + height < -60) {
+          if (illustration.style.getPropertyValue('--couleur') !== '0') {
+            illustration.style.setProperty('--couleur', '0')
+          }
+          return
+        }
+        const centre = (top + height / 2) / hauteur
+        const couleur = lisser((.92 - centre) / .42) * lisser((centre + .12) / .4)
+        const passage = Math.max(-1, Math.min(1, 2 * centre - 1))
+        const entree = lisser((centre - .46) / .52)
+        illustration.style.setProperty('--couleur', couleur.toFixed(3))
+        illustration.style.setProperty('--passage', passage.toFixed(3))
+        illustration.parentElement?.style.setProperty('--entree-texte', entree.toFixed(3))
       })
     }
 
@@ -49,6 +56,12 @@ export function useFiligrane(cadre: RefObject<HTMLElement>) {
       if (mouvement.matches) {
         window.addEventListener('scroll', actualiser, { passive: true })
         actualiser()
+      } else {
+        for (const dessin of dessins) {
+          dessin.style.removeProperty('--couleur')
+          dessin.style.removeProperty('--passage')
+          dessin.parentElement?.style.removeProperty('--entree-texte')
+        }
       }
     }
 

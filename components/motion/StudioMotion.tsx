@@ -50,7 +50,8 @@ function trackDepth(root: HTMLElement) {
 }
 
 function revealSections(root: HTMLElement) {
-  const targets = root.querySelectorAll<HTMLElement>('h2:not(.sr-only), #mission p, #questions details, article > figure')
+  // Les titres du récit et les coupons ont déjà une chorégraphie liée au défilement.
+  const targets = root.querySelectorAll<HTMLElement>('h2:not(.sr-only, [data-scene-text] h2, [data-bento] h2), #questions details, article > figure')
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue

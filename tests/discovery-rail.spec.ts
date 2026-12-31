@@ -36,7 +36,7 @@ async function swipeLeft(page: Page, track: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/essai-tissu')
 })
 
 test('le titre et les fiches restent sobres et la matière est partagée', async ({ page }) => {
@@ -174,7 +174,7 @@ test.describe('sur un téléphone tactile', () => {
       return bounds.left <= innerWidth / 2 && bounds.right >= innerWidth / 2
     })).toBe(true)
     await expect.poll(() => scale(imageFrame(active))).toBeGreaterThan(1.01)
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/essai-tissu$/)
     const href = await active.getByRole('link').getAttribute('href')
     if (!href) throw new Error('La fiche active ne possède pas de destination.')
     await track.locator(`a[href="${href}"]`).tap()

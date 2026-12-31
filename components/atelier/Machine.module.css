@@ -1,0 +1,37 @@
+.machine {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.pouch { opacity: 0; }
+.wheel { transform-origin: 0 0; }
+.cloth, .pouch { transform-origin: 100px 302px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* L’aiguille s’arrête avant que le rabat se déplie sous le pied presseur. */
+  :global([data-playing]) .wheel { animation: wind 2.16s ease-in-out; }
+  :global([data-playing]) .needle { animation: stitch .27s ease-in-out 8; }
+  :global([data-playing]) .stitches { animation: feed 2.16s linear; }
+  :global([data-playing]) .cloth { animation: sew 4.3s ease-in-out; }
+  :global([data-playing]) .pouch { animation: unfold 4.3s cubic-bezier(.36, 0, .24, 1); }
+}
+
+@keyframes wind { to { transform: rotate(3turn); } }
+@keyframes stitch { 50% { transform: translateY(-17px); } }
+@keyframes feed { to { stroke-dashoffset: -76.8; } }
+
+@keyframes sew {
+  0%, 100% { transform: none; opacity: 1; }
+  35% { transform: rotate(5deg) scale(1.05, 1.24); opacity: 1; }
+  55%, 86% { transform: rotate(-6deg) scale(.93, .76); opacity: 0; }
+}
+
+@keyframes unfold {
+  0%, 33% { transform: rotate(4deg) scale(.86, .18); opacity: 0; }
+  49% { transform: rotate(2deg) scale(.98, .93); opacity: 1; }
+  64% { transform: translate(32px, 30px) rotate(-8deg) scale(1.15); opacity: 1; }
+  81% { transform: translate(41px, 29px) rotate(-5deg) scale(1.12); opacity: 1; }
+  100% { transform: translate(88px, 66px) rotate(4deg) scale(.86); opacity: 0; }
+}

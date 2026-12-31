@@ -1,5 +1,5 @@
 .list { max-width: 47rem; margin-inline: auto; color: #302939; text-align: left; }
-.empty { text-align: center; padding-bottom: .85rem; }
+.empty { text-align: center; padding-bottom: .85rem; font-size: 1.1rem; text-wrap: balance; }
 .empty a, .form button { margin-top: 1.3rem; }
 .list p { margin: 0; color: #514955; line-height: 1.55; }
 .preview { background: #fff3e8; padding: 1rem; border-radius: 1rem; }

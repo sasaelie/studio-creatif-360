@@ -1,8 +1,7 @@
 ﻿import Accueil from '@/components/atelier/Accueil'
 import Recit, { Rencontres } from '@/components/atelier/Recit'
 import Programs from '@/components/Programs'
-import DiscoveryRail from '@/components/DiscoveryRail'
-import { discoveryCards, openingCardIndex } from '@/data/discovery'
+import Bento from '@/components/atelier/Bento'
 import Faq from '@/components/Faq'
 import styles from '@/components/atelier/Accueil.module.css'
 import { pageMetadata } from '@/lib/page-metadata'
@@ -21,12 +20,8 @@ export default function Home() {
   return (
     <div className={['studio-home', styles.paper].join(' ')}>
       <Accueil />
-      <div id="couture" className={styles.notebook}>
-        <h2>Le carnet <em>de couture</em></h2>
-        <p>Un premier projet, des gestes à essayer et quelques conseils de l’atelier.</p>
-        <DiscoveryRail discoveryCards={discoveryCards} startIndex={openingCardIndex} />
-      </div>
-      <Programs />
+      <Bento />
+      <Programs compact />
       <Recit />
       <Rencontres />
       <Faq />

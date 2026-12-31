@@ -8,9 +8,13 @@ async function checkStudioSchedule(page: Page) {
     scripts.every(script => new URL((script as HTMLScriptElement).src).origin === location.origin)
   )).toBe(true)
   if (!process.env.STUDIO_SUPABASE_URL || !process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY) {
-    await expect(schedule.getByRole('status')).toHaveText(/^(Les disponibilités sont momentanément indisponibles|Aucune séance publiée pour le moment)\.$/)
+    const home = new URL(page.url()).pathname === '/'
+    await expect(schedule.getByRole('status')).toHaveText(home
+      ? /^(Les disponibilités sont momentanément indisponibles|Les prochaines dates seront annoncées ici)\.$/
+      : /^(Les disponibilités sont momentanément indisponibles|Aucune séance publiée pour le moment)\.$/)
     await expect(schedule.locator('time, form')).toHaveCount(0)
-    const contact = schedule.getByRole('link', { name: /Poser une question/i })
+    const contact = home ? page.getByRole('banner').getByRole('link', { name: /^Contact/ })
+      : schedule.getByRole('link', { name: /Poser une question/i })
     await expect(contact).toBeVisible()
     await expect(contact).toHaveAttribute('href', /^(?:mailto:[^\s@?]+@[^\s@?]+|https:\/\/wa\.me\/[1-9]\d{6,14})/i)
   }
@@ -74,7 +78,10 @@ test('navigation mobile, clavier, ancres et menu paysage', async ({ page }) => {
   await expect(dialog).not.toBeVisible()
   await expect(page).toHaveURL(/#activites$/)
   const section = page.locator('#activites')
-  await expect(section.getByRole('link')).toHaveText(['Couture', 'Dessin', 'Tufting', 'Flocage'])
+  await expect(section.getByRole('link')).toHaveCount(3)
+  await expect(section.locator('#couture')).toHaveAttribute('href', '#programme')
+  await expect(section.locator('#blog')).toHaveAttribute('href', '/blog')
+  await expect(section.locator('#cours')).toHaveAttribute('href', '/cours')
   await expect.poll(() => section.evaluate(element => Math.round(element.getBoundingClientRect().top))).toBeLessThan(200)
   const anchorIsVisible = await section.evaluate(element => element.getBoundingClientRect().top > document.querySelector('body > header')!.getBoundingClientRect().bottom)
   expect(anchorIsVisible).toBe(true)
@@ -85,34 +92,34 @@ test('navigation mobile, clavier, ancres et menu paysage', async ({ page }) => {
   await page.keyboard.press('Escape')
 })
 
-test('les tarifs, le contact et les destinations du bandeau sont disponibles sans JavaScript', async ({ browser, baseURL }) => {
+test('les tarifs, le contact et les destinations du bento sont disponibles sans JavaScript', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
   try {
     await page.goto('/')
     const title = page.getByRole('heading', { level: 1 })
-    await expect(title).toContainText(/ateliers créatifs à Seraing/i)
-    const hero = page.getByRole('main').locator('section').filter({ has: title })
-    await expect(hero).toContainText(/cours de couture à Seraing/i)
-    await expect(hero).toContainText(/enfants[^€]{0,40}20\s*€/i)
-    await expect(hero).toContainText(/adultes[^€]{0,40}30\s*€/i)
-    await expect(hero).toContainText(/débutants/i)
-    await expect(hero.locator('dl > div').first()).toContainText('2 h')
-    await expect(hero.locator('dl > div').last()).toContainText('3 h')
-    const bookingLink = hero.getByRole('link', { name: 'Voir les séances', exact: true })
+    await expect(title).toContainText(/ateliers créatifs près de Liège/i)
+    const main = page.getByRole('main')
+    await expect(main).toContainText('Seraing')
+    const bento = main.locator('#activites')
+    const bookingLink = bento.locator('a#couture')
+    await expect(bookingLink.getByRole('heading', { level: 2 })).toHaveText('Cours de couture')
+    await expect(bookingLink).toContainText('5 places par groupe')
+    await expect(bookingLink.locator('dl#tarifs > div')).toHaveText([
+      /Groupe enfants\s*2\s*h\s*20\s*€/i,
+      /Groupe adultes\s*3\s*h\s*30\s*€/i,
+    ])
+    await expect(bookingLink).toContainText('Voir les dates')
     await expect(bookingLink).toHaveAttribute('href', '#programme')
-    const contactLink = hero.locator('a[href^="mailto:"], a[href^="https://wa.me/"]')
+    const contactLink = page.getByRole('banner').getByRole('link', { name: /^Contact/ })
     await expect(contactLink).toBeVisible()
     await expect(contactLink).toHaveAccessibleName(/question|contact|écrire|whatsapp|e-mail/i)
     await expect(contactLink).toHaveAttribute('href', /^(?:mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+|https:\/\/wa\.me\/[1-9]\d{6,14})$/i)
 
-    const couture = page.locator('#couture')
-    const rail = couture.getByRole('region', { name: 'Explorer l’atelier', exact: true })
-    for (const path of ['/reservation', '/cours/tissu', '/blog/chouchou']) {
-      const card = rail.locator(`a[href="${path}"]`)
-      await expect(card).toHaveAccessibleName(/\S/)
-      await expect(card.locator('img')).toHaveCount(1)
-    }
-    const sections = [hero, rail, page.locator('#programme'), page.locator('#au-fil'), page.locator('#mission'), page.locator('#questions')]
+    await expect(bento.getByRole('link')).toHaveCount(3)
+    await expect(bento.locator('a[href="/blog"]')).toHaveAccessibleName(/Le blog/i)
+    await expect(bento.locator('a[href="/cours"]')).toHaveAccessibleName(/Cours en ligne/i)
+    await expect(bento.locator('button, a[href^="/blog/"], a[href^="/cours/"]')).toHaveCount(0)
+    const sections = [title, bento, page.locator('#programme'), page.locator('#au-fil'), page.locator('#mission'), page.locator('#questions')]
     const bounds = await Promise.all(sections.map(section => section.evaluate(element => {
       const { top, bottom } = element.getBoundingClientRect()
       return { top, bottom }
@@ -135,15 +142,15 @@ test('les tarifs et les deux actions se lisent sans défiler sur téléphone', a
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
-    const offer = page.locator('section').filter({ has: page.locator('h1') })
-    await expect(offer.locator('dl')).toBeInViewport({ ratio: 1 })
-    await expect(offer.getByRole('link', { name: 'Voir les séances' })).toBeInViewport({ ratio: 1 })
-    await expect(offer.getByRole('link', { name: /question/i })).toBeInViewport({ ratio: 1 })
+    const offer = page.locator('#couture')
+    await expect(offer.locator('#tarifs')).toBeInViewport({ ratio: 1 })
+    await expect(offer.getByText('Voir les dates', { exact: true })).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('banner').getByRole('link', { name: /^Contact/ })).toBeInViewport({ ratio: 1 })
   }
 })
 
-test('le bandeau se parcourt au clavier et donne accès aux collections', async ({ page }) => {
-  await page.goto('/')
+test('le bandeau de l’ancienne maquette se parcourt au clavier et donne accès aux collections', async ({ page }) => {
+  await page.goto('/essai-tissu')
   const style = await page.locator('body > header').evaluate(element => {
     const computed = getComputedStyle(element)
     return { background: computed.backgroundColor, blur: computed.backdropFilter, shadow: computed.boxShadow }
@@ -180,7 +187,7 @@ test('le bandeau se parcourt au clavier et donne accès aux collections', async 
   await rail.getByRole('link', { name: 'Découvrir les cours', exact: true }).click()
   await expect(page).toHaveURL(/\/cours$/)
   await expect(page.getByRole('article')).toHaveCount(3)
-  await page.goto('/')
+  await page.goto('/essai-tissu')
   await rail.getByRole('link', { name: 'Tous les articles', exact: true }).click()
   await expect(page).toHaveURL(/\/blog$/)
   await expect(page.getByRole('article')).toHaveCount(2)
@@ -300,7 +307,11 @@ test('la fiche couture ouvre les séances du studio et revient aux disponibilit�
     if (['document', 'script'].includes(request.resourceType()) && url.origin !== baseURL) external.push(url.origin)
   })
   await page.goto('/')
-  const rail = page.locator('#couture')
+  await page.locator('#couture').click()
+  await expect(page).toHaveURL(/\/#programme$/)
+  await checkStudioSchedule(page)
+  await page.goto('/essai-tissu')
+  const rail = page.getByRole('region', { name: 'Explorer l’atelier' })
   const previous = rail.getByRole('button', { name: 'Fiche précédente' })
   await previous.click()
   await previous.click()
@@ -315,8 +326,10 @@ test('la fiche couture ouvre les séances du studio et revient aux disponibilit�
 
 test('le patron reste dans les cours et les trois disponibilités sont lisibles sans lien d’inscription', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#mission img')).toHaveCount(0)
+  await expect(page.locator('#mission img[src*="patron"]')).toHaveCount(0)
   await expect(page.locator('#mission a')).toHaveAttribute('href', '/notre-mission')
+  await expect(page.locator('#cours')).toContainText('Bientôt disponible')
+  await page.goto('/essai-tissu')
   const actions = page.locator('section').filter({ has: page.locator('h1') }).locator('a')
   await expect(actions).toHaveCount(2)
   await expect(actions.locator('svg')).toHaveCount(2)

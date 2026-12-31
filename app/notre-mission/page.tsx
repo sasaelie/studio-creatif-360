@@ -3,7 +3,8 @@ import { CalendarDays } from 'lucide-react'
 import buttons from '@/components/ui/ActionLink.module.css'
 import ContentPage from '@/components/ui/ContentPage'
 import { about } from '@/data/about'
-import { site } from '@/data/site'
+import { getWorkshopContact, site } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata({
@@ -12,7 +13,8 @@ export const metadata = pageMetadata({
   description: 'Découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin, de tufting et de flocage.',
 })
 
-export default function MissionPage() {
+export default async function MissionPage() {
+  const contact = getWorkshopContact(await getPublicContact())
   return <ContentPage title="Notre ASBL créative à Seraing" description={about.introduction}>
     <h2>Les ateliers en projet</h2>
     <p>{about.future}</p>
@@ -22,6 +24,9 @@ export default function MissionPage() {
     <p>{about.children}</p>
     <h3>Les cours de couture pour adultes</h3>
     <p>{about.adults}</p>
+    <h3>Un cours particulier parent-enfant</h3>
+    <p>{about.privateLesson}</p>
+    <a className={buttons.action} href={contact.href}>Demander un cours particulier</a>
     <h2>Une pédagogie par projet</h2>
     <p>{about.pedagogy}</p>
     <p>Pour essayer chez vous, notre guide explique <Link href="/blog/chouchou">comment coudre un chouchou avec une chute de tissu</Link>.</p>

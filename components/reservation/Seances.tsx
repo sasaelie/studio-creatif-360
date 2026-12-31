@@ -8,13 +8,14 @@ import Inscription from './Inscription'
 import styles from './Seances.module.css'
 import buttons from '../ui/ActionLink.module.css'
 
-export default async function Seances() {
+export default async function Seances({ compact = false }: { compact?: boolean }) {
   const [sessions, contact] = await Promise.all([listWorkshops(), getPublicContact()])
   const action = getWorkshopContact(contact)
   return <div data-seances="" className={styles.list}>
     {!sessions?.length ? <div className={styles.empty}>
-      <p role="status">{sessions ? 'Aucune séance publiée pour le moment.' : 'Les disponibilités sont momentanément indisponibles.'}</p>
-      <a className={buttons.action} href={action.href} aria-label={action.label}>Poser une question</a>
+      <p role="status">{!sessions ? 'Les disponibilités sont momentanément indisponibles.' :
+        compact ? 'Les prochaines dates seront annoncées ici.' : 'Aucune séance publiée pour le moment.'}</p>
+      {!compact && <a className={buttons.action} href={action.href} aria-label={action.label}>Poser une question</a>}
     </div> : <>
       {studioScope() === 'preview' && <p className={styles.preview}>Aperçu de démonstration. Utilisez des coordonnées fictives. Aucune inscription réelle.</p>}
       {sessions.map(session => {

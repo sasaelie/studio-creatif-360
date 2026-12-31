@@ -9,6 +9,13 @@
   font-size: .9rem;
   white-space: nowrap;
 }
+.mobile .trigger[data-compact] {
+  padding: 0;
+  width: 2.75rem;
+  box-shadow: none;
+  background: transparent;
+  border: none;
+}
 .dialog { composes: panel from '../ui/GlassSurface.module.css'; color: #263e33; padding: 0; width: min(27rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; overflow-y: auto; }
 .dialog::backdrop { background: rgb(var(--studio-off-white-rgb) / .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .panel { padding: clamp(.75rem, 4vw, 1.25rem); }
