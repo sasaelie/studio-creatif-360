@@ -55,6 +55,6 @@ export default async function CoursePage({ params }: Props) {
       <p>{course.exercise.instructions}</p>
     </section>
     <div className={styles.more}><ReadingLinks links={course.reading} /></div>
-    <p>Vous préférez apprendre en petit groupe ? Consultez les dates des <Link href="/reservation">cours de couture à Seraing</Link>.</p>
+    <p>Vous préférez apprendre en petit groupe ? Consultez les dates des <Link href="/reservation">cours de couture au Studio</Link>.</p>
   </ContentPage>
 }

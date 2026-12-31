@@ -10,9 +10,9 @@ export const about = {
     biography: [
       'La fondatrice du Studio anime les cours. Sa grand-mère cousait. Sa mère aussi. Avec elle, cela fait trois générations de couturières dans la famille.',
       'Longtemps, elle a partagé son temps entre le basket de haut niveau à Pepinster et la couture. Après ses premiers cours en secondaire, elle a étudié le stylisme le soir et présenté ses créations lors de défilés.',
-      'Aujourd’hui, elle vit de la couture. Elle montre ses créations sur les réseaux sociaux et, à Seraing, elle s’assied à côté de vous pour vous apprendre à réaliser les vôtres.',
+      'Aujourd’hui, elle vit de la couture. Elle montre ses créations sur les réseaux sociaux. À l’atelier, elle s’assied à côté de vous pour vous apprendre à réaliser les vôtres.',
     ],
   },
   privateLesson: 'Vous aimeriez coudre à deux, avec votre enfant ? Vous pouvez réserver un cours particulier pour partager ce moment. Écrivez-nous pour choisir votre projet et convenir d’une date et du tarif.',
-  future: 'Nous aimerions ouvrir des ateliers de dessin et personnaliser des T-shirts par flocage. Nous pensons aussi à des stages de mode. Les inscriptions à ces ateliers ne sont pas encore ouvertes.',
+  future: 'Nous préparons un atelier de dessin et de flocage. Le motif que vous dessinerez sur le papier prendra sa place sur un T-shirt. Les inscriptions à cet atelier ne sont pas encore ouvertes. Nous pensons aussi à des stages de mode.',
 } as const

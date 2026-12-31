@@ -116,7 +116,7 @@ export const articles: readonly Article[] = [
         title: 'Les achats qui peuvent attendre',
         paragraphs: [
           'Un cutter rotatif et son tapis deviennent utiles quand tu découpes beaucoup de pièces identiques. Pour quelques rectangles, commence avec tes ciseaux. Le mètre ruban te servira surtout pour prendre des mesures sur le corps ou suivre un arrondi.',
-          'Tu prépares ta première séance à Seraing ? Demande à l’atelier ce qu’il faut apporter pour ton projet avant d’acheter une machine ou un coffret complet.',
+          'Tu prépares ta première séance ? Demande à l’atelier ce qu’il faut apporter pour ton projet avant d’acheter une machine ou un coffret complet.',
         ],
       },
     ],

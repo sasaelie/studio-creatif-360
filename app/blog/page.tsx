@@ -11,7 +11,7 @@ import { pageMetadata } from '@/lib/page-metadata'
 export const metadata = pageMetadata({
   path: '/blog',
   title: 'Blog couture pour débutants et premiers projets',
-  description: 'Quel matériel choisir pour débuter en couture ? Comment coudre un chouchou en tissu ? Suis les conseils et les tutoriels de notre atelier à Seraing.',
+  description: 'Quel matériel choisir pour débuter en couture ? Comment coudre un chouchou en tissu ? Suis les conseils et les tutoriels de notre atelier.',
 })
 
 export default function BlogPage() {

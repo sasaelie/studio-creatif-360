@@ -9,14 +9,14 @@ import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata({
   path: '/notre-mission',
-  title: 'Notre ASBL créative à Seraing',
+  title: 'Notre ASBL créative et son histoire',
   image: { src: '/atelier/table-creative.webp', alt: 'La fleur dessinée par une enfant prend forme sur le tissu à l’atelier' },
-  description: 'Découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin et de flocage.',
+  description: 'Découvrez l’histoire de StudioCreatif360, ses cours de couture et son futur atelier de dessin et de flocage.',
 })
 
 export default async function MissionPage() {
   const contact = getWorkshopContact(await getPublicContact())
-  return <ContentPage title={<>Notre ASBL <em>à Seraing</em></>} description={about.introduction}
+  return <ContentPage title={<>Notre <em>ASBL</em></>} description={about.introduction}
     visual={<div data-famille="" role="img" aria-label="Trois générations de femmes autour d’une même création" />}>
     <h2>Qui anime les cours de couture ?</h2>
     {about.teacher.biography.map(paragraph => <p key={paragraph}>{paragraph}</p>)}

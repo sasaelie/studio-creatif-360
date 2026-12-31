@@ -104,7 +104,7 @@ test('les tarifs, le contact et les destinations du bento sont disponibles sans 
     const title = page.getByRole('heading', { level: 1 })
     await expect(title).toContainText(/ateliers créatifs près de Liège/i)
     const main = page.getByRole('main')
-    await expect(main).toContainText('Seraing')
+    await expect(main.locator('#activites address')).toContainText('4100 Seraing')
     const bento = main.locator('#activites')
     const catalogue = bento.locator('a#couture')
     await expect(catalogue.getByRole('heading', { level: 2 })).toHaveText('Nos ateliers')
@@ -300,7 +300,7 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   await page.goto('/notre-mission')
   await expect(page.getByRole('heading', { name: 'Qui anime les cours de couture ?', exact: true })).toBeVisible()
   await expect(page.locator('main')).toContainText('trois générations')
-  await expect(page.locator('main')).toContainText('Les inscriptions à ces ateliers ne sont pas encore ouvertes.')
+  await expect(page.locator('main')).toContainText('Les inscriptions à cet atelier ne sont pas encore ouvertes.')
   for (const path of ['/localisation', '/mentions-legales', '/rgpd']) {
     await page.goto(path)
     await expect(page.locator('main')).toContainText('Rue Sous les Vignes 8, boîte 1')

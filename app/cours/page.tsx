@@ -39,6 +39,6 @@ export default function CoursesPage() {
       </article>)}
     </div>
     <h2>Envie de coudre dès maintenant ?</h2>
-    <p>Suivez nos <Link href="/blog">conseils pour débuter</Link> à la maison ou consultez les dates des <Link href="/reservation">ateliers en petit groupe à Seraing</Link>.</p>
+    <p>Suivez nos <Link href="/blog">conseils pour débuter</Link> à la maison ou consultez les dates des <Link href="/reservation">ateliers en petit groupe</Link>.</p>
   </ContentPage>
 }

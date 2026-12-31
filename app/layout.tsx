@@ -27,8 +27,8 @@ const fraunces = Fraunces({
 
 export const metadata = {
   metadataBase: new URL(site.origin),
-  title: { default: 'StudioCreatif360 | Cours de couture à Seraing', template: '%s | StudioCreatif360' },
-  description: 'Cours de couture pour débutants à Seraing, près de Liège : enfants et adultes, en petits groupes de 5 participants maximum.',
+  title: { default: 'StudioCreatif360 | Ateliers créatifs près de Liège', template: '%s | StudioCreatif360' },
+  description: 'Ateliers créatifs près de Liège. Cours de couture pour débutants en groupes distincts pour enfants et adultes, avec cinq places par séance.',
   openGraph: { siteName: site.legalName, locale: 'fr_BE', type: 'website' },
   icons: { icon: '/logo-noir.jpg' },
 }

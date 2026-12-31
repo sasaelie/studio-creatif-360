@@ -51,10 +51,10 @@ export default async function ArticlePage({ params }: Props) {
         <div className={styles.illustration}>
           <Illustration src={article.image} alt={article.imageAlt} sizes="(min-width: 768px) 352px, (min-width: 480px) 400px, 85vw" />
         </div>
-        <figcaption>Un guide de <Link href="/notre-mission">{site.legalName}</Link>, atelier de couture à Seraing.</figcaption>
+        <figcaption>Un guide de <Link href="/notre-mission">{site.legalName}</Link>.</figcaption>
       </figure>
     </article>
     <div className={styles.more}><ReadingLinks links={article.reading} /></div>
-    <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Voir les séances à Seraing</Link>
+    <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Voir les séances de couture</Link>
   </ContentPage>
 }

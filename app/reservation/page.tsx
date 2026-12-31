@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = pageMetadata({
   path: '/reservation',
-  title: 'Réserver un atelier créatif à Seraing',
-  description: 'Consultez les dates, les horaires et les places disponibles pour les cours collectifs à Seraing. Choisissez votre séance et réservez en ligne.',
+  title: 'Réserver un atelier créatif',
+  description: 'Consultez les dates, les horaires et les places disponibles pour les cours collectifs du Studio. Choisissez votre séance et réservez en ligne.',
 })
 
 export default async function ReservationPage({ searchParams }: {
@@ -27,7 +27,7 @@ export default async function ReservationPage({ searchParams }: {
             <span className={styles.participant}>Réserver <em>un atelier</em></span>
             <span className={styles.organiser}>Planning <em>des ateliers</em></span>
           </h1>
-          <p>En petit groupe à Seraing.</p>
+          <p>Choisissez votre groupe, puis une date.</p>
         </div>
         <Calendrier />
       </header>

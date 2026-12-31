@@ -33,7 +33,7 @@ export default function Accueil() {
       </h1>
       <TableCreative />
       <div className={styles.info}>
-        <p>À Seraing, la couture ouvre le bal. Le <a href="#dessin">dessin</a> et le <a href="#flocage">flocage</a> se préparent à l’atelier.</p>
+        <p>La couture ouvre le bal. Bientôt, un même atelier réunira <a href="#dessin">dessin</a> et <a href="#flocage">flocage</a>.</p>
       </div>
     </section>
   </div>

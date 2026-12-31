@@ -24,13 +24,13 @@ const histoire = [
 export default function Recit() {
   const cadre = useRef<HTMLElement>(null)
   useFiligrane(cadre)
-  return <section ref={cadre} id="au-fil" className={styles.recit} aria-label="Une fleur, deux ateliers en projet">
+  return <section ref={cadre} id="au-fil" className={styles.recit} aria-label="Dessin et flocage, un atelier en préparation">
     <div className={styles.chapitres}>
       {histoire.map(({ atelier, debut, fin, texte, id, pratique, illustration }, index) =>
         <section id={id} aria-labelledby={'titre-' + id} className={styles.chapitre} data-etape={index} key={id}>
           <div className={styles.dessin} data-scene={illustration} aria-hidden="true" />
           <div className={styles.page} data-scene-text="">
-            <span className={styles.repere}>{atelier} · en projet</span>
+            <span className={styles.repere}>Étape {index + 1} · {atelier}</span>
             <h2 id={'titre-' + id}><span className="sr-only">{atelier} </span>{debut}{' '}<em>{fin}</em></h2>
             <p>{texte}</p>
             <p className={styles.geste}>{pratique}</p>

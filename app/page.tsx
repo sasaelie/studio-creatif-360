@@ -12,9 +12,9 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = pageMetadata({
   path: '/',
-  title: 'Ateliers créatifs et cours de couture à Seraing',
-  description: `Découvrez notre ASBL près de Liège et ses cours de couture à Seraing pour débutants. Enfants ${site.workshopFee.child} €, adultes ${site.workshopFee.adult} € par séance. Groupes de ${site.groupCapacity} maximum.`,
-  image: { src: '/atelier/table-creative.webp', alt: 'Du dessin à la couture, les ateliers créatifs de StudioCreatif360 à Seraing' },
+  title: 'Ateliers créatifs et cours de couture près de Liège',
+  description: `Découvrez les cours de couture pour débutants de notre ASBL près de Liège. Enfants ${site.workshopFee.child} €, adultes ${site.workshopFee.adult} € par séance. Groupes de ${site.groupCapacity} maximum.`,
+  image: { src: '/atelier/table-creative.webp', alt: 'Une enfant et deux adultes autour d’une fleur dessinée puis cousue sur du tissu' },
 })
 
 export default function Home() {
