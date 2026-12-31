@@ -1,7 +1,6 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
 import { collision, demoPayments, demoSeries, demoSessions, type DemoSession } from '@/lib/demo-sessions'
 import { brusselsDate } from '@/lib/calendar-dates'
 import { demoParticipant, updateBooking, withBookings } from '@/lib/demo-bookings'
@@ -14,9 +13,8 @@ import styles from './DemoAteliers.module.css'
 
 const conflict = 'Ce créneau est déjà occupé. Choisissez un autre horaire.'
 
-export default function DemoAteliers({ today }: { today: string }) {
-  const search = useSearchParams()
-  const [organising, setOrganising] = useState(search.get('vue') === 'organiser')
+export default function DemoAteliers({ today, organiser }: { today: string; organiser: boolean }) {
+  const [organising, setOrganising] = useState(organiser)
   const [sessions, setSessions] = useState(() => demoSessions(today))
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
   const [selectedDate, setSelectedDate] = useState<string>()

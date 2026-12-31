@@ -41,8 +41,10 @@ function requestHref(contact: Parameters<typeof getWorkshopContact>[0], request:
     : `${getEmailHref(contact.email, request.subject)}&body=${message}`
 }
 
-export default async function ReservationPage() {
-  const contact = await getPublicContact()
+export default async function ReservationPage({ searchParams }: {
+  searchParams: Promise<{ vue?: string | string[] }>
+}) {
+  const [contact, params] = await Promise.all([getPublicContact(), searchParams])
   return <section className={`${sheet.page} ${styles.page}`}>
     <div className={`${sheet.sheet} ${styles.reservation}`}>
       <header className={styles.intro}>
@@ -53,7 +55,7 @@ export default async function ReservationPage() {
         <Calendrier />
       </header>
       <section id="collectifs" className={styles.schedule} aria-label="Calendrier des cours collectifs">
-        <Seances />
+        <Seances organiser={params.vue === 'organiser'} />
       </section>
       <div className={styles.requests}>
         {requests.map(request => <section key={request.id} id={request.id}>

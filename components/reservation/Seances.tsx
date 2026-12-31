@@ -13,7 +13,7 @@ import DemoAteliers from './DemoAteliers'
 import styles from './Seances.module.css'
 import buttons from '../ui/ActionLink.module.css'
 
-export default async function Seances({ compact = false }: { compact?: boolean }) {
+export default async function Seances({ compact = false, organiser = false }: { compact?: boolean; organiser?: boolean }) {
   const today = brusselsDate(new Date())
   // Ne jamais envoyer les entrées de l’essai à la base du Studio.
   const demo = studioScope() === 'preview' && process.env.STUDIO_E2E !== '1' &&
@@ -21,7 +21,7 @@ export default async function Seances({ compact = false }: { compact?: boolean }
   if (demo) return <div data-seances="" className={styles.list}>
     {compact ? <div className={styles.empty}>
       <Link href="/reservation" className={buttons.action}>Essayer le calendrier des ateliers</Link>
-    </div> : <DemoAteliers today={today} />}
+    </div> : <DemoAteliers today={today} organiser={organiser} />}
   </div>
   const [rows, contact] = await Promise.all([listWorkshops(), getPublicContact()])
   const { available, iban, paypal } = paymentOptions()
