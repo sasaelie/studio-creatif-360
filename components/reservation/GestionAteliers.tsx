@@ -33,5 +33,5 @@ export default function GestionAteliers({ sessions, today, initial, available, p
   }))
   return <AgendaOrganisateur today={today} items={items} revision={revision} selectedDate={selectedDate}
     notice={notice} error={error} create={day => <AtelierForm key={day} initial={initial} dates={seriesDates(today)}
-      date={day < today ? today : day} available={available} action={publish} />} />
+      date={day} sessions={sessions} available={available} action={publish} />} />
 }

@@ -33,7 +33,7 @@ export default function PartageBillet({ session, person, loadTicket, simulateDel
     setError('')
     try {
       // Ne récupérer le lien privé que pour la personne choisie, après contrôle du règlement.
-      const id = simulateDelivery ? sampleHash({ ...session, payment: person.payment ?? 'sur_place', paid: Boolean(person.paid) })
+      const id = simulateDelivery ? sampleHash({ ...session, payment: person.payment ?? 'sur_place', paid: Boolean(person.paid) }, person.reference)
         : await loadTicket?.(session.id, person.id)
       if (!id || (!simulateDelivery && !validRequest(id))) return failed('prepare', id)
       setLink(location.origin + '/reservation/billet#' + id)

@@ -40,7 +40,7 @@ function Inscrit({ session, person, upcoming, manage, simulateDelivery, loadTick
   const awaiting = needsReview(person, session.price_cents)
   const transfer = person.payment === 'virement'
   const { price } = formatSession(session)
-  return <li className={styles.person} data-registration="">
+  return <li className={styles.person} data-registration={person.id}>
     <strong>{person.first_name} {person.last_name}</strong>
     {person.guardian && <p>Responsable légal · {person.guardian}</p>}
     {simulateDelivery ? <p>{person.email}</p> : <a href={getEmailHref(person.email)}>{person.email}</a>}
@@ -56,7 +56,7 @@ function Inscrit({ session, person, upcoming, manage, simulateDelivery, loadTick
       {transfer && <p>Vérifiez le crédit sur le compte de l’ASBL avant de valider.</p>}
       <Commande person={person} session={session} manage={manage} operation="paid" label="Confirmer le paiement" />
     </details>}
-    {!awaiting && <PartageBillet session={session} person={person} loadTicket={loadTicket} simulateDelivery={simulateDelivery} />}
+    {!awaiting && <PartageBillet key={person.paid ? 'paid' : 'due'} session={session} person={person} loadTicket={loadTicket} simulateDelivery={simulateDelivery} />}
     {upcoming && <details className={styles.removal}>
       <summary>Libérer la place</summary>
       <p>Le retrait annule le billet. Prévenez la personne avant de continuer.</p>
@@ -79,7 +79,9 @@ export default function FicheSeance(props: Props) {
       <span>{state}</span>
     </header>
     <h4>{session.title} · {session.audience}</h4>
-    <p>{price} la place · {count} {count > 1 ? 'inscrits' : 'inscrit'} sur {session.capacity}</p>
+    <p>{price} la place · {count
+      ? count + (count > 1 ? ' inscrits sur ' : ' inscrit sur ') + session.capacity
+      : 'Aucun inscrit · ' + session.capacity + (session.capacity > 1 ? ' places' : ' place')}</p>
     {count > 0 && <details className={styles.roster}>
       <summary>
         <span><Users size={18} aria-hidden="true" />Voir les inscrits ({count})</span>

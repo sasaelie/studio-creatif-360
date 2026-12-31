@@ -9,7 +9,14 @@ import { reference, sampleHash, sampleTicket, type PaymentContact, type Ticket }
 import buttons from '../ui/ActionLink.module.css'
 import styles from './Billet.module.css'
 
-type Props = { ticket: Ticket; request: string; contact: PaymentContact; demo?: boolean; viewing?: boolean }
+type Props = {
+  ticket: Ticket & { demoReference?: string }
+  request: string
+  contact: PaymentContact
+  demo?: boolean
+  viewing?: boolean
+  onReview?: (registration: string) => void
+}
 
 function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: PaymentContact; code: string }) {
   if (ticket.payment === 'paypal' && contact.paypal) return <>
@@ -32,7 +39,7 @@ function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: Payment
   return <p>Contactez l’atelier avec la référence {code} pour les modalités de règlement.</p>
 }
 
-export default function Billet({ ticket, request, contact, demo, viewing }: Props) {
+export default function Billet({ ticket, request, contact, demo, viewing, onReview }: Props) {
   const [origin, setOrigin] = useState('')
   const panel = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -41,10 +48,10 @@ export default function Billet({ ticket, request, contact, demo, viewing }: Prop
   }, [viewing])
   const paid = ticket.paid
   const confirmed = ticket.payment === 'sur_place' || paid || ticket.price_cents === 0
-  const code = demo ? 'ESSAI' : reference(request)
+  const code = demo && viewing ? ticket.demoReference ?? 'ESSAI' : reference(request)
   const { day, start, end, price } = formatSession(ticket)
   // Le fragment privé reste hors des requêtes HTTP de navigation et des liens de paiement.
-  const link = origin + '/reservation/billet#' + (demo ? sampleHash({ ...ticket, paid }) : request)
+  const link = origin + '/reservation/billet#' + (demo ? sampleHash(ticket, code) : request)
   return <article className={styles.ticket} ref={panel} tabIndex={-1} aria-label="Billet de réservation">
     <div className={styles.stub}>
       <span>{demo ? 'Exemple sans valeur' : site.name} · {code}</span>
@@ -61,10 +68,15 @@ export default function Billet({ ticket, request, contact, demo, viewing }: Prop
         <p>{demo ? 'Billet fictif. Aucune inscription réelle.' : 'Gardez ce lien privé pour retrouver votre billet sans compte.'}</p>
       </> : <>
         <p>La place est retenue. L’atelier doit vérifier le règlement avant de délivrer le billet.</p>
-        {demo ? <p>Dans « Organiser », ouvrez les inscrits de la séance pour confirmer le règlement et envoyer le billet.</p>
+        {demo ? onReview && <button className={buttons.action} type="button" onClick={() => onReview(request)}>
+          Voir la demande côté organisateur
+        </button>
           : <Reglement ticket={ticket} contact={contact} code={code} />}
       </>}
-      {!viewing && origin && (confirmed || !demo) && <a className={buttons.action} href={link}>{confirmed ? 'Ouvrir mon billet' : 'Suivre ma réservation'}</a>}
+      {!viewing && origin && (confirmed || !demo) && <a className={buttons.action} href={link}
+        target={demo ? '_blank' : undefined} rel={demo ? 'noopener noreferrer' : undefined}>
+        {confirmed ? 'Ouvrir mon billet' : 'Suivre ma réservation'}{demo && <span className="sr-only"> (nouvel onglet)</span>}
+      </a>}
       {viewing && !confirmed && !demo && <button className={buttons.action} onClick={() => location.reload()}>Vérifier mon règlement</button>}
     </div>
   </article>

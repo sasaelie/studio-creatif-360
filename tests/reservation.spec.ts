@@ -3,12 +3,11 @@ import { expect, test } from '@playwright/test'
 const api = 'http://127.0.0.1:37391'
 const course = 'Petit sac à fleurs'
 const email = 'parent-inscription@example.test'
+const testIban = 'BE00000000000000'
 
 // Une seule simulation en mémoire par lancement. Les autres projets Playwright sont en lecture seule.
 if (process.env.STUDIO_E2E === '1') {
-  test('publier, réserver, consulter le billet et rendre la dernière place depuis un téléphone', async ({
-    browser, page, request, baseURL, viewport,
-  }, info) => {
+  test.beforeEach(async ({ request, baseURL }, info) => {
     test.skip(info.project.name !== 'mobile', 'La séance fictive est partagée entre les navigateurs.')
     test.setTimeout(90_000)
     if (baseURL !== 'http://127.0.0.1:3120' || process.env.STUDIO_SUPABASE_URL !== api ||
@@ -19,7 +18,11 @@ if (process.env.STUDIO_E2E === '1') {
     const reset = await request.post(api + '/reset', { headers: { 'x-studio-test': 'reservation' }, maxRedirects: 0 })
     expect(reset.ok()).toBe(true)
     expect(await reset.json()).toEqual({ fixture: 'studio-reservation' })
+  })
 
+  test('publier, réserver, consulter le billet et rendre la dernière place depuis un téléphone', async ({
+    browser, page, baseURL, viewport,
+  }) => {
     // Utiliser deux contextes empêche le navigateur du participant d’hériter du cookie admin.
     const visitor = await browser.newPage({ baseURL, viewport, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
     try {
@@ -210,4 +213,89 @@ if (process.env.STUDIO_E2E === '1') {
       await visitor.close()
     }
   })
+
+  if (process.env.STUDIO_BANK_IBAN === testIban) {
+    test('rapprocher le virement, remettre le billet puis le retirer', async ({ browser, page, baseURL, viewport }) => {
+      const visitor = await browser.newPage({ baseURL, viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+      const participant = 'lucie@example.test'
+      const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
+      try {
+        await page.goto('/admin')
+        await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
+        await page.getByRole('button', { name: 'Se connecter' }).click()
+        await page.getByRole('link', { name: 'Gérer les séances' }).click()
+        await page.getByRole('button', { name: 'Créer un atelier' }).click()
+        const form = page.locator('#nouvelle')
+        await form.getByRole('button', { name: 'Adultes' }).click()
+        await form.locator('[name=title]').fill('Pochette en coton')
+        await form.locator('[name=date]').fill(date)
+        await form.locator('[name=time]').fill('15:00')
+        await form.locator('[name=end]').fill('17:00')
+        await form.getByRole('checkbox', { name: 'Virement bancaire' }).check()
+        await form.getByRole('checkbox', { name: 'Sur place' }).uncheck()
+        await form.getByRole('button', { name: 'Publier la séance' }).click()
+        await expect(page).toHaveURL(/status=created/)
+
+        await visitor.goto('/reservation')
+        await visitor.locator('[data-date="' + date + '"]').tap()
+        await expect(visitor.getByRole('radio', { name: 'Virement bancaire' })).toBeChecked()
+        await expect(visitor.getByRole('radio', { name: 'Sur place' })).toHaveCount(0)
+        await visitor.locator('[name=first]').fill('Lucie')
+        await visitor.locator('[name=last]').fill('Exemple')
+        await visitor.locator('[name=email]').fill(participant)
+        await visitor.locator('[name=privacy]').check()
+        const requestId = await visitor.locator('[name=request]').inputValue()
+        const reference = 'SC-' + requestId.slice(0, 8).toUpperCase()
+        const url = baseURL + '/reservation/billet#' + requestId
+        await visitor.getByRole('button', { name: 'Confirmer ma place' }).tap()
+        const ticket = visitor.getByRole('article', { name: 'Billet de réservation' })
+        const qr = ticket.getByRole('img', { name: 'QR code pour consulter ce billet' })
+        await expect(ticket).toContainText('En attente de règlement')
+        await expect(ticket).toContainText(testIban)
+        await expect(ticket).toContainText('Communication · ' + reference)
+        await expect(qr).toHaveCount(0)
+        await ticket.getByRole('link', { name: 'Suivre ma réservation' }).tap()
+        await expect(visitor).toHaveURL(url)
+        await expect(ticket).toContainText('En attente de règlement')
+        await expect(qr).toHaveCount(0)
+
+        await page.reload()
+        await page.getByRole('button', { name: '1 règlement à vérifier', exact: true }).click()
+        const person = page.locator('[data-registration]').filter({ hasText: participant })
+        await expect(person).toBeVisible()
+        await expect(person).toContainText('Lucie Exemple')
+        await expect(person).toContainText(reference)
+        await expect(person).toContainText('Virement bancaire · À vérifier')
+        const send = person.getByRole('button', { name: 'Envoyer le billet' })
+        await expect(send).toHaveCount(0)
+        await person.getByText('Confirmer le virement', { exact: true }).click()
+        await expect(person).toContainText(/Montant attendu.*30\s*€/)
+        await person.getByLabel('J’ai vérifié la réception du paiement.').check()
+        await person.getByRole('button', { name: 'Confirmer le paiement' }).click()
+        await expect(page).toHaveURL(/status=paid/)
+        await expect(person).toContainText('Virement bancaire · Payé')
+        await send.click()
+        await expect(person.getByRole('img', { name: 'QR code du billet' })).toBeVisible()
+        const mail = new URL((await person.getByRole('link', { name: 'Préparer l’e-mail' }).getAttribute('href'))!)
+        expect(mail.protocol).toBe('mailto:')
+        expect(mail.pathname).toBe(participant)
+        expect(mail.searchParams.get('body')).toContain(url)
+
+        await visitor.getByRole('button', { name: 'Vérifier mon règlement' }).tap()
+        await expect(ticket).toContainText('Règlement reçu')
+        await expect(ticket).toContainText(reference)
+        await expect(ticket).toContainText(/15[:h]00.*17[:h]00/)
+        await expect(qr).toBeVisible()
+        await person.getByText('Libérer la place', { exact: true }).click()
+        await person.getByLabel('Je confirme le retrait de cette inscription').check()
+        await person.getByRole('button', { name: 'Confirmer le retrait' }).click()
+        await expect(page).toHaveURL(/status=released/)
+        await visitor.reload()
+        await expect(visitor.locator('main')).toContainText('Billet introuvable')
+        await expect(qr).toHaveCount(0)
+      } finally {
+        await visitor.close()
+      }
+    })
+  }
 }

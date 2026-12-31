@@ -24,12 +24,13 @@ let signedIn = false
 
 function createWorkshop(params) {
   if (workshop) return 'conflict'
+  const payments = params.p_payments ?? ['sur_place']
   workshop = {
     id: '00000000-0000-4000-8000-000000000003',
     title: params.p_title, audience: params.p_audience,
     starts_at: new Date(params.p_start_local).toISOString(),
     minutes: params.p_minutes, capacity: params.p_capacity,
-    price_cents: params.p_price_cents, closed: false, payments: ['sur_place'], bookings: new Map(),
+    price_cents: params.p_price_cents, closed: params.p_closed ?? false, payments, bookings: new Map(),
   }
   return 'created'
 }
@@ -55,14 +56,16 @@ function createSchedule(params) {
 function reserve(params) {
   if (!workshop || params.p_id !== workshop.id || workshop.closed) return 'closed'
   if (workshop.bookings.size >= workshop.capacity) return 'full'
-  if (!params.p_request || params.p_privacy !== true || params.p_parental !== true ||
-      params.p_minor !== true || !params.p_guardian || !params.p_first || !params.p_last ||
+  const minor = workshop.audience === 'enfants'
+  if (!params.p_request || params.p_privacy !== true || params.p_minor !== minor ||
+      (minor ? params.p_parental !== true || !params.p_guardian : params.p_guardian !== null) ||
+      !params.p_first || !params.p_last ||
       !params.p_email || params.p_phone !== '' || !workshop.payments.includes(params.p_payment)) return 'invalid'
   workshop.bookings.set(params.p_request, {
     id: crypto.randomUUID(),
     first_name: params.p_first, last_name: params.p_last,
     email: params.p_email, phone: params.p_phone, guardian: params.p_guardian,
-    payment: params.p_payment, paid: false,
+    payment: params.p_payment, paid: false, reference: 'SC-' + params.p_request.slice(0, 8).toUpperCase(),
   })
   return 'booked'
 }
@@ -145,6 +148,10 @@ async function serve(request, response) {
     return reply(workshop ? [{ ...workshop, bookings: [...workshop.bookings.values()] }, ...additional] : additional)
   }
   if (pathname === '/rest/v1/rpc/studio_create_schedule') return reply(createSchedule(params))
+  if (pathname === '/rest/v1/rpc/studio_create_series') {
+    // Cette simulation ne gère qu'une occurrence. Les séries sont contrôlées dans les tests SQL.
+    return reply(params.p_count === 1 && params.p_payments?.length ? createWorkshop(params) : 'invalid')
+  }
   if (pathname === '/rest/v1/rpc/studio_mark_paid') return reply(markPaid(params))
   if (pathname === '/rest/v1/rpc/studio_create_workshop') return reply(createWorkshop(params))
   if (pathname === '/rest/v1/rpc/studio_manage_workshop') return reply(manage(params))

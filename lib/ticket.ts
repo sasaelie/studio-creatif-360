@@ -24,17 +24,19 @@ export function reference(id: string) {
 }
 
 // Le billet de démonstration est autonome. Aucun nom de participant ne passe dans le QR.
-export function sampleHash(ticket: Ticket) {
+export function sampleHash(ticket: Ticket, code?: string) {
   const { title, starts_at, audience, minutes, price_cents, payment, paid } = ticket
-  return 'essai=' + encodeURIComponent(JSON.stringify([title, starts_at, audience, minutes, price_cents, payment, paid]))
+  return 'essai=' + encodeURIComponent(JSON.stringify([title, starts_at, audience, minutes, price_cents, payment, paid, code]))
 }
 
-export function sampleTicket(fragment: string): Ticket | null {
+export function sampleTicket(fragment: string): (Ticket & { demoReference?: string }) | null {
   try {
     if (!fragment.startsWith('essai=') || fragment.length > 2000) return null
-    const [title, starts_at, audience, minutes, price_cents, payment, paid] = JSON.parse(decodeURIComponent(fragment.slice(6)))
+    const [title, starts_at, audience, minutes, price_cents, payment, paid, code] = JSON.parse(decodeURIComponent(fragment.slice(6)))
     const sample = { title, starts_at, audience, minutes, price_cents, payment, paid }
-    return validTicket(sample) ? sample : null
+    // Les premiers exemples n’avaient pas de référence.
+    const demoReference = typeof code === 'string' && /^SC-[A-F0-9]{8}$/.test(code) ? code : undefined
+    return validTicket(sample) ? { ...sample, demoReference } : null
   } catch (error) {
     console.warn('[ticket.ts > sampleTicket] Exemple illisible, type reçu', error instanceof Error ? error.name : typeof error)
     return null

@@ -217,7 +217,7 @@ function Planning({ activity, view, setView, today, renderBooking }: Pick<Props,
     </div>
     {choice && slots && <div ref={times} className={styles.times}>
       <h3 role="status">{calendarDay(choice.date)}</h3>
-      <div className={styles.slots} role="group" aria-label="Choisissez un horaire, heure de Bruxelles">
+      <div className={styles.slots} role="group" aria-label="Choisissez un horaire">
         {slots.map(slot => {
           const { start, end, price } = formatSession(slot)
           return <button key={slot.id} type="button" data-session={slot.id}

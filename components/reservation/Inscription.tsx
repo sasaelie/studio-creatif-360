@@ -14,6 +14,7 @@ type Options = {
   contact: PaymentContact
   direct?: boolean
   onDemo?: (session: Workshop, payment: Payment, form: FormData) => BookingStatus
+  onReview?: (registration: string) => void
 }
 
 export default function Inscription({ request, ...options }: Options) {
@@ -22,7 +23,7 @@ export default function Inscription({ request, ...options }: Options) {
     another={Boolean(nextRequest)} onAnother={() => startAnother(crypto.randomUUID())} />
 }
 
-function Formulaire({ session, request, contact, direct, onDemo, another, onAnother }: Options & {
+function Formulaire({ session, request, contact, direct, onDemo, onReview, another, onAnother }: Options & {
   another: boolean; onAnother: () => void
 }) {
   const modes: Payment[] = session.payments ?? ['sur_place']
@@ -40,7 +41,7 @@ function Formulaire({ session, request, contact, direct, onDemo, another, onAnot
   const [requestId] = useState(request)
   const child = session.audience === 'enfants'
   if (status === 'booked') return <>
-    <Billet ticket={{ ...session, payment, paid: false }} request={requestId} contact={contact} demo={Boolean(onDemo)} />
+    <Billet ticket={{ ...session, payment, paid: false }} request={requestId} contact={contact} demo={Boolean(onDemo)} onReview={onReview} />
     {child && session.remaining > 0 &&
       <button className={buttons.action} type="button" onClick={onAnother}>Inscrire un autre enfant</button>}
   </>

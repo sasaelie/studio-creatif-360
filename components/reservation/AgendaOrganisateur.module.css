@@ -13,6 +13,7 @@
   margin-bottom: 1rem;
 }
 .add { composes: action from '../ui/ActionLink.module.css'; background-color: #dbefe9; }
+.add:disabled { background-color: #efebee; color: #615461; cursor: default; box-shadow: none; }
 .pending, .today {
   display: inline-flex;
   align-items: center;
@@ -39,6 +40,11 @@
 .agenda [data-state="closed"] { --tint: #e7e2ee; --tone: #554560; --dot: #7d698d; }
 .agenda [data-day][data-state="closed"] { border: 1px dashed #7d698d; }
 .agenda [data-day][aria-pressed="true"] { color: #762140; }
+.agenda [data-day][aria-pressed="true"]:is([data-state="full"], [data-state="closed"]) {
+  color: var(--tone);
+  background-color: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
 .agenda .toolbar { flex-direction: row; gap: .25rem .65rem; }
 .today { padding-inline: .5rem; }
 .agenda .toolbar button:focus-visible { outline-offset: 1px; }

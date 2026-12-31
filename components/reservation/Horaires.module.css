@@ -6,7 +6,14 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .hours legend { margin-bottom: .5rem; }
-.hours .summary { color: var(--pine); font-weight: 580; }
+.hours .summary {
+  color: var(--pine);
+  font-weight: 580;
+  padding: .6rem .8rem;
+  border-radius: .75rem;
+  background: #e6f4ee;
+}
+.hours input { scroll-margin-block: calc(var(--site-header-height, 4.5rem) + 2rem); }
 .summary::first-letter { text-transform: uppercase; }
 .hours input:is([type=time], [type=date]) {
   max-width: 100%;
@@ -40,7 +47,8 @@
 }
 .range {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(6.6rem, 100%), 1fr));
+  /* Laisser aussi la place à AM/PM et à l’icône des sélecteurs natifs. */
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   gap: .6rem;
 }
 .range [role=alert] { grid-column: 1/-1; }

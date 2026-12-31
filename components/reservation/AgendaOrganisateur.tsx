@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { brusselsDate, calendarDay, calendarPeriod, type CalendarView } from '@/lib/calendar-dates'
+import { addDays, seriesDates } from '@/lib/series'
 import dates from './CalendrierAteliers.module.css'
 import styles from './AgendaOrganisateur.module.css'
 
@@ -76,6 +77,8 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
   const current = days.get(day) ?? []
   const period = calendarPeriod(day, view)
   const monthly = view === 'month'
+  const { maximum } = seriesDates(today)
+  const outOfRange = day < today || day > maximum
 
   useEffect(() => {
     // Un refus garde les horaires saisis. Une publication ramène à sa première date.
@@ -117,12 +120,14 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
 
   function changePeriod(first: string) {
     const next = calendarPeriod(first, view)
-    select(next.dates.find(date => days.has(date)) ?? first)
+    const available = next.dates.filter(date => date >= today && date <= maximum)
+    select(available.find(date => days.has(date)) ?? available[0] ?? next.dates.find(date => days.has(date)) ?? first)
   }
 
   return <section data-agenda="" className={styles.agenda} aria-label="Planning des ateliers">
     <div className={styles.tools}>
-      <button type="button" className={styles.add} aria-expanded={creating} onClick={() => setCreating(!creating)}>
+      <button type="button" className={styles.add} aria-expanded={creating} disabled={!creating && outOfRange}
+        aria-describedby={outOfRange ? 'date-indisponible' : undefined} onClick={() => setCreating(!creating)}>
         {creating ? <ChevronLeft size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
         {creating ? 'Retour au calendrier' : 'Créer un atelier'}
       </button>
@@ -131,8 +136,11 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
         {plural(total, 'règlement')} à vérifier
       </button>}
     </div>
+    {!creating && outOfRange && <p role="status" id="date-indisponible">
+      {day < today ? 'Cette date est passée.' : 'Cette date est trop éloignée.'} Choisissez une date entre aujourd’hui et le {calendarDay(maximum)}.
+    </p>}
     {creating ? <>
-      {create(day < today ? today : day)}
+      {create(day)}
       {error && notice}
     </> : <>
       {notice}
@@ -147,9 +155,11 @@ export default function AgendaOrganisateur({ today, items, selectedDate, revisio
           </div>
           <div className={dates.navigation}>
             <button type="button" aria-label={monthly ? 'Mois précédent' : 'Semaine précédente'}
+              disabled={period.first <= addDays(today, -30)}
               onClick={() => changePeriod(period.previous)}><ChevronLeft aria-hidden="true" /></button>
             <strong role="status">{period.title}</strong>
             <button type="button" aria-label={monthly ? 'Mois suivant' : 'Semaine suivante'}
+              disabled={period.next > maximum}
               onClick={() => changePeriod(period.next)}><ChevronRight aria-hidden="true" /></button>
           </div>
           <div className={dates.days} ref={grid} role="group" aria-label="Jours du planning" onKeyDown={moveFocus}>

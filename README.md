@@ -196,6 +196,7 @@ Dans chacun, définir uniquement les valeurs de simulation ci-dessous (shell POS
 
 ```sh
 export STUDIO_E2E=1 CI=1 VERCEL_ENV=preview STUDIO_ADMIN_EMAIL=admin@example.test
+export STUDIO_BANK_IBAN=BE00000000000000 # IBAN fictif pour le test local du virement
 export STUDIO_SUPABASE_URL=http://127.0.0.1:37391
 export STUDIO_SUPABASE_PUBLISHABLE_KEY=studio-local-publishable
 ```

@@ -10,6 +10,7 @@ import { studioScope } from '@/lib/studio-scope'
 import Inscription from './Inscription'
 import Planning from './Planning'
 import DemoAteliers from './DemoAteliers'
+import CalendrierInteractif from './CalendrierInteractif'
 import styles from './Seances.module.css'
 import buttons from '../ui/ActionLink.module.css'
 
@@ -21,7 +22,7 @@ export default async function Seances({ compact = false, organiser = false }: { 
   if (demo) return <div data-seances="" className={styles.list}>
     {compact ? <div className={styles.empty}>
       <Link href="/reservation" className={buttons.action}>Essayer le calendrier des ateliers</Link>
-    </div> : <DemoAteliers today={today} organiser={organiser} />}
+    </div> : <CalendrierInteractif><DemoAteliers today={today} organiser={organiser} /></CalendrierInteractif>}
   </div>
   const [rows, contact] = await Promise.all([listWorkshops(), getPublicContact()])
   const { available, iban, paypal } = paymentOptions()
@@ -35,7 +36,7 @@ export default async function Seances({ compact = false, organiser = false }: { 
       {!compact && <a className={buttons.action} href={action.href} aria-label={action.label}>Poser une question</a>}
     </div> : <>
       {studioScope() === 'preview' && <p className={styles.preview}>Aperçu de démonstration. Utilisez des coordonnées fictives. Aucune inscription réelle.</p>}
-      {!compact ? <Planning today={today} sessions={sessions} contact={details} /> : sessions.slice(0, 3).map(session => {
+      {!compact ? <CalendrierInteractif><Planning today={today} sessions={sessions} contact={details} /></CalendrierInteractif> : sessions.slice(0, 3).map(session => {
         const { day, start, end, price } = formatSession(session)
         return <article className={styles.session} key={session.id}>
           <div className={styles.overview}>

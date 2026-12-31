@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import GestionAteliers from '@/components/reservation/GestionAteliers'
+import CalendrierInteractif from '@/components/reservation/CalendrierInteractif'
 import { paymentOptions } from '@/lib/payment-options'
 import { readAdminWorkshops, workshopDates } from '@/lib/admin-workshops'
 import { studioScope } from '@/lib/studio-scope'
@@ -61,10 +62,10 @@ export default async function WorkshopsPage({ searchParams }: {
       </header>
       {studioScope() === 'preview' && <p className={admin.alert}>Mode d’essai. Utilisez des données fictives. Ces séances restent séparées du site public.</p>}
       {workshops === null ? <p role="alert" className={admin.alert}>Planning indisponible. Actualisez la page avant toute modification.</p>
-        : <GestionAteliers today={workshopDates().minimum} sessions={workshops} selectedDate={selected}
+        : <CalendrierInteractif><GestionAteliers today={workshopDates().minimum} sessions={workshops} selectedDate={selected}
           revision={!error && status ? crypto.randomUUID() : undefined} error={error} notice={<Notice status={status} />}
           initial={groupe === 'adultes' ? 'adultes' : 'enfants'} available={paymentOptions().available}
-          publish={publishWorkshop} manage={manageWorkshop} loadTicket={loadTicket} />}
+          publish={publishWorkshop} manage={manageWorkshop} loadTicket={loadTicket} /></CalendrierInteractif>}
     </div>
   </div>
 }

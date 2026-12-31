@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { addDays } from '../lib/series'
-import { brusselsDate } from '../lib/calendar-dates'
+import { brusselsDate, calendarDay } from '../lib/calendar-dates'
 
 async function openDemo(page: Page) {
   await page.goto('/reservation')
@@ -15,6 +15,23 @@ async function fits(page: Page) {
 }
 
 if (process.env.STUDIO_DEMO === '1') {
+  test('le calendrier attend le chargement de ses commandes avant de proposer une action', async ({ page }) => {
+    let resume!: () => void
+    const gate = new Promise<void>(resolve => { resume = resolve })
+    await page.route('**/*.js', async route => { await gate; await route.continue() })
+    await page.goto('/reservation?vue=organiser', { waitUntil: 'commit' })
+    const today = page.getByRole('button', { name: 'Aujourd’hui' })
+    try {
+      await expect(today).toBeDisabled()
+      await expect(page.getByRole('button', { name: 'Créer un atelier' })).toBeDisabled()
+    } finally {
+      resume()
+    }
+    await expect(today).toBeEnabled({ timeout: 15000 })
+    await today.click()
+    await expect(page.locator('[data-day][aria-current=date]')).toHaveAttribute('aria-pressed', 'true')
+  })
+
   test('jours complets, mois, créneau, billet et confidentialité de l’essai', async ({ page }) => {
     const sent: string[] = []
     page.on('request', request => {
@@ -61,12 +78,129 @@ if (process.env.STUDIO_DEMO === '1') {
     await page.getByRole('button', { name: 'Participer' }).click()
     await expect(page.locator('[data-inbox]')).toContainText('Camille Exemple')
     await fits(page)
-    await page.getByRole('link', { name: 'Ouvrir mon billet' }).click()
-    await expect(page).toHaveURL(/\/reservation\/billet#essai=/)
-    expect(decodeURIComponent(page.url())).not.toMatch(/Camille|@example|Exemple/)
-    await expect(page.locator('main')).toContainText('Règlement reçu')
-    await fits(page)
+    const [ticket] = await Promise.all([
+      page.context().waitForEvent('page'),
+      page.getByRole('link', { name: 'Ouvrir mon billet' }).click(),
+    ])
+    await expect(ticket).toHaveURL(/\/reservation\/billet#essai=/)
+    expect(decodeURIComponent(ticket.url())).not.toMatch(/Camille|@example|Exemple/)
+    await expect(ticket.locator('main')).toContainText('Règlement reçu')
+    await fits(ticket)
+    await ticket.close()
+    await expect(page.locator('[data-inbox]')).toContainText('Camille Exemple')
+    await expect(days.first()).toHaveAccessibleName(/4 places/)
     expect(sent).toEqual([])
+  })
+
+  test('après un changement de date, la même personne ne prend pas deux places', async ({ page }) => {
+    await openDemo(page)
+    const day = page.locator('[data-date]').first()
+    const slot = page.locator('[data-session]').first()
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await day.click()
+      await slot.click()
+      await page.locator('[name=first]').fill(attempt ? '  aNNe  Marie  ' : 'Anne Marie')
+      await page.locator('[name=email]').fill(attempt ? 'ADULTE@example.test' : 'adulte@example.test')
+      await page.locator('[name=privacy]').check()
+      await page.getByRole('button', { name: 'Confirmer ma place' }).click()
+      if (!attempt) {
+        await expect(page.getByText('Votre place est réservée.')).toBeVisible()
+        await page.locator('[data-date]').nth(2).click()
+      }
+    }
+    await expect(page.getByText(/Inscription non ajoutée/)).toBeVisible()
+    await expect(day).toHaveAccessibleName(/4 places/)
+  })
+
+  test('le raccourci de virement mène à la bonne personne et sa référence suit le billet', async ({ page }) => {
+    await openDemo(page)
+    await page.locator('[data-date]').first().click()
+    await page.locator('[data-session]').last().click()
+    await page.getByRole('radio', { name: 'Virement bancaire' }).check()
+    await page.locator('[name=privacy]').check()
+    await page.getByRole('button', { name: 'Confirmer ma place' }).click()
+    const receipt = page.getByRole('article', { name: 'Billet de réservation' })
+    const code = (await receipt.innerText()).match(/SC-[A-F0-9]{8}/)?.[0]
+    expect(code).toBeTruthy()
+    await receipt.getByRole('button', { name: 'Voir la demande côté organisateur' }).click()
+    const person = page.locator('[data-registration]').filter({ hasText: code! })
+    await expect(person).toBeInViewport()
+    await expect(person).toContainText('Camille Exemple')
+    await expect(person.getByText('Confirmer le virement')).toBeFocused()
+    await person.getByText('Confirmer le virement').click()
+    await person.getByRole('checkbox', { name: /vérifié/ }).check()
+    await person.getByRole('button', { name: 'Confirmer le paiement' }).click()
+    await person.getByRole('button', { name: 'Envoyer le billet' }).click()
+    await person.getByRole('button', { name: 'Simuler l’envoi' }).click()
+    await page.getByRole('button', { name: 'Participer' }).click()
+    const [ticket] = await Promise.all([
+      page.context().waitForEvent('page'),
+      page.locator('[data-inbox] a').click(),
+    ])
+    await expect(ticket.locator('main')).toContainText(code!)
+    await expect(ticket.locator('main')).toContainText(/14[:h]00.*17[:h]00/)
+    await ticket.close()
+  })
+
+  test('une date passée ne bascule pas sur aujourd’hui et un créneau occupé n’est pas proposé', async ({ page }) => {
+    await page.goto('/reservation?vue=organiser')
+    const agenda = page.locator('[data-agenda]')
+    const create = agenda.getByRole('button', { name: 'Créer un atelier' })
+    await agenda.getByRole('button', { name: 'Aujourd’hui' }).click()
+    await expect(agenda.locator('[data-day][aria-current=date]')).toHaveAttribute('aria-pressed', 'true')
+    await agenda.getByRole('button', { name: 'Semaine précédente' }).click()
+    await expect(create).toBeDisabled()
+    await expect(agenda).toContainText('Cette date est passée')
+    await agenda.getByRole('button', { name: 'Aujourd’hui' }).click()
+    await agenda.getByRole('button', { name: 'Semaine suivante' }).click()
+    const monday = (await agenda.locator('[data-day]').first().getAttribute('data-day'))!
+    await create.click()
+    const form = page.locator('#nouvelle')
+    await expect(form.locator('[name=date]')).toHaveValue(monday)
+    await expect(form.locator('[name=time]')).toHaveValue('17:00')
+    await expect(form.locator('[name=end]')).toHaveValue('20:00')
+    await form.locator('[name=time]').fill('14:00')
+    await form.locator('[name=end]').fill('17:00')
+    await expect(form.getByRole('alert')).toContainText(calendarDay(monday))
+    await expect(form.getByRole('alert')).toContainText(/14:00.*17:00/)
+    await form.getByRole('button', { name: 'Publier la séance' }).click()
+    await expect(form.locator('[name=time]')).toBeFocused()
+    await expect(form.locator('[name=end]')).toHaveValue('17:00')
+  })
+
+  test('un conflit en deuxième semaine indique la date et préserve le reste de la série', async ({ page }) => {
+    await page.goto('/reservation?vue=organiser')
+    const agenda = page.locator('[data-agenda]')
+    const create = agenda.getByRole('button', { name: 'Créer un atelier' })
+    const monday = addDays((await agenda.locator('[data-day]').first().getAttribute('data-day'))!, 35)
+    const conflict = addDays(monday, 8)
+    const form = page.locator('#nouvelle')
+    await create.click()
+    await form.locator('[name=date]').fill(conflict)
+    await form.locator('[name=time]').fill('15:00')
+    await form.locator('[name=end]').fill('17:00')
+    await form.getByRole('button', { name: 'Publier la séance' }).click()
+    await create.click()
+    await form.locator('[name=date]').fill(monday)
+    await form.locator('[name=title]').fill('Dessin du matin')
+    await form.locator('[name=time]').fill('14:00')
+    await form.locator('[name=end]').fill('16:00')
+    await form.getByRole('button', { name: 'Plusieurs jours' }).click()
+    await form.locator('[name=days]').nth(1).check()
+    await form.getByLabel('Répéter chaque semaine').check()
+    await form.locator('[name=weeks]').fill('2')
+    await expect(form.getByRole('alert')).toContainText(calendarDay(conflict))
+    await form.getByRole('button', { name: 'Publier la série' }).click()
+    await expect(form.locator('[name=time-1]')).toBeFocused()
+    await expect(form.locator('[name=title]')).toHaveValue('Dessin du matin')
+    await expect(form.locator('[name=time-0]')).toHaveValue('14:00')
+    await form.locator('[name=end-1]').fill('15:00')
+    await expect(form.getByRole('alert')).toHaveCount(0)
+    await expect(form.getByRole('status')).toContainText('4 séances')
+    await form.getByRole('button', { name: 'Publier la série' }).click()
+    await expect(agenda).toContainText('4 séances publiées')
+    await expect(agenda.locator('[data-day][aria-pressed=true]')).toHaveAttribute('data-day', monday)
+    await fits(page)
   })
 
   test('dernière place, autorisation parentale et remise à zéro', async ({ page }) => {

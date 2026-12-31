@@ -18,14 +18,26 @@ export function seedBookings(count: number, audience: Workshop['audience'], code
   })
 }
 
-export function demoParticipant(form: FormData, payment: Payment): Participant {
-  const name = (key: string) => String(form.get(key) ?? '').trim()
+export function demoParticipant(form: FormData, payment: Payment): Participant | null {
+  const name = (key: string) => String(form.get(key) ?? '').trim().replace(/\s+/g, ' ')
   const id = name('request')
+  const first = name('first')
+  const last = name('last')
+  const guardian = name('guardian')
+  const email = name('email').toLowerCase()
+  if (!id || !first || !last || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || name('privacy') !== 'yes' ||
+      (name('minor') === 'yes' && (guardian.length < 2 || name('parental') !== 'yes'))) return null
   return {
     id, reference: reference(id), payment, paid: false,
-    first_name: name('first'), last_name: name('last'), guardian: name('guardian') || null,
-    email: name('email'), phone: '',
+    first_name: first, last_name: last, guardian: guardian || null, email, phone: '',
   }
+}
+
+// Comme dans registrations_person, deux enfants peuvent partager l’adresse d’un parent.
+export function sameParticipant(a: Participant, b: Participant) {
+  return a.email.toLowerCase() === b.email.toLowerCase() &&
+    a.first_name.toLowerCase() === b.first_name.toLowerCase() &&
+    a.last_name.toLowerCase() === b.last_name.toLowerCase()
 }
 
 // Le calendrier et la fiche des inscrits doivent toujours refléter le même effectif.

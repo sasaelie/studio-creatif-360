@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { collision, demoPayments, demoSeries, demoSessions, type DemoSession } from '@/lib/demo-sessions'
 import { brusselsDate } from '@/lib/calendar-dates'
-import { demoParticipant, updateBooking, withBookings } from '@/lib/demo-bookings'
+import { demoParticipant, sameParticipant, updateBooking, withBookings } from '@/lib/demo-bookings'
 import { sampleHash } from '@/lib/ticket'
 import { readSchedule, seriesDates } from '@/lib/series'
 import { formatSession, type BookingStatus, type Payment, type Workshop } from '@/lib/workshop-types'
@@ -33,12 +33,28 @@ export default function DemoAteliers({ today, organiser }: { today: string; orga
     const slot = current.current.find(item => item.id === session.id)
     if (!slot || slot.state !== 'open' || Date.parse(slot.starts_at) <= Date.now()) return 'closed'
     if (!slot.payments?.includes(payment)) return 'invalid'
-    if (!slot.remaining) return 'full'
     const person = demoParticipant(form, payment)
-    if (slot.bookings.some(entry => entry.id === person.id)) return 'booked'
+    if (!person) return 'invalid'
+    const prior = slot.bookings.find(entry => entry.id === person.id)
+    if (prior) return sameParticipant(prior, person) && prior.payment === payment ? 'booked' : 'invalid'
+    if (!slot.remaining) return 'full'
+    if (slot.bookings.some(entry => sameParticipant(entry, person))) return 'duplicate'
     update(current.current.map(item => item === slot ? withBookings(slot, [person, ...slot.bookings]) : item))
     setSelectedDate(brusselsDate(slot.starts_at))
     return 'booked'
+  }
+
+  function review(registration: string) {
+    setNotice(undefined)
+    setOrganising(true)
+    requestAnimationFrame(() => {
+      const person = document.querySelector<HTMLElement>('[data-registration="' + CSS.escape(registration) + '"]')
+      const roster = person?.closest('details')
+      if (!person || !roster) return
+      roster.open = true
+      person.querySelector('summary')?.focus({ preventScroll: true })
+      person.scrollIntoView({ block: 'center' })
+    })
   }
 
   async function publish(data: FormData) {
@@ -122,11 +138,11 @@ export default function DemoAteliers({ today, organiser }: { today: string; orga
       {recipientSlot && recipient && <div className={styles.feedback} data-inbox="">
         <strong>Dernier billet reçu · {recipient.first_name} {recipient.last_name}</strong>
         <p>{recipientSlot.title} · {formatSession(recipientSlot).day}</p>
-        <a href={'/reservation/billet#' + sampleHash({ ...recipientSlot, paid: Boolean(recipient.paid),
-          payment: recipient.payment ?? 'sur_place' })}>Ouvrir mon billet</a>
+        <a target="_blank" rel="noopener noreferrer" href={'/reservation/billet#' + sampleHash({ ...recipientSlot, paid: Boolean(recipient.paid),
+          payment: recipient.payment ?? 'sur_place' }, recipient.reference)}>Ouvrir mon billet<span className="sr-only"> (nouvel onglet)</span></a>
       </div>}
       <Planning today={today} sessions={sessions.filter(slot => slot.state === 'open')}
-        onDemo={book} contact={{ iban: '', paypal: '', whatsapp: '' }} />
+        onDemo={book} onReview={review} contact={{ iban: '', paypal: '', whatsapp: '' }} />
     </>}
   </div>
 }
