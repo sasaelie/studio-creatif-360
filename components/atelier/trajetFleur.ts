@@ -15,7 +15,10 @@ function animer(accueil: HTMLElement, fleur: HTMLElement, points: Repere[]) {
   const arrivee = points[points.length - 1]
   const motif = fleur.querySelector('svg')
   if (!motif) throw new Error('Dessin de la fleur absent')
-  gsap.set(fleur, { xPercent: -50, yPercent: -50, x: depart.x, y: depart.y, scale: depart.echelle })
+  gsap.set(fleur, {
+    xPercent: -50, yPercent: -50, x: depart.x, y: depart.y, scale: depart.echelle,
+    '--envol': depart.profondeur,
+  })
   const fil = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
   // Emprunter du temps aux segments voisins sans décaler le reste du récit.
   const durees = points.slice(1).map((p, i) => Math.max(1, p.y - points[i].y))
@@ -35,6 +38,7 @@ function animer(accueil: HTMLElement, fleur: HTMLElement, points: Repere[]) {
     const debut = fil.duration()
     fil.to(fleur, {
       duration: duree, motionPath: { path: courbe(precedent, point) }, scale: point.echelle,
+      '--envol': point.profondeur,
     }, debut)
     fil.to(motif, {
       duration: duree, rotation: '+=' + Math.min(115, duree * .53),
@@ -44,8 +48,8 @@ function animer(accueil: HTMLElement, fleur: HTMLElement, points: Repere[]) {
   })
   const trajet = ScrollTrigger.create({
     trigger: accueil, animation: fil, start: 'top top',
-    end: () => '+=' + Math.max(1, arrivee.y - innerHeight * .46),
-    scrub: .42,
+    end: () => '+=' + Math.max(arrivee.y - depart.y, arrivee.y - innerHeight * .34),
+    scrub: .48,
   })
   fil.progress(trajet.progress)
   accueil.setAttribute('data-trajet', '')
@@ -73,10 +77,10 @@ export function suivreLeFil(accueil: HTMLElement, fleur: HTMLElement) {
     if (!frame) frame = requestAnimationFrame(tracer)
   }
   const dimensions = new ResizeObserver(replanifier)
-  // Réagir aux changements de disposition, jamais aux transformations de la fleur.
-  for (const section of Array.from(accueil.children)) {
-    if (section !== fleur && section.id !== 'questions') dimensions.observe(section)
-  }
+  // Une réservation ouverte sous le coupon ne doit pas relancer le trajet.
+  dimensions.observe(accueil.firstElementChild ?? accueil)
+  const ateliers = accueil.querySelector('#couture')
+  if (ateliers) dimensions.observe(ateliers)
   window.addEventListener('pageshow', replanifier)
   replanifier()
   return () => {

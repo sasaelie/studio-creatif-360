@@ -46,11 +46,11 @@ export default function Bento() {
         <p>Séances et groupes</p>
       </div>
     </Link>
-    <div id="photos" data-bento="photos" className={styles.photos} role="group" aria-disabled="true" aria-labelledby="titre-photos">
+    <div id="photos" data-bento="photos" className={styles.photos}>
       <div className={styles.coupon}>
-        <div className={styles.motif}><AppareilPhoto /></div>
-        <h2 id="titre-photos">Dans l’atelier</h2>
-        <p>Bientôt disponible</p>
+        <AppareilPhoto />
+        <h2>Dans l’atelier</h2>
+        <p id="statut-photos">Bientôt disponible</p>
       </div>
     </div>
     <Link id="blog" data-bento="blog" href="/blog" className={styles.carnet}>

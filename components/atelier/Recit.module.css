@@ -107,8 +107,9 @@
   .ensemble a { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dessin::before {
-    transform: translateY(calc(var(--passage, 0) * -1.6rem));
+  [data-filigrane] .dessin::before {
+    --decalage: calc(min(10svh, 5rem) * (var(--recul, 0) - var(--entree-texte, 0)));
+    transform: translateY(var(--decalage));
     opacity: calc(.15 + var(--couleur, 1) * .63);
     filter: grayscale(calc(1 - var(--couleur, 1))) saturate(.84);
   }
@@ -121,6 +122,19 @@
     translate: calc(var(--entree-texte, 0) * 1.8rem) 0;
   }
   .repere { translate: calc(var(--entree-texte, 0) * -.85rem) 0; }
+}
+@media (max-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  [data-filigrane] .chapitre .dessin, .ensemble[data-filigrane] .dessin {
+    margin-bottom: 0;
+    mask-image: none;
+  }
+  [data-filigrane] .dessin::before {
+    /* Le fondu reste au bord du texte pendant que le dessin glisse dessous. */
+    --decalage: calc(min(34svh, 72%) * var(--recul, 0));
+    --limite: calc(97% - var(--decalage));
+    mask-image: linear-gradient(transparent, black 10%, black calc(var(--limite) - 12%),
+      #0003 var(--limite), #0003 97%, transparent);
+  }
 }
 @media (forced-colors: active) {
   .recit .dessin, .ensemble .dessin { display: none; }

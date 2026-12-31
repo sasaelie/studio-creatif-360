@@ -5,6 +5,11 @@ function lisser(value: number) {
   return part * part * (3 - 2 * part)
 }
 
+function ajuster(element: HTMLElement, variable: string, valeur: number) {
+  const mesure = valeur.toFixed(3)
+  if (element.style.getPropertyValue(variable) !== mesure) element.style.setProperty(variable, mesure)
+}
+
 export function useFiligrane(cadre: RefObject<HTMLElement>) {
   useEffect(() => {
     const racine = cadre.current
@@ -29,20 +34,14 @@ export function useFiligrane(cadre: RefObject<HTMLElement>) {
       const cadres = dessins.map(dessin => dessin.getBoundingClientRect())
       cadres.forEach(({ top, height }, index) => {
         const illustration = dessins[index]
-        // Un saut d’ancre peut faire sortir une scène en une seule trame.
-        if (top > hauteur + 60 || top + height < -60) {
-          if (illustration.style.getPropertyValue('--couleur') !== '0') {
-            illustration.style.setProperty('--couleur', '0')
-          }
-          return
-        }
         const centre = (top + height / 2) / hauteur
-        const couleur = lisser((.92 - centre) / .42) * lisser((centre + .12) / .4)
-        const passage = Math.max(-1, Math.min(1, 2 * centre - 1))
-        const entree = lisser((centre - .46) / .52)
-        illustration.style.setProperty('--couleur', couleur.toFixed(3))
-        illustration.style.setProperty('--passage', passage.toFixed(3))
-        illustration.parentElement?.style.setProperty('--entree-texte', entree.toFixed(3))
+        // Le fond reste derrière le texte même quand son repère sort de l’écran.
+        const recul = lisser((.5 - centre) / .52)
+        const couleur = lisser((.92 - centre) / .42) * (1 - recul)
+        ajuster(illustration, '--couleur', couleur)
+        ajuster(illustration, '--recul', recul)
+        const chapitre = illustration.parentElement
+        if (chapitre) ajuster(chapitre, '--entree-texte', lisser((centre - .5) / .48))
       })
     }
 
@@ -59,7 +58,7 @@ export function useFiligrane(cadre: RefObject<HTMLElement>) {
       } else {
         for (const dessin of dessins) {
           dessin.style.removeProperty('--couleur')
-          dessin.style.removeProperty('--passage')
+          dessin.style.removeProperty('--recul')
           dessin.parentElement?.style.removeProperty('--entree-texte')
         }
       }

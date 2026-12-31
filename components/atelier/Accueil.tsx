@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Salut from './Salut'
 import styles from './Accueil.module.css'
 
 function TableCreative() {
@@ -15,6 +16,7 @@ function TableCreative() {
       <path d="M160 91l2-13m11 18 10-10m-37 5-7-11" stroke="#c06884" strokeLinecap="round" strokeWidth="3" />
     </svg>
     <Image priority unoptimized src="/atelier/table-creative.webp" alt="Autour de la mascotte au pull fuchsia, une enfant dessine une fleur et une adulte montre la même fleur cousue sur du tissu." width={1536} height={1024} />
+    <Salut />
     <svg className={styles.thread} viewBox="0 0 600 80" fill="none" aria-hidden="true">
       <path pathLength="1" d="M364 0C362 17 314 18 329 35C343 51 441 32 465 15C478 5 454 1 454 17C453 36 515 42 580 20S661 14 694 18" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
     </svg>

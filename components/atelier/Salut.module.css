@@ -1,0 +1,53 @@
+.salut {
+  inset: 0;
+  z-index: 2;
+  filter: saturate(.81) brightness(1.015);
+  display: none;
+}
+.mascotte {
+  --laine: #d4457a;
+  --debut: .35s;
+  --repos: -76deg;
+  --angle: -22deg;
+  fill: #ffe7d4;
+}
+.enfant {
+  --laine: #d8bdd8;
+  --debut: .68s;
+  --repos: -105deg;
+  --angle: -28deg;
+  fill: #ffdac2;
+}
+.couturiere {
+  --laine: #c0c8b9;
+  --debut: .94s;
+  --repos: 27deg;
+  --angle: -19deg;
+  fill: #d7a690;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .salut[data-pret] { display: block; }
+  .salut [data-salut] {
+    opacity: 0;
+    animation: presence 3.15s ease-out var(--debut);
+  }
+  .bras, .main {
+    transform-origin: 0 0;
+    animation: lever 3.15s cubic-bezier(.39,0,.26,1) var(--debut) both;
+  }
+  .main { animation-name: coucou; }
+}
+@keyframes presence {
+  0%, 100% { opacity: 0; }
+  4%, 96% { opacity: 1; }
+}
+@keyframes lever {
+  0%, 100% { transform: rotate(var(--repos)) scaleY(.42); }
+  21%, 48%, 77% { transform: rotate(calc(var(--angle) - 4deg)); }
+  34%, 62% { transform: rotate(calc(var(--angle) + 5deg)); }
+}
+@keyframes coucou {
+  0%, 100% { transform: scaleY(1.42); }
+  20%, 49%, 76% { transform: rotate(-12deg); }
+  34%, 62% { transform: rotate(27deg); }
+}

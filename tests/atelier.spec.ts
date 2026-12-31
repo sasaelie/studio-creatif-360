@@ -39,6 +39,31 @@ test('le dessin accompagne la lecture dans les deux sens et après rotation', as
   for (const picture of await pictures.all()) {
     await expect(picture).toBeVisible()
     await expect(picture).toHaveCSS('animation-name', 'none')
+    expect(await picture.evaluate(el => getComputedStyle(el, '::before').transform)).toBe('none')
+  }
+})
+
+test('le dessin ralentit derrière le texte et retrouve sa couleur en remontant', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const scene = page.locator('#dessin [data-scene]')
+  await expect(page.locator('#au-fil')).toHaveAttribute('data-filigrane', '')
+  for (const centre of [.5, .18, .5]) {
+    await scene.evaluate((el, fraction) => {
+      const rect = el.getBoundingClientRect()
+      window.scrollBy({ top: rect.top + rect.height / 2 - fraction * innerHeight, behavior: 'instant' })
+    }, centre)
+    await expect.poll(() => scene.evaluate((el, milieu) => {
+      const calque = getComputedStyle(el, '::before')
+      const decalage = new DOMMatrixReadOnly(calque.transform).m42
+      const opacite = Number(calque.opacity)
+      if (milieu) return Math.abs(decalage) < 2 && opacite > .7
+      if (decalage < 30 || opacite >= .4) return false
+      if (matchMedia('(min-width: 48.01rem)').matches) return true
+      const texte = el.nextElementSibling!.getBoundingClientRect()
+      return el.getBoundingClientRect().bottom + decalage > texte.top + 100
+    }, centre === .5)).toBe(true)
   }
 })
 

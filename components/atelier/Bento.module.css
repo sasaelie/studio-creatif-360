@@ -21,9 +21,8 @@
 }
 .bento > .agenda { --fond: #fbe7ec; border-bottom-left-radius: 2.75rem; }
 .bento > .photos {
-  --fond: #f0ecf7;
+  --fond: #f1eff4;
   border-top-right-radius: 2.75rem;
-  filter: grayscale(.77);
 }
 .bento > .carnet { --fond: #faeae0; border-top-left-radius: 2.75rem; }
 .bento > .cours { --fond: #edeafa; border-bottom-right-radius: 2.75rem; }
@@ -59,6 +58,33 @@
   border: 1px dashed #69416a40;
 }
 .photos .coupon { box-shadow: none; --ink: #54515a; }
+.photos svg > g { filter: grayscale(.68); }
+.declencheur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  cursor: pointer;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  touch-action: manipulation;
+}
+.declencheur:focus-visible { outline: 3px solid #214e43; outline-offset: 3px; }
+.declencheur:active { background: #43385809; }
+.plus {
+  fill: #fff8f1;
+  stroke: #8d7583;
+  stroke-width: 1.4;
+  transform-origin: 109px 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-flash] .plus { fill: #ffce63; stroke: #a25438; }
+}
+@keyframes lumiere {
+  8%, 54% { fill: #ffce63; stroke: #a25438; filter: drop-shadow(0 0 4px #ffbd51); }
+}
 .bento a:active .coupon { background-color: color-mix(in srgb, var(--fond) 96%, #214e43); }
 .bento a:focus-visible { outline: 3px solid #214e43; outline-offset: 3px; }
 .motif { width: min(77%, 9.25rem); margin-bottom: .4rem; pointer-events: none; }
@@ -136,6 +162,12 @@
   .offre dt { grid-column: 1/-1; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  [data-flash] .poussoir { animation: appui .45s ease-in-out; }
+  [data-flash] .objectif { transform-origin: 66px 50px; animation: obturateur .52s ease-in-out; }
+  [data-flash] .plus { animation: lumiere 1s ease-out, eclat .92s ease-in-out; }
+  @keyframes appui { 26% { transform: translateY(4px); } }
+  @keyframes obturateur { 38% { transform: scale(.68); } }
+  @keyframes eclat { 32% { transform: scale(1.38); } }
   .bento a .coupon {
     transform: translateY(calc(var(--entree, 0) * 15px)) rotateX(calc(var(--rx, 0deg) + var(--entree, 0) * 8deg)) rotateY(var(--ry, 0deg));
     transition: transform .48s cubic-bezier(.18,.7,.25,1), box-shadow .6s;

@@ -6,7 +6,8 @@ test('les quatre illustrations actives jouent à l’entrée, au retour et se fi
   const bento = page.locator('#activites')
   const cards = bento.locator('[data-bento]')
   await expect(cards).toHaveCount(5)
-  await expect(bento.locator('canvas, button, iframe, audio')).toHaveCount(0)
+  await expect(bento.locator('canvas, iframe, audio')).toHaveCount(0)
+  await expect(bento.getByRole('button')).toHaveCount(1)
   await page.evaluate(() => document.fonts.ready)
   const leave = async () => {
     await page.locator('#flocage').evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
@@ -37,23 +38,44 @@ test('les quatre illustrations actives jouent à l’entrée, au retour et se fi
   await expect(page).toHaveURL(/\/cours$/)
 })
 
-test('Nos ateliers prend toute la largeur et le clavier saute la rubrique vide', async ({ page }) => {
+test('Nos ateliers prend toute la largeur et le clavier accède au déclencheur', async ({ page }) => {
   await page.goto('/')
   const bento = page.locator('#activites')
   await expect(bento.locator('[data-bento] h2')).toHaveText([
     'Nos ateliers', 'Réserver', 'Dans l’atelier', 'Le blog', 'Cours en ligne',
   ])
   const photos = bento.locator('#photos')
-  await expect(photos).toHaveAttribute('aria-disabled', 'true')
-  await expect(photos).toContainText('Bientôt disponible')
-  await expect(photos.locator('a, button')).toHaveCount(0)
+  const shutter = photos.getByRole('button', { name: /allumer le flash/i })
+  await expect(shutter).toHaveAccessibleDescription('Bientôt disponible')
+  await expect(photos.locator('a')).toHaveCount(0)
   await bento.locator('#reserver').focus()
+  await page.keyboard.press('Tab')
+  await expect(shutter).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(bento.locator('#blog')).toBeFocused()
   const width = await bento.evaluate(el =>
     el.getBoundingClientRect().width - el.querySelector('#couture')!.getBoundingClientRect().width
   )
   expect(Math.abs(width)).toBeLessThan(1)
+})
+
+test('le petit plus se rallume à chaque appui sans changer de page', async ({ page }) => {
+  await page.goto('/')
+  const shutter = page.locator('#photos button')
+  const plus = page.locator('#photos [data-plus]')
+  const initial = await plus.evaluate(el => getComputedStyle(el).fill)
+  for (const key of ['Enter', 'Space']) {
+    await shutter.press(key)
+    await expect(plus).not.toHaveCSS('fill', initial)
+    await expect(plus).toHaveCSS('transform', 'none')
+    await expect(shutter).toBeFocused()
+    await expect(plus).toHaveCSS('fill', initial)
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await shutter.click()
+  await expect(plus).not.toHaveCSS('fill', initial)
+  await expect(plus).not.toHaveCSS('transform', 'none')
+  await expect(page).toHaveURL('/')
 })
 
 test('le passage du dessin au pastel suit le doigt dans les deux sens', async ({ page }) => {
