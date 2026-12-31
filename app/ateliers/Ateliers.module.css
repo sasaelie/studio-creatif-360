@@ -1,0 +1,71 @@
+.page {
+  --paper: #fbfbfc;
+  --wash: #e3f3ef;
+  --rose: #963652;
+  --seam: 1px dashed #69416a42;
+  background: var(--paper);
+  color: #292638;
+  padding: calc(var(--site-header-height, 5rem) + clamp(2.5rem, 5vw, 4rem)) 4% 4rem;
+}
+.sheet {
+  container: studio-sheet / inline-size;
+  max-width: 52rem;
+  padding: clamp(1.1rem, 5vw, 3.25rem);
+  margin: auto;
+  border-radius: 1.6rem clamp(3rem, 10vw, 6rem) 1.6rem 1.6rem;
+  background: linear-gradient(155deg, var(--wash), var(--paper) 82%);
+}
+.sheet h1, .sheet h2 {
+  color: inherit;
+  font: 430 clamp(2rem, 5vw, 3.5rem)/1.08 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.sheet h1 { margin-top: .75rem; }
+.sheet h1 em { font: 520 1.08em/1 var(--font-caveat), cursive; color: var(--rose); }
+.sheet h2 { font-size: clamp(1.5rem, 3.3vw, 2rem); }
+.intro { margin-block: 1.2rem; font-size: clamp(1.0625rem, 2vw, 1.2rem); max-width: 52ch; text-wrap: pretty; }
+.back, .action {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pine);
+  font-weight: 650;
+  min-height: 44px;
+}
+.back { font-size: .94rem; }
+.catalog, .prices, .actions { margin-top: 1.6rem; }
+.catalog li, .prices > div { border-top: var(--seam); }
+.offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(31%, 9rem);
+  align-items: center;
+  gap: .75rem;
+  padding-block: 1.1rem;
+  color: var(--pine);
+}
+.offer p { margin-block: .65rem; color: #403c4b; }
+.offer span { font-weight: 650; color: var(--rose); }
+.upcoming, .prices > div, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem 1rem;
+}
+.upcoming { color: #615b67; justify-content: space-between; padding-block: 1.25rem; }
+.upcoming h2 { font-size: 1.4rem; }
+.prices > div { padding-block: .85rem; }
+.prices dt { margin-right: auto; font-weight: 650; }
+.prices dd { white-space: nowrap; }
+.prices dd:last-child { color: var(--rose); font: 510 1.45rem/1.2 var(--font-fraunces), Georgia, serif; }
+.action { padding: .8rem 1.15rem; justify-content: center; border-radius: 2rem; background: var(--wash); text-align: center; }
+.actions { gap: .8rem; }
+.actions .action { flex: auto; }
+.sheet a:is(:hover, :focus-visible) { color: var(--rose); }
+@container studio-sheet (max-width: 24rem) {
+  .actions .action { width: 100%; }
+}
+@container studio-sheet (max-width: 17rem) {
+  .offer { grid-template-columns: 1fr; }
+  .offer svg { display: none; }
+  .prices dt { width: 100%; }
+}

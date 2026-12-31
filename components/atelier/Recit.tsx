@@ -8,19 +8,13 @@ import styles from './Recit.module.css'
 
 const histoire = [
   {
-    atelier: 'Dessin', id: 'dessin',
+    atelier: 'Dessin', id: 'dessin', illustration: 0,
     pratique: 'Un crayon suffit pour commencer. On observe un objet, on suit son contour et on choisit les couleurs.',
     debut: 'Dans un carnet,', fin: 'une petite fleur.',
     texte: 'Un enfant trace un rond. Sa voisine ajoute un pétale, puis lui passe le crayon. À eux deux, ils en dessinent cinq.',
   },
   {
-    atelier: 'Tufting', id: 'tufting',
-    pratique: 'Avec le tufting, on dessine dans une toile tendue en y piquant des fils de laine.',
-    debut: 'Et si on marchait', fin: 'sur les pétales ?',
-    texte: 'La fleur du carnet s’échappe de la page. Brin après brin, elle prend du relief et devient un tapis tout doux pour les pieds nus.',
-  },
-  {
-    atelier: 'Flocage', id: 'flocage',
+    atelier: 'Flocage', id: 'flocage', illustration: 2,
     pratique: 'Avant de presser, on choisit la couleur du film et on décolle soigneusement le surplus autour de chaque pétale.',
     debut: 'Sur un T-shirt,', fin: 'un bout de printemps.',
     texte: 'On découpe la fleur dans un film de flocage. Un coup de presse à chaud et le dessin part en balade sur un T-shirt.',
@@ -30,11 +24,11 @@ const histoire = [
 export default function Recit() {
   const cadre = useRef<HTMLElement>(null)
   useFiligrane(cadre)
-  return <section ref={cadre} id="au-fil" className={styles.recit} aria-label="Une fleur, trois ateliers en projet">
+  return <section ref={cadre} id="au-fil" className={styles.recit} aria-label="Une fleur, deux ateliers en projet">
     <div className={styles.chapitres}>
-      {histoire.map(({ atelier, debut, fin, texte, id, pratique }, index) =>
+      {histoire.map(({ atelier, debut, fin, texte, id, pratique, illustration }, index) =>
         <section id={id} aria-labelledby={'titre-' + id} className={styles.chapitre} data-etape={index} key={id}>
-          <div className={styles.dessin} data-scene={index} aria-hidden="true" />
+          <div className={styles.dessin} data-scene={illustration} aria-hidden="true" />
           <div className={styles.page} data-scene-text="">
             <span className={styles.repere}>{atelier} · en projet</span>
             <h2 id={'titre-' + id}><span className="sr-only">{atelier} </span>{debut}{' '}<em>{fin}</em></h2>

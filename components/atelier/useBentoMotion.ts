@@ -3,6 +3,8 @@ import { useEffect, type RefObject } from 'react'
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 
 function animateCoupon(card: HTMLElement, index: number) {
+  // Le coupon pleine largeur garde ses bords lisibles lorsque le relief s’accentue.
+  const amplitude = card.dataset.bento === 'ateliers' ? .42 : 1
   let start = 0
   let end = 0
   let entered = false
@@ -10,12 +12,12 @@ function animateCoupon(card: HTMLElement, index: number) {
   let depth = 0
 
   function tilt(x: number, y: number) {
-    card.style.setProperty('--rx', x.toFixed(2) + 'deg')
-    card.style.setProperty('--ry', y.toFixed(2) + 'deg')
+    card.style.setProperty('--rx', (x * amplitude).toFixed(2) + 'deg')
+    card.style.setProperty('--ry', (y * amplitude).toFixed(2) + 'deg')
   }
   function restingTilt() {
     const lift = card.hasAttribute('data-playing') ? 1 : 0
-    tilt(depth * 4 + lift * 2, (index === 1 ? 1 : -1) * (depth * 2 + lift * 3))
+    tilt(depth * 4 + lift * 2, (index % 2 ? 1 : -1) * (depth * 2 + lift * 3))
   }
   function stop() {
     window.clearTimeout(start)
@@ -34,6 +36,7 @@ function animateCoupon(card: HTMLElement, index: number) {
     }, 4400)
   }
   function aim(event: PointerEvent) {
+    if (event.pointerType !== 'mouse') return
     const rect = card.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     pointing = true
@@ -48,12 +51,14 @@ function animateCoupon(card: HTMLElement, index: number) {
     pointing = false
     restingTilt()
   }
+  function focus() {
+    if (card.matches(':focus-visible')) play()
+  }
   card.addEventListener('pointerenter', enter)
   card.addEventListener('pointermove', aim, { passive: true })
-  card.addEventListener('pointerdown', play, { passive: true })
   card.addEventListener('pointerleave', leave)
   card.addEventListener('pointercancel', leave)
-  card.addEventListener('focus', play)
+  card.addEventListener('focus', focus)
   return {
     render(rect: DOMRect, height: number) {
       if (rect.top >= height || rect.bottom <= 0) {
@@ -64,7 +69,7 @@ function animateCoupon(card: HTMLElement, index: number) {
       // L'entrée se rejoue au retour dans la page, jamais en boucle pendant la lecture.
       if (!entered && fraction > .58) {
         entered = true
-        start = window.setTimeout(play, 210 + index * 860)
+        start = window.setTimeout(play, 210 + index * 540)
       }
       depth = clamp((rect.top + rect.height / 2) / height) * 2 - 1
       card.style.setProperty('--profondeur', depth.toFixed(3))
@@ -75,10 +80,9 @@ function animateCoupon(card: HTMLElement, index: number) {
       stop()
       card.removeEventListener('pointerenter', enter)
       card.removeEventListener('pointermove', aim)
-      card.removeEventListener('pointerdown', play)
       card.removeEventListener('pointerleave', leave)
       card.removeEventListener('pointercancel', leave)
-      card.removeEventListener('focus', play)
+      card.removeEventListener('focus', focus)
       for (const name of ['--profondeur', '--entree', '--rx', '--ry']) card.style.removeProperty(name)
     },
   }
@@ -88,7 +92,7 @@ export function useBentoMotion(ref: RefObject<HTMLElement>) {
   useEffect(() => {
     const node = ref.current
     const hero = node?.previousElementSibling
-    const links = Array.from(node?.querySelectorAll<HTMLAnchorElement>('[data-bento]') ?? [])
+    const links = Array.from(node?.querySelectorAll<HTMLAnchorElement>('a[data-bento]') ?? [])
     if (!node || !(hero instanceof HTMLElement) || !links.length) {
       console.error('[useBentoMotion.ts > useBentoMotion] Accueil incomplet, coupons reçus', links.length)
       return

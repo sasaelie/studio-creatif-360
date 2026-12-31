@@ -10,7 +10,7 @@ import { pageMetadata } from '@/lib/page-metadata'
 export const metadata = pageMetadata({
   path: '/notre-mission',
   title: 'Notre ASBL créative à Seraing',
-  description: 'Découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin, de tufting et de flocage.',
+  description: 'Découvrez la mission de StudioCreatif360 à Seraing, ses cours de couture et ses projets d’ateliers de dessin et de flocage.',
 })
 
 export default async function MissionPage() {

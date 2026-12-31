@@ -1,4 +1,5 @@
 .paper {
+  position: relative;
   --ink: #292638;
   --rose: #a5345c;
   --paper: #fbfbfc;
@@ -12,7 +13,10 @@
 body:has(.paper) { background: var(--paper, #fbfbfc); }
 body:has(.paper) :global(.site-atmosphere) { display: none; }
 body:has(.paper) > header { box-shadow: 0 4px 21px #4121310c; }
-.paper :global(#programme) { background: var(--paper); }
+.paper :global(#programme) {
+  background: var(--paper);
+  padding-inline: clamp(.625rem, 3vw, 1.25rem);
+}
 .entry {
   position: relative;
   padding-top: calc(var(--site-header-height, 5rem) + clamp(2rem, 3.8vw, 4rem));
@@ -98,6 +102,7 @@ body:has(.paper) > header { box-shadow: 0 4px 21px #4121310c; }
 .confetti { inset: 0; z-index: 1; }
 .thread { top: 90.75%; left: 0; color: #ba6081; }
 .scene .flower { top: 14%; left: 3%; width: 10.5%; z-index: 1; }
+.paper[data-trajet] .flower { opacity: 0; }
 @media (max-width: 56rem) {
   .entry { padding-top: calc(var(--site-header-height, 4rem) + 1.15rem); padding-bottom: 1.2rem; }
   .hero { display: flex; flex-direction: column; width: min(91%, 35rem); text-align: center; }
@@ -119,16 +124,10 @@ body:has(.paper) > header { box-shadow: 0 4px 21px #4121310c; }
   .headline .location { text-wrap: balance; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scene .flower {
-    transform: perspective(14rem) translate3d(calc(var(--avance, 0) * -12px), calc(var(--avance, 0) * 50px), 1rem)
-      rotateY(calc(var(--avance, 0) * 380deg)) rotate(calc(var(--avance, 0) * 145deg));
-    animation: eclosion 2.5s cubic-bezier(.2,.72,.24,1) .38s backwards;
-  }
   .confetti { translate: 0 calc(var(--avance, 0) * 2.5rem); }
   .thread path { stroke-dasharray: 1; animation: defiler 2.6s ease-out .36s backwards; }
   .headline { translate: 0 calc(var(--avance, 0) * -1.6rem); }
   .headline em::after { transform-origin: left center; animation: tracer 1.4s ease-out .96s backwards; }
   @keyframes defiler { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes tracer { from { scale: 0 1; } }
-  @keyframes eclosion { from { scale: .35; rotate: -115deg; } }
 }

@@ -2,6 +2,7 @@
 import Recit, { Rencontres } from '@/components/atelier/Recit'
 import Programs from '@/components/Programs'
 import Bento from '@/components/atelier/Bento'
+import Fleur from '@/components/atelier/Fleur'
 import Faq from '@/components/Faq'
 import styles from '@/components/atelier/Accueil.module.css'
 import { pageMetadata } from '@/lib/page-metadata'
@@ -25,6 +26,7 @@ export default function Home() {
       <Recit />
       <Rencontres />
       <Faq />
+      <Fleur />
     </div>
   )
 }

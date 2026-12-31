@@ -1,0 +1,33 @@
+.reservation { --wash: #fbe7ec; }
+.choices a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding-block: 1rem;
+  color: var(--pine);
+  font-weight: 650;
+  border-top: var(--seam);
+}
+.choices span { font-size: .95rem; font-weight: 500; }
+.schedule { margin-block: 2rem; }
+.schedule > p { margin: .8rem 0 1.5rem; }
+.requests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.8rem;
+}
+.requests section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 1.5rem;
+  border-top: var(--seam);
+}
+.requests p { margin-block: 1rem; }
+.requests a { margin-top: auto; }
+.notice { margin-block: 1.5rem; font-size: .96rem; color: #564e63; }
+.visit { border-top: var(--seam); padding-top: 1.5rem; }
+.visit p { margin-top: .8rem; }
+.visit a { color: var(--pine); font-weight: 650; }

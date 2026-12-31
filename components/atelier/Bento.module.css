@@ -2,44 +2,44 @@
   display: grid;
   width: min(88%, 73rem);
   margin: auto;
-  grid-template-columns: minmax(0, 2.26fr) repeat(2, minmax(0, 1fr));
-  gap: clamp(.8rem, 1.2vw, 1.1rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.625rem, 1.6vw, 1rem);
 }
-.bento a {
+.bento > [data-bento] {
   display: grid;
-  border-radius: var(--bord);
+  border-radius: 1.375rem;
   perspective: 940px;
   min-width: 0;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
 }
-.couture {
-  --fond: #e6f4f1;
-  --bord: 2rem 5.5rem 2rem 2rem;
-  --point: 1.5rem 5rem 1.5rem 1.5rem;
+.bento > .couture {
+  grid-column: 1 / -1;
+  --fond: #e3f3ef;
+  border-radius: 1.625rem 4rem 1.625rem 1.625rem;
+  perspective: 1550px;
 }
-.carnet {
-  --fond: #fbe7ec;
-  --bord: 6rem 6rem 2rem 2rem;
-  --point: 5.5rem 5.5rem 1.5rem 1.5rem;
+.bento > .agenda { --fond: #fbe7ec; border-bottom-left-radius: 2.75rem; }
+.bento > .photos {
+  --fond: #f0ecf7;
+  border-top-right-radius: 2.75rem;
+  filter: grayscale(.77);
 }
-.cours {
-  --fond: #edeafa;
-  --bord: 2rem 2rem 5rem 2rem;
-  --point: 1.5rem 1.5rem 4.5rem 1.5rem;
-}
+.bento > .carnet { --fond: #faeae0; border-top-left-radius: 2.75rem; }
+.bento > .cours { --fond: #edeafa; border-bottom-right-radius: 2.75rem; }
 .coupon {
   display: flex;
   min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.75rem .8rem 2.1rem;
+  min-height: 9.0625rem;
+  padding: clamp(1rem, 2vw, 1.7rem) .6rem;
   position: relative;
   text-align: center;
   background: var(--fond);
   border-radius: inherit;
-  box-shadow: 0 3px 1px #5640570d, 0 12px 23px -16px #392a4426;
+  box-shadow: 0 10px 20px -17px #41354a66, inset 0 1px 2px #ffffff90;
   transform-style: preserve-3d;
 }
 .coupon::before,.coupon::after {
@@ -54,34 +54,45 @@
     repeating-linear-gradient(93deg,#60476b06 0 1px, transparent 1px 4px);
 }
 .coupon::after {
-  border-radius: var(--point);
-  inset: .5rem;
-  border: 1px dashed #69416a38;
+  border-radius: inherit;
+  inset: .375rem;
+  border: 1px dashed #69416a40;
 }
-.motif { width: 82%; margin-bottom: .85rem; pointer-events: none; }
-.coupon h2 { font-size: clamp(1.33rem,2.1vw,2rem); font-weight: 415; line-height: 1.14; }
-.coupon p { font-size: clamp(.96rem,1.22vw,1.09rem); color: #564e63; margin-top: .32rem; letter-spacing: -.018em; line-height: 1.45; }
-.cours p { color: #972d4a; }
-.couture .coupon { align-items: flex-start; text-align: left; padding: 2.1rem 6%; }
-.couture h2 { font-size: clamp(1.7rem,2.8vw,2.6rem); }
-.couture .motif {
-  position: absolute;
-  width: 41%;
-  right: 3%;
-  top: 50%;
-  translate: 0 -50%;
-  margin: 0;
+.photos .coupon { box-shadow: none; --ink: #54515a; }
+.bento a:active .coupon { background-color: color-mix(in srgb, var(--fond) 96%, #214e43); }
+.bento a:focus-visible { outline: 3px solid #214e43; outline-offset: 3px; }
+.motif { width: min(77%, 9.25rem); margin-bottom: .4rem; pointer-events: none; }
+.illustration {
+  display: block;
+  width: 100%;
+  fill: #fffafa;
+  stroke: #433858;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
 }
-.offre { max-width: 56%; }
-.offre h2 { width: max-content; max-width: 115%; }
-.offre dl { margin: .9rem 0 1rem; width: min(100%, 15.4rem); }
-.offre dl > div {
-  padding: .23rem 0;
+.coupon h2 { font-size: clamp(1.125rem, 2.45vw, 1.8rem); font-weight: 440; line-height: 1.16; }
+.coupon p { font-size: clamp(.875rem, 1.3vw, 1.05rem); color: #51485b; margin-top: .2rem; letter-spacing: -.018em; line-height: 1.42; }
+.couture .coupon {
   display: grid;
-  grid-template-columns: minmax(0,1fr) 1.8em auto;
+  grid-template-columns: minmax(0, 1fr) min(39%, 13rem);
+  gap: 3%;
+  min-height: 10.625rem;
+  text-align: left;
+  padding: .8rem 6%;
+}
+.couture .motif { width: 100%; margin: 0; }
+.couture h2 { font-size: clamp(1.625rem, 3.8vw, 2.7rem); }
+.couture p { color: #214e43; font-size: clamp(.875rem, 1.5vw, 1.17rem); }
+.offre { min-width: 0; }
+.offre dl { margin-top: .5rem; width: min(100%, 15rem); }
+.offre dl > div {
+  padding: .12rem 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 1.75em auto;
   align-items: baseline;
-  gap: .45em;
-  font-size: clamp(1rem,1.3vw,1.15rem);
+  gap: .36em;
+  font-size: clamp(.925rem,1.4vw,1.15rem);
   letter-spacing: -.03em;
   line-height: 1.38;
 }
@@ -89,62 +100,47 @@
 .offre dt { font-weight: 640; }
 .offre dd { white-space: nowrap; font-size: .94em; }
 .offre dd:last-child { font: 500 1.21em/1.2 var(--font-fraunces), serif; color: #8f2f56; }
-.dates { display: flex; align-items: center; gap: .45rem; color: #214e43; font-weight: 660; font-size: 1.08rem; }
-.dates svg { flex: none; }
-/* Sur Safari avant iOS 16, les cartes restent lisibles sans requêtes de conteneur. */
+.offre .capacite { font-size: clamp(.84rem,1.3vw,1rem); }
+@container accueil (min-width: 56.01rem) {
+  .offre {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 41%;
+    align-items: center;
+    gap: 0 4%;
+  }
+  .offre > div { grid-row: span 2; }
+  .offre dl { margin-top: 0; }
+}
+/* Avant iOS 16, les colonnes suivent la largeur de la fenêtre. */
 @supports not (container-type: inline-size) {
   @media (max-width: 56rem) {
     .bento { width: min(91%, 35rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .couture { grid-column: 1 / -1; }
-    .bento .couture .motif { position: static; width: min(52%, 10rem); margin: auto; }
-    .bento .offre, .bento .offre h2 { width: 100%; max-width: 100%; }
-    .coupon { padding: 1.5rem .85rem; }
   }
 }
-@media (max-width: 70rem) {
-  .couture .motif { width: 36%; right: 2.25%; }
-  .offre { max-width: 62%; }
-}
 @container accueil (max-width: 56rem) {
-  .bento { width: min(91%, 35rem); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-  .couture { grid-column: span 2; --bord: 1.6rem 4rem 1.6rem 1.6rem; --point: 1.16rem 3.56rem 1.16rem 1.16rem; }
-  .carnet { --bord: 1.6rem 1.6rem 1.6rem 3.2rem; --point: 1.16rem 1.16rem 1.16rem 2.76rem; }
-  .cours { --bord: 1.6rem 1.6rem 3.2rem 1.6rem; --point: 1.16rem 1.16rem 2.76rem 1.16rem; }
-  .coupon { padding: 1.07rem .42rem 1.25rem; }
-  .coupon::after { inset: .44rem; }
-  .coupon h2 { font-size: clamp(1.18rem,5.6vw,1.7rem); }
-  .coupon p { font-size: clamp(.85rem,3.8vw,1rem); margin-top: .2rem; }
-  .motif { width: min(72%,9rem); margin-bottom: .4rem; }
-  .couture .coupon { padding: 1.35rem 6%; }
-  .couture h2 { font-size: clamp(1.5rem,6.6vw,2rem); }
-  .couture p { font-size: 1rem; margin-top: .1rem; }
-  .couture .motif { width: min(34.5%, max(30%, 90% - 12.75rem), 10.4rem); top: 54%; right: 1.7%; }
-  .offre { width: min(66%, 13rem); max-width: none; }
-  .offre dl { margin: .56rem 0 .47rem; }
-  .offre dl > div { grid-template-columns: minmax(0, 1fr) 1.6em auto; padding: .2rem 0; gap: .42em; }
-  .dates { font-size: 1rem; line-height: 1.45; }
+  .bento { width: min(91%, 35rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coupon h2 { font-size: clamp(1.125rem,5.22vw,1.6rem); }
+  .coupon p { font-size: clamp(.8125rem,3.55vw,1rem); }
+  .motif { width: min(77%,7.25rem); }
+  .couture h2 { font-size: clamp(1.625rem,7.36vw,2.4rem); }
+  .couture p { font-size: clamp(.875rem,3.9vw,1.1rem); }
+  .offre .capacite { font-size: clamp(.82rem,3.54vw,1rem); }
+  .offre dl > div { font-size: clamp(.9rem,3.95vw,1.07rem); }
 }
-@container accueil (max-width: 23rem) {
-  .bento { gap: .58rem; }
-  .offre { width: 68%; }
-  .offre dl > div { font-size: .935rem; gap: .36em; }
-  .couture .motif { width: 31%; right: 1%; }
-}
-/* Avec un fort zoom texte, les objets passent au-dessus du prix. */
+/* Le dessin passe au-dessus des tarifs quand le visiteur agrandit le texte. */
 @container accueil (max-width: 19rem) {
-  .bento { grid-template-columns: minmax(0, 1fr); }
-  .couture { grid-column: auto; }
-  .couture .motif { width: 54%; position: static; translate: none; margin: auto; }
-  .offre, .offre h2 { width: 100%; max-width: 100%; overflow-wrap: anywhere; }
+  .bento, .couture .coupon { grid-template-columns: minmax(0, 1fr); }
+  .couture .coupon { gap: .5rem; }
+  .couture .motif { width: min(54%,7rem); margin: auto; grid-row: 1; }
   .offre dl > div { grid-template-columns: 1fr auto; }
   .offre dt { grid-column: 1/-1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .coupon {
+  .bento a .coupon {
     transform: translateY(calc(var(--entree, 0) * 15px)) rotateX(calc(var(--rx, 0deg) + var(--entree, 0) * 8deg)) rotateY(var(--ry, 0deg));
-    transition: transform .48s cubic-bezier(.18,.7,.25,1), box-shadow .6s, scale .32s ease-out;
+    transition: transform .48s cubic-bezier(.18,.7,.25,1), box-shadow .6s;
   }
-  .motif {
+  .bento a .motif {
     transform: translateZ(18px) translateY(calc(var(--profondeur, 0) * -11px));
     transition: transform .48s ease-out, filter .6s;
     filter: drop-shadow(0 3px 2px #33213e10);
@@ -156,7 +152,10 @@
     transform: translateZ(43px) translateY(calc(-4px - var(--profondeur, 0) * 11px));
     filter: drop-shadow(2px 6px 4px #49385322);
   }
-  .bento a:active .coupon { scale: .978; transition-duration: .16s; }
-  .bento a:focus-visible .coupon { outline: 3px solid #214e43; outline-offset: 3px; }
+  .agenda[data-playing] .fleur { animation: eclore 3.8s ease-in-out; transform-origin: 0 0; }
+  @keyframes eclore {
+    0%, 100% { transform: none; }
+    38% { transform: scale(1.2) rotate(72deg); }
+  }
 }
 @media (forced-colors: active) { .coupon { border: 2px solid LinkText; } }

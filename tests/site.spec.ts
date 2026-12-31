@@ -20,7 +20,7 @@ async function checkStudioSchedule(page: Page) {
   }
 }
 
-const paths = ['/', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/mentions-legales', '/rgpd']
+const paths = ['/', '/ateliers', '/ateliers/couture', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/mentions-legales', '/rgpd']
 const corruptedText = /\u00C3[\u0080-\u00BF]|\u00C2[\u0080-\u00BF]|\u00E2[\u0080-\u00BF\u20AC\u2010-\u2027]|\uFFFD/
 
 test('les liens principaux aboutissent à des pages et les inconnus à une 404', async ({ request, page }) => {
@@ -78,8 +78,9 @@ test('navigation mobile, clavier, ancres et menu paysage', async ({ page }) => {
   await expect(dialog).not.toBeVisible()
   await expect(page).toHaveURL(/#activites$/)
   const section = page.locator('#activites')
-  await expect(section.getByRole('link')).toHaveCount(3)
-  await expect(section.locator('#couture')).toHaveAttribute('href', '#programme')
+  await expect(section.getByRole('link')).toHaveCount(4)
+  await expect(section.locator('#couture')).toHaveAttribute('href', '/ateliers')
+  await expect(section.locator('#reserver')).toHaveAttribute('href', '/reservation')
   await expect(section.locator('#blog')).toHaveAttribute('href', '/blog')
   await expect(section.locator('#cours')).toHaveAttribute('href', '/cours')
   await expect.poll(() => section.evaluate(element => Math.round(element.getBoundingClientRect().top))).toBeLessThan(200)
@@ -101,21 +102,23 @@ test('les tarifs, le contact et les destinations du bento sont disponibles sans 
     const main = page.getByRole('main')
     await expect(main).toContainText('Seraing')
     const bento = main.locator('#activites')
-    const bookingLink = bento.locator('a#couture')
-    await expect(bookingLink.getByRole('heading', { level: 2 })).toHaveText('Cours de couture')
-    await expect(bookingLink).toContainText('5 places par groupe')
-    await expect(bookingLink.locator('dl#tarifs > div')).toHaveText([
+    const catalogue = bento.locator('a#couture')
+    await expect(catalogue.getByRole('heading', { level: 2 })).toHaveText('Nos ateliers')
+    await expect(catalogue).toContainText('5 places par groupe')
+    await expect(catalogue.locator('dl#tarifs > div')).toHaveText([
       /Groupe enfants\s*2\s*h\s*20\s*€/i,
       /Groupe adultes\s*3\s*h\s*30\s*€/i,
     ])
-    await expect(bookingLink).toContainText('Voir les dates')
-    await expect(bookingLink).toHaveAttribute('href', '#programme')
+    await expect(catalogue).toHaveAttribute('href', '/ateliers')
+    const bookingLink = bento.locator('a#reserver')
+    await expect(bookingLink).toHaveAccessibleName(/Réserver/i)
+    await expect(bookingLink).toHaveAttribute('href', '/reservation')
     const contactLink = page.getByRole('banner').getByRole('link', { name: /^Contact/ })
     await expect(contactLink).toBeVisible()
     await expect(contactLink).toHaveAccessibleName(/question|contact|écrire|whatsapp|e-mail/i)
     await expect(contactLink).toHaveAttribute('href', /^(?:mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+|https:\/\/wa\.me\/[1-9]\d{6,14})$/i)
 
-    await expect(bento.getByRole('link')).toHaveCount(3)
+    await expect(bento.getByRole('link')).toHaveCount(4)
     await expect(bento.locator('a[href="/blog"]')).toHaveAccessibleName(/Le blog/i)
     await expect(bento.locator('a[href="/cours"]')).toHaveAccessibleName(/Cours en ligne/i)
     await expect(bento.locator('button, a[href^="/blog/"], a[href^="/cours/"]')).toHaveCount(0)
@@ -127,24 +130,28 @@ test('les tarifs, le contact et les destinations du bento sont disponibles sans 
     for (let index = 1; index < bounds.length; index++) {
       expect(bounds[index].top).toBeGreaterThanOrEqual(bounds[index - 1].bottom - 1)
     }
-    await bookingLink.click()
-    await expect(page).toHaveURL(/\/#programme$/)
     await checkStudioSchedule(page)
-    await page.goto('/reservation')
+    await bookingLink.click()
+    await expect(page).toHaveURL(/\/reservation$/)
+    await checkStudioSchedule(page)
+    await main.getByRole('link', { name: /Retour aux ateliers/i }).click()
+    await expect(page).toHaveURL(/\/#programme$/)
     await checkStudioSchedule(page)
   } finally {
     await page.close()
   }
 })
 
-test('les tarifs et les deux actions se lisent sans défiler sur téléphone', async ({ page }) => {
+test('tarifs et contact dès 320 px, accès à la réservation au premier écran à 390 px', async ({ page }) => {
   for (const [width, height] of [[320, 640], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
     const offer = page.locator('#couture')
     await expect(offer.locator('#tarifs')).toBeInViewport({ ratio: 1 })
-    await expect(offer.getByText('Voir les dates', { exact: true })).toBeInViewport({ ratio: 1 })
+    if (width === 390) {
+      await expect(page.locator('#reserver').getByText('Réserver', { exact: true })).toBeInViewport({ ratio: 1 })
+    }
     await expect(page.getByRole('banner').getByRole('link', { name: /^Contact/ })).toBeInViewport({ ratio: 1 })
   }
 })
@@ -300,14 +307,17 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   await expect(page.locator('main')).not.toContainText('vendredi-enfants')
 })
 
-test('la fiche couture ouvre les séances du studio et revient aux disponibilités sans service tiers', async ({ page, baseURL }) => {
+test('le bento ouvre les séances du studio et revient aux disponibilités sans service tiers', async ({ page, baseURL }) => {
   const external: string[] = []
   page.on('request', request => {
     const url = new URL(request.url())
     if (['document', 'script'].includes(request.resourceType()) && url.origin !== baseURL) external.push(url.origin)
   })
   await page.goto('/')
-  await page.locator('#couture').click()
+  await page.locator('#reserver').click()
+  await expect(page).toHaveURL(/\/reservation$/)
+  await checkStudioSchedule(page)
+  await page.getByRole('link', { name: /Retour aux ateliers/ }).click()
   await expect(page).toHaveURL(/\/#programme$/)
   await checkStudioSchedule(page)
   await page.goto('/essai-tissu')
@@ -328,7 +338,8 @@ test('le patron reste dans les cours et les trois disponibilités sont lisibles 
   await page.goto('/')
   await expect(page.locator('#mission img[src*="patron"]')).toHaveCount(0)
   await expect(page.locator('#mission a')).toHaveAttribute('href', '/notre-mission')
-  await expect(page.locator('#cours')).toContainText('Bientôt disponible')
+  await expect(page.locator('#cours')).toContainText('Voir les programmes')
+  await expect(page.locator('#photos')).toContainText('Bientôt disponible')
   await page.goto('/essai-tissu')
   const actions = page.locator('section').filter({ has: page.locator('h1') }).locator('a')
   await expect(actions).toHaveCount(2)

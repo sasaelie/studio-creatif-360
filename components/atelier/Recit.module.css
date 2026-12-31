@@ -63,7 +63,6 @@
   opacity: .73;
   filter: saturate(.82);
 }
-.dessin[data-scene="1"]::before { background-position: right top; }
 .dessin[data-scene="2"]::before { background-position: left bottom; clip-path: inset(0 3% 0 0); }
 .dessin[data-scene="3"]::before { background-position: right bottom; background-size: 197.3% 200%; }
 .ensemble {
@@ -94,8 +93,13 @@
   }
   /* Le masque suit toute l'image, indépendamment de la largeur des paragraphes. */
   .chapitre .dessin {
-    margin-bottom: max(-8rem, -26vw);
-    mask-image: linear-gradient(transparent, black 14% 42%, #0007 63%, #0001 82%, transparent 100%);
+    margin-bottom: max(-3rem, -10vw);
+    mask-image: linear-gradient(transparent, black 14% 71%, transparent 100%);
+  }
+  /* Le motif du carnet se trouve tout en bas de l’illustration. */
+  .chapitre [data-scene="0"] {
+    margin-bottom: .75rem;
+    mask-image: linear-gradient(transparent, black 14% 87%, transparent 100%);
   }
   .repere { margin-bottom: .78rem; font-size: .82rem; }
   .recit .page h2, .ensemble h2 { font-size: clamp(2rem, 9vw, 2.75rem); }

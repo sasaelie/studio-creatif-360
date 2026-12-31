@@ -1,25 +1,34 @@
 import { expect, test } from '@playwright/test'
 
-test('les trois illustrations jouent à l’entrée, au retour et se figent en mouvement réduit', async ({ page }) => {
+test('les quatre illustrations actives jouent à l’entrée, au retour et se figent en mouvement réduit', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const bento = page.locator('#activites')
   const cards = bento.locator('[data-bento]')
-  await expect(cards).toHaveCount(3)
-  await expect(bento.locator('canvas, button, iframe')).toHaveCount(0)
+  await expect(cards).toHaveCount(5)
+  await expect(bento.locator('canvas, button, iframe, audio')).toHaveCount(0)
   await page.evaluate(() => document.fonts.ready)
-  await bento.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
-  for (const selector of ['[data-needle]', '[data-carnet]', '[data-ordinateur]']) {
-    await expect.poll(() => bento.locator(selector).evaluate(el =>
-      el.getAnimations({ subtree: true }).some(a => a instanceof CSSAnimation)
-    )).toBe(true)
+  const leave = async () => {
+    await page.locator('#flocage').evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
+    await expect(bento).not.toBeInViewport()
+    await expect(bento.locator('[data-playing]')).toHaveCount(0)
   }
-  await expect.poll(() => cards.first().evaluate(el => getComputedStyle(el.firstElementChild!).transform)).toMatch(/matrix3d/)
-  await expect(page.locator('[data-pouch]')).toHaveCSS('opacity', '1')
-  await page.locator('#tufting').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-  await expect(bento.locator('[data-playing]')).toHaveCount(0)
-  await bento.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
-  await expect(cards.nth(1)).toHaveAttribute('data-playing', '')
+  const enter = () => bento.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
+  // Sur téléphone, la machine peut déjà avoir cousu la pochette pendant le chargement des polices.
+  await leave()
+  await enter()
+  const illustrations = ['[data-needle]', '[data-calendrier]', '[data-carnet]', '[data-ordinateur]']
+  await Promise.all([
+    ...illustrations.map(selector => expect.poll(() => bento.locator(selector).evaluate(el =>
+      el.getAnimations({ subtree: true }).some(a => a instanceof CSSAnimation)
+    ), { message: selector, intervals: [100, 200, 300], timeout: 8000 }).toBe(true)),
+    expect.poll(() => cards.first().evaluate(el => getComputedStyle(el.firstElementChild!).transform)).toMatch(/matrix3d/),
+    expect(bento.locator('[data-pouch]')).toHaveCSS('opacity', '1'),
+  ])
+  await leave()
+  await enter()
+  await expect(bento.locator('#blog')).toHaveAttribute('data-playing', '')
+  await expect(bento.locator('#photos')).not.toHaveAttribute('data-playing', '')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(bento.locator('[data-playing]')).toHaveCount(0)
   await expect.poll(() => bento.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
@@ -28,10 +37,29 @@ test('les trois illustrations jouent à l’entrée, au retour et se figent en m
   await expect(page).toHaveURL(/\/cours$/)
 })
 
+test('Nos ateliers prend toute la largeur et le clavier saute la rubrique vide', async ({ page }) => {
+  await page.goto('/')
+  const bento = page.locator('#activites')
+  await expect(bento.locator('[data-bento] h2')).toHaveText([
+    'Nos ateliers', 'Réserver', 'Dans l’atelier', 'Le blog', 'Cours en ligne',
+  ])
+  const photos = bento.locator('#photos')
+  await expect(photos).toHaveAttribute('aria-disabled', 'true')
+  await expect(photos).toContainText('Bientôt disponible')
+  await expect(photos.locator('a, button')).toHaveCount(0)
+  await bento.locator('#reserver').focus()
+  await page.keyboard.press('Tab')
+  await expect(bento.locator('#blog')).toBeFocused()
+  const width = await bento.evaluate(el =>
+    el.getBoundingClientRect().width - el.querySelector('#couture')!.getBoundingClientRect().width
+  )
+  expect(Math.abs(width)).toBeLessThan(1)
+})
+
 test('le passage du dessin au pastel suit le doigt dans les deux sens', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
-  const scene = page.locator('#tufting [data-scene]')
+  const scene = page.locator('#flocage [data-scene]')
   await page.evaluate(() => document.fonts.ready)
   for (const y of [.93, .49, .93]) {
     await scene.evaluate((el, fraction) => {
