@@ -15,11 +15,21 @@ test('la fleur se soulève et se pose au-dessus de la machine sans suivre le ré
   await expect(flower).toBeVisible({ timeout: 12000 })
   await expect(flower).toHaveCSS('pointer-events', 'none')
   const start = await position(page)
+  const barrette = await page.locator('[data-table]').evaluate(el => {
+    const r = el.getBoundingClientRect()
+    return { x: r.x + r.width * .169, y: r.y + r.height * .347 }
+  })
+  expect(Math.hypot(start.x - barrette.x, start.y - barrette.y)).toBeLessThan(2)
+  const initialWidth = await flower.evaluate(el => el.getBoundingClientRect().width)
   const ombre = () => flower.evaluate(el => getComputedStyle(el).filter)
   const initiale = await ombre()
-  await page.evaluate(() => scrollTo({ top: 72, behavior: 'instant' }))
+  await page.evaluate(() => scrollTo({ top: 56, behavior: 'instant' }))
   await expect.poll(ombre).not.toBe(initiale)
-  await expect.poll(() => flower.evaluate(el => Number(getComputedStyle(el).getPropertyValue('--envol')))).toBeGreaterThan(.28)
+  await expect.poll(() => flower.evaluate(el => Number(getComputedStyle(el).getPropertyValue('--envol')))).toBeGreaterThan(.8)
+  const enVol = await position(page)
+  // Mesurer dans la page pour exclure une montée due au seul défilement.
+  expect(enVol.y + enVol.scroll).toBeLessThan(start.y - 15)
+  expect(await flower.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(initialWidth * 1.5)
   const verifierArret = async (selecteur: string) => {
     await page.locator(selecteur).evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
     await expect.poll(() => flower.evaluate(el => {
@@ -71,8 +81,35 @@ test('le dessin est fixe et la navigation est disponible en mouvement réduit', 
   await page.goto('/')
   await expect(page.locator('[data-fleur]')).toBeHidden()
   await expect(page.locator('[data-fleur-depart]')).toBeVisible()
+  await expect(page.locator('[data-fleur-depart]')).toHaveCSS('opacity', '1')
   await expect(page.locator('[data-salut]').first()).toBeHidden()
   await page.locator('#reserver').click()
   await expect(page).toHaveURL(/\/reservation$/)
   await expect(page.locator('#collectifs [data-seances]')).toHaveCount(1)
+})
+
+test('les trois paumes gardent leurs proportions pendant le lever et le retour', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const salut = page.locator('[data-table] svg[data-pret]')
+  await expect(salut).toBeAttached()
+  const mesures = await salut.evaluate(svg => Array.from(svg.querySelectorAll<SVGGElement>('[data-salut]')).map(personnage => {
+    const bras = personnage.querySelector('[data-bras]')!
+    const paume = personnage.querySelector<SVGGElement>('[data-paume]')!
+    const geste = bras.getAnimations()[0].effect!.getTiming()
+    const animations = personnage.getAnimations({ subtree: true })
+    animations.forEach(a => a.pause())
+    return [.01, .12, .25, .48, .72, .9, .99].map(t => {
+      animations.forEach(a => { a.currentTime = (geste.delay ?? 0) + Number(geste.duration) * t })
+      const m = paume.getCTM()!
+      return { proportion: Math.hypot(m.a, m.b) / Math.hypot(m.c, m.d), taille: Math.hypot(m.a, m.b) }
+    })
+  }))
+  expect(mesures).toHaveLength(3)
+  for (const main of mesures) {
+    for (const instant of main) {
+      expect(instant.proportion).toBeCloseTo(1, 3)
+      expect(instant.taille).toBeCloseTo(main[0].taille, 3)
+    }
+  }
 })

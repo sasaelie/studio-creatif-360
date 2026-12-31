@@ -1,4 +1,4 @@
-export type Repere = { x: number; y: number; echelle: number; profondeur: number }
+export type Repere = { instant: number; x: number; y: number; echelle: number; profondeur: number }
 
 export function reperesFleur(accueil: HTMLElement, taille: number): Repere[] {
   const cadre = accueil.getBoundingClientRect()
@@ -12,24 +12,25 @@ export function reperesFleur(accueil: HTMLElement, taille: number): Repere[] {
   const couture = boite('#couture')
   const largeur = cadre.width
   const points: Repere[] = []
-  function poser(x: number, y: number, echelle: number, profondeur: number) {
-    points.push({ x, y, echelle, profondeur })
+  function poser(instant: number, x: number, y: number, echelle: number, profondeur: number) {
+    points.push({ instant, x, y, echelle, profondeur })
   }
 
-  poser(depart.x + depart.w / 2, depart.y + depart.h / 2, depart.w / taille, 0)
+  poser(0, depart.x + depart.w / 2, depart.y + depart.h / 2, depart.w / taille, 0)
   if (table.x < largeur * .5) {
-    // L’élan se fait dans le blanc à gauche, puis sous le fil, au-dessus du texte.
-    const gauche = Math.max(taille * .68, table.x * .53)
+    // Garder le sommet dans le blanc, à gauche du titre et des personnages.
+    const gauche = Math.max(taille * .9, table.x * .58)
     const droite = largeur - Math.min(largeur * .035, taille * .72)
-    poser(gauche, table.y + table.h * .69, 1.24, 1)
-    poser(gauche, table.y + table.h * .95, .82, .5)
-    poser(droite, table.y + table.h + 7, .61, .15)
-    poser(droite, couture.y - 6, .61, .12)
+    poser(.21, gauche + taille * .3, table.y + table.h * .07, 1.52, 1)
+    poser(.49, gauche, table.y + table.h * .94, .84, .43)
+    poser(.77, droite, table.y + table.h + 6, .61, .13)
+    poser(.91, droite, couture.y - 6, .61, .12)
   } else {
-    poser(table.x + table.w * .04, table.y + table.h * .76, 1.36, 1)
-    poser(table.x + table.w * .53, table.y + table.h, 1.05, .72)
+    poser(.17, table.x + table.w * .045, table.y + table.h * .19, 1.55, 1)
+    poser(.5, table.x + table.w * .015, table.y + table.h * .8, 1.02, .54)
+    poser(.75, table.x + table.w * .49, table.y + table.h, .94, .4)
   }
   // Le bord du coupon reste fixe même quand l’illustration bascule en perspective.
-  poser(couture.x + couture.w - Math.min(13, couture.w * .036), couture.y + 32, .78, .23)
+  poser(1, couture.x + couture.w - Math.min(13, couture.w * .036), couture.y + 32, .78, .23)
   return points
 }

@@ -9,9 +9,9 @@
   pointer-events: none;
   user-select: none;
   perspective: 320px;
-  filter: drop-shadow(0 1px 1px rgb(46 32 51 / 14%))
-    drop-shadow(calc(1px + 4px * var(--envol)) calc(2px + 12px * var(--envol))
-      calc(1.5px + 4.5px * var(--envol)) rgb(52 38 55 / calc(.14 + .14 * var(--envol))));
+  filter: drop-shadow(0 1px 1px rgb(46 32 51 / calc(.17 - .15 * var(--envol))))
+    drop-shadow(calc(1px + 4px * var(--envol)) calc(1px + 14px * var(--envol))
+      calc(1px + 5px * var(--envol)) rgb(52 38 55 / calc(.12 + .21 * var(--envol))));
 }
 .fleur svg {
   width: 100%;

@@ -20,36 +20,25 @@ function animer(accueil: HTMLElement, fleur: HTMLElement, points: Repere[]) {
     '--envol': depart.profondeur,
   })
   const fil = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
-  // Emprunter du temps aux segments voisins sans décaler le reste du récit.
-  const durees = points.slice(1).map((p, i) => Math.max(1, p.y - points[i].y))
-  durees.forEach((duree, i) => {
-    const manque = Math.abs(points[i + 1].x - points[i].x) * .24 - duree
-    if (manque <= 0) return
-    for (const voisin of [i - 1, i + 1]) {
-      if (!durees[voisin]) continue
-      const emprunt = Math.min(durees[voisin] * .38, manque / 2)
-      durees[voisin] -= emprunt
-      durees[i] += emprunt
-    }
-  })
+  // Le temps de vol reste positif même lorsque la fleur remonte au-dessus de la barrette.
   points.slice(1).forEach((point, index) => {
     const precedent = points[index]
-    const duree = durees[index]
-    const debut = fil.duration()
+    const duree = point.instant - precedent.instant
     fil.to(fleur, {
       duration: duree, motionPath: { path: courbe(precedent, point) }, scale: point.echelle,
+      ease: index === 0 ? 'sine.out' : index === 1 ? 'sine.in' : 'sine.inOut',
       '--envol': point.profondeur,
-    }, debut)
+    }, precedent.instant)
     fil.to(motif, {
-      duration: duree, rotation: '+=' + Math.min(115, duree * .53),
-      rotationY: point === arrivee ? 0 : index % 2 ? -32 : 32,
+      duration: duree, rotation: point.instant * 190,
+      rotationY: point === arrivee ? 0 : index % 2 ? -30 : 16,
       rotationX: point === arrivee ? 0 : index % 2 ? 10 : -12,
-    }, debut)
+    }, precedent.instant)
   })
   const trajet = ScrollTrigger.create({
     trigger: accueil, animation: fil, start: 'top top',
     end: () => '+=' + Math.max(arrivee.y - depart.y, arrivee.y - innerHeight * .34),
-    scrub: .48,
+    scrub: .62,
   })
   fil.progress(trajet.progress)
   accueil.setAttribute('data-trajet', '')

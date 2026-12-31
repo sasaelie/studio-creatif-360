@@ -4,22 +4,28 @@ import { useEffect, useRef } from 'react'
 import styles from './Salut.module.css'
 
 function Main() {
-  return <g className={styles.main}>
-    <path d="M-29 12L-30-9Q-32-24-46-47L-66-76C-71-86-61-95-52-87L-31-68
-      L-44-123C-46-137-33-140-28-127L-14-79L-17-145C-17-159-1-159 0-145L4-81
-      L12-139C14-151 29-149 28-135L21-76L37-114C43-125 56-119 52-106L40-62
-      C38-37 25-26 25-10L26 12Z" />
-    <path d="M-31-68Q-11-55-12-36" fill="none" strokeWidth="3" />
+  return <g className={styles.main} data-paume="">
+    <path d="M-23 16L-23-4C-23-21-35-32-37-56L-42-82
+      C-44-93-32-96-29-85L-22-61L-26-103C-27-115-13-116-12-104L-7-65
+      L-6-114C-6-126 9-125 9-113L9-65L17-103C20-114 33-110 31-99
+      L25-51C35-59 40-68 50-66C57-64 57-58 52-52
+      C43-41 41-28 31-18Q22-10 23 0L23 16Z" />
+    <path d="M25-51Q10-41 10-29" fill="none" strokeWidth="3" />
   </g>
 }
 
 // Chaque manche pivote autour de son coude, la paume suit au niveau du poignet.
 function Manche() {
   return <g className={styles.bras} data-bras="">
-    <g transform="translate(0 -175)"><Main /></g>
-    <path fill="var(--laine)" d="M-46-181Q-78-7-65 24C-50 67 22 75 54 28Q76-4 49-181Z" />
-    <path fill="var(--laine)" d="M-48-181Q-3-170 49-181L53-139Q3-125-54-139Z" />
-    <path strokeOpacity=".36" strokeWidth="3" fill="none" d="M-30-176L-34-136M-8-173L-9-133M14-173L16-133M33-176L36-136M-47-21Q-35-9-33 10" />
+    {/* Seule la longueur visible du tissu change quand l’avant-bras se lève. */}
+    <path fill="var(--laine)" d="M-58-4C-63 73 56 74 58-4" />
+    <path className={styles.manche} fill="var(--laine)" d="M-58-4Q-58-69-41-154L41-154Q59-70 58-4" />
+    <g className={styles.poignet}>
+      <Main />
+      <path fill="var(--laine)" d="M-40-2Q0 6 40-2L45 31Q0 41-45 31Z" />
+      <path strokeOpacity=".35" strokeWidth="3" fill="none" d="M-27 4L-30 30M-9 5L-10 33M9 5L10 33M27 4L30 30" />
+    </g>
+    <path strokeOpacity=".3" strokeWidth="3" fill="none" d="M-45 3Q-34 2-23 12" />
   </g>
 }
 
@@ -30,28 +36,28 @@ function Enfant() {
     <path fill="none" d="M331 747L490 749M447 749L476 780" />
     <path fill="var(--laine)" stroke="none" d="M348 658L407 656L423 701Q425 737 371 730L341 721Z" />
     <path fill="none" d="M405 639Q417 692 423 700" />
-    <g transform="translate(378 697) scale(-.64 .64)"><Manche /></g>
+    <g transform="translate(378 701) scale(-.72 .72)"><Manche /></g>
   </g>
 }
 
 function Mascotte() {
   return <g className={styles.mascotte} data-salut="mascotte">
-    <path fill="#fefefe" stroke="none" d="M433 555L584 555L587 584L566 653L588 712L439 714Z" />
-    <path fill="var(--laine)" stroke="none" d="M594 547L664 565L700 650L684 711Q618 749 584 646L594 575Z" />
-    <path fill="none" d="M592 528L592 602" />
-    <g transform="translate(656 663) scale(1.05)"><Manche /></g>
+    <path fill="#fefefe" stroke="none" d="M433 555L584 555L594 579L656 731L612 737L507 737L439 714Z" />
+    <path fill="var(--laine)" stroke="none" d="M593 551L664 565L700 650L699 694Q649 749 595 675L592 579Z" />
+    <path fill="none" d="M592 528Q591 619 598 659" />
+    <g transform="translate(652 675) scale(1.05)"><Manche /></g>
   </g>
 }
 
 function Couturiere() {
   return <g className={styles.couturiere} data-salut="couturiere">
     {/* Le pan de tissu retombe du côté de la main levée. */}
-    <path fill="var(--laine)" stroke="none" d="M1294 469L1384 452L1442 546L1494 668L1452 739L1386 705L1368 593L1303 523Z" />
-    <path fill="#fff1e8" stroke="none" d="M1296 487L1359 484L1344 595L1324 578L1298 540Z" />
-    <path fill="none" d="M1290 487Q1335 488 1358 486L1344 601" />
+    <path fill="var(--laine)" stroke="none" d="M1294 469L1384 452L1442 546L1494 668L1452 739L1376 699L1365 572L1303 523Z" />
+    <path fill="#fff1e8" stroke="none" d="M1296 487L1361 486L1347 626L1330 611L1298 540Z" />
+    <path fill="none" d="M1290 487Q1335 488 1364 486L1346 614" />
     <path fill="none" stroke="#d7a29a" strokeWidth="3" strokeDasharray="9 10" d="M1294 500L1341 501" />
     <path fill="none" d="M1433 513Q1411 556 1421 612" />
-    <g transform="translate(1452 701) scale(-1.07 1.07)"><Manche /></g>
+    <g transform="translate(1452 705) scale(-1.07 1.07)"><Manche /></g>
   </g>
 }
 

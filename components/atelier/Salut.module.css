@@ -7,47 +7,63 @@
 .mascotte {
   --laine: #d4457a;
   --debut: .35s;
-  --repos: -76deg;
-  --angle: -22deg;
+  --repos: -53deg;
+  --angle: -26deg;
+  --poignet: -58deg;
+  --repli: .54;
   fill: #ffe7d4;
 }
 .enfant {
   --laine: #d8bdd8;
-  --debut: .68s;
-  --repos: -105deg;
-  --angle: -28deg;
+  --debut: .78s;
+  --repos: -108deg;
+  --angle: -30deg;
+  --poignet: -20deg;
+  --repli: .33;
   fill: #ffdac2;
 }
 .couturiere {
   --laine: #c0c8b9;
-  --debut: .94s;
-  --repos: 27deg;
-  --angle: -19deg;
+  --debut: 1.07s;
+  --repos: 24deg;
+  --angle: -14deg;
+  --poignet: 26deg;
+  --repli: .81;
   fill: #d7a690;
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .salut[data-pret] { display: block; }
   .salut [data-salut] {
     opacity: 0;
-    animation: presence 3.15s ease-out var(--debut);
+    animation: presence 3.25s var(--debut);
   }
-  .bras, .main {
+  .bras, .manche, .poignet, .main {
     transform-origin: 0 0;
-    animation: lever 3.15s cubic-bezier(.39,0,.26,1) var(--debut) both;
+    animation: lever 3.25s cubic-bezier(.36,0,.32,1) var(--debut) both;
   }
+  .manche { animation-name: deplier; }
+  .poignet { animation-name: accompagner; }
   .main { animation-name: coucou; }
 }
+/* Le dessin d'origine et le geste ne doivent jamais montrer deux mains. */
 @keyframes presence {
-  0%, 100% { opacity: 0; }
-  4%, 96% { opacity: 1; }
+  from, to { opacity: 1; }
 }
 @keyframes lever {
-  0%, 100% { transform: rotate(var(--repos)) scaleY(.42); }
-  21%, 48%, 77% { transform: rotate(calc(var(--angle) - 4deg)); }
-  34%, 62% { transform: rotate(calc(var(--angle) + 5deg)); }
+  0%, 100% { transform: rotate(var(--repos)); }
+  22%, 49%, 76% { transform: rotate(calc(var(--angle) - 2deg)); }
+  35%, 63% { transform: rotate(calc(var(--angle) + 2deg)); }
+}
+@keyframes deplier {
+  0%, 100% { transform: scaleY(var(--repli)); }
+  22%, 76% { transform: scaleY(1); }
+}
+@keyframes accompagner {
+  0%, 100% { transform: translateY(calc(-160px * var(--repli))); }
+  22%, 76% { transform: translateY(-160px); }
 }
 @keyframes coucou {
-  0%, 100% { transform: scaleY(1.42); }
-  20%, 49%, 76% { transform: rotate(-12deg); }
-  34%, 62% { transform: rotate(27deg); }
+  0%, 100% { transform: rotate(var(--poignet)); }
+  24%, 51%, 77% { transform: rotate(-5deg); }
+  37%, 65% { transform: rotate(19deg); }
 }
