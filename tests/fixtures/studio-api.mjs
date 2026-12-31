@@ -28,41 +28,57 @@ function createWorkshop(params) {
     title: params.p_title, audience: params.p_audience,
     starts_at: new Date(params.p_start_local).toISOString(),
     minutes: params.p_minutes, capacity: params.p_capacity,
-    price_cents: params.p_price_cents, closed: false, bookings: [],
+    price_cents: params.p_price_cents, closed: false, payments: ['sur_place'], bookings: new Map(),
   }
   return 'created'
 }
 
 function publicList() {
   if (!workshop || workshop.closed) return []
-  const { id, title, audience, starts_at, minutes, capacity, price_cents, bookings } = workshop
-  return [{ id, title, audience, starts_at, minutes, capacity, price_cents, remaining: capacity - bookings.length }]
+  const { id, title, audience, starts_at, minutes, capacity, price_cents, payments, bookings } = workshop
+  return [{ id, title, audience, starts_at, minutes, capacity, price_cents, payments, remaining: capacity - bookings.size }]
 }
 
 // Les garanties de concurrence sont testées en SQL.
 function reserve(params) {
   if (!workshop || params.p_id !== workshop.id || workshop.closed) return 'closed'
-  if (workshop.bookings.length >= workshop.capacity) return 'full'
+  if (workshop.bookings.size >= workshop.capacity) return 'full'
   if (!params.p_request || params.p_privacy !== true || params.p_parental !== true ||
       params.p_minor !== true || !params.p_guardian || !params.p_first || !params.p_last ||
-      !params.p_email || !params.p_phone) return 'invalid'
-  workshop.bookings.push({
+      !params.p_email || params.p_phone !== '' || !workshop.payments.includes(params.p_payment)) return 'invalid'
+  workshop.bookings.set(params.p_request, {
     id: crypto.randomUUID(),
     first_name: params.p_first, last_name: params.p_last,
     email: params.p_email, phone: params.p_phone, guardian: params.p_guardian,
+    payment: params.p_payment, paid: false,
   })
   return 'booked'
+}
+
+function ticket(params) {
+  const booking = workshop?.bookings.get(params.p_request)
+  if (!booking) return null
+  const { title, audience, starts_at, minutes, price_cents } = workshop
+  return { title, audience, starts_at, minutes, price_cents, payment: booking.payment, paid: booking.paid }
 }
 
 function manage(params) {
   if (!workshop || params.p_id !== workshop.id) return 'invalid'
   if (params.p_action === 'release') {
-    const index = workshop.bookings.findIndex(person => person.id === params.p_booking)
-    if (index < 0) return 'invalid'
-    workshop.bookings.splice(index, 1)
+    const entry = [...workshop.bookings].find(([, person]) => person.id === params.p_booking)
+    if (!entry) return 'invalid'
+    workshop.bookings.delete(entry[0])
   } else if (params.p_action === 'open' || params.p_action === 'close') {
     workshop.closed = params.p_action === 'close'
   } else return 'invalid'
+  return 'updated'
+}
+
+function markPaid(params) {
+  if (!workshop || params.p_id !== workshop.id) return 'invalid'
+  const person = [...workshop.bookings.values()].find(person => person.id === params.p_booking)
+  if (!person) return 'invalid'
+  person.paid = true
   return 'updated'
 }
 
@@ -99,9 +115,13 @@ async function serve(request, response) {
   if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
   if (params.p_scope !== 'preview') return denied()
   if (pathname === '/rest/v1/rpc/studio_workshops') return reply(publicList())
-  if (pathname === '/rest/v1/rpc/studio_reserve') return reply(reserve(params))
+  if (pathname === '/rest/v1/rpc/studio_reserve_with_payment') return reply(reserve(params))
+  if (pathname === '/rest/v1/rpc/studio_ticket') return reply(ticket(params))
   if (!admin) return denied()
-  if (pathname === '/rest/v1/rpc/studio_admin_workshops') return reply(workshop ? [workshop] : [])
+  if (pathname === '/rest/v1/rpc/studio_admin_workshops') {
+    return reply(workshop ? [{ ...workshop, bookings: [...workshop.bookings.values()] }] : [])
+  }
+  if (pathname === '/rest/v1/rpc/studio_mark_paid') return reply(markPaid(params))
   if (pathname === '/rest/v1/rpc/studio_create_workshop') return reply(createWorkshop(params))
   if (pathname === '/rest/v1/rpc/studio_manage_workshop') return reply(manage(params))
   console.error('[studio-api.mjs > serve] Route non simulée, chemin reçu', pathname)

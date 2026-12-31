@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { getAdminToken } from './admin-session'
 import { studioScope } from './studio-scope'
 import { studioClient } from './studio-supabase'
+import { isPayment, type Payment } from './workshop-types'
+import { seriesDates } from './series'
 
 interface Participant {
   id: string
@@ -11,6 +13,9 @@ interface Participant {
   email: string
   phone: string
   guardian: string | null
+  payment?: Payment
+  paid?: boolean
+  reference?: string
 }
 
 export interface AdminWorkshop {
@@ -38,7 +43,7 @@ export async function workshopAdmin() {
 }
 
 type AdminClient = Awaited<ReturnType<typeof workshopAdmin>>
-type WorkshopRpc = 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_manage_workshop'
+type WorkshopRpc = 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
 
 export async function workshopRpc(client: AdminClient, name: WorkshopRpc, params: Record<string, unknown> = {}): Promise<unknown> {
   try {
@@ -59,6 +64,8 @@ function isWorkshop(row: AdminWorkshop): boolean {
     Number.isInteger(row.minutes) && Number.isInteger(row.price_cents) && Number.isInteger(row.capacity) &&
     Array.isArray(row.bookings) && row.bookings.every(person => person &&
       [person.id, person.first_name, person.last_name, person.email, person.phone].every(value => typeof value === 'string') &&
+      (person.payment === undefined || (isPayment(person.payment) && typeof person.paid === 'boolean')) &&
+      (person.reference === undefined || /^SC-[A-F0-9]{8}$/.test(person.reference)) &&
       (person.guardian === null || typeof person.guardian === 'string')))
 }
 
@@ -72,6 +79,5 @@ export async function readAdminWorkshops(): Promise<AdminWorkshop[] | null> {
 export function workshopDates() {
   // La date de départ se lit en Belgique, même si le serveur est encore à la veille.
   const minimum = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' }).format(new Date())
-  const maximum = new Date(Date.parse(minimum) + 365 * 86400000).toISOString().slice(0, 10)
-  return { minimum, maximum }
+  return seriesDates(minimum)
 }

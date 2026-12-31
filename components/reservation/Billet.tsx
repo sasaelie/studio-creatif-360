@@ -1,0 +1,101 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { readTicket } from '@/app/reservation/billet/actions'
+import { site } from '@/data/site'
+import { formatSession, paymentLabels } from '@/lib/workshop-types'
+import { reference, sampleHash, sampleTicket, type PaymentContact, type Ticket } from '@/lib/ticket'
+import buttons from '../ui/ActionLink.module.css'
+import styles from './Billet.module.css'
+
+type Props = { ticket: Ticket; request: string; contact: PaymentContact; demo?: boolean; viewing?: boolean }
+
+function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: PaymentContact; code: string }) {
+  if (ticket.payment === 'paypal' && contact.paypal) return <>
+    <a className={buttons.action} target="_blank" rel="noopener noreferrer"
+      href={'https://www.paypal.me/' + contact.paypal + '/' + (ticket.price_cents / 100).toFixed(2) + 'EUR'}>
+      Régler sur PayPal (nouvel onglet)
+    </a>
+    <p>Indiquez {code} dans votre message.</p>
+  </>
+  if (ticket.payment === 'virement' && contact.iban) return <>
+    <p>Virement à {site.legalName}<br /><strong>{contact.iban}</strong><br />Communication · {code}</p>
+    {contact.whatsapp && <>
+      <p>Si vous le souhaitez, joignez une capture du virement en masquant le solde et les autres opérations.</p>
+      <a className={buttons.action} target="_blank" rel="noopener noreferrer"
+        href={'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent('Bonjour, voici mon justificatif pour ' + code + '.')}>
+        Ouvrir WhatsApp pour joindre la preuve
+      </a>
+    </>}
+  </>
+  return <p>Contactez l’atelier avec la référence {code} pour les modalités de règlement.</p>
+}
+
+export default function Billet({ ticket, request, contact, demo, viewing }: Props) {
+  const [simulated, setSimulated] = useState(false)
+  const [origin, setOrigin] = useState('')
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => {
+    setOrigin(window.location.origin)
+    if (!viewing) panel.current?.focus()
+  }, [viewing])
+  const paid = ticket.paid || Boolean(demo && simulated)
+  const confirmed = ticket.payment === 'sur_place' || paid || ticket.price_cents === 0
+  const code = demo ? 'ESSAI' : reference(request)
+  const { day, start, end, price } = formatSession(ticket)
+  // Le fragment privé reste hors des requêtes HTTP de navigation et des liens de paiement.
+  const link = origin + '/reservation/billet#' + (demo ? sampleHash({ ...ticket, paid }) : request)
+  return <article className={styles.ticket} ref={panel} tabIndex={-1} aria-label="Billet de réservation">
+    <div className={styles.stub}>
+      <span>{demo ? 'Exemple sans valeur' : site.name} · {code}</span>
+      <h3 role="status">{confirmed ? 'Votre place est réservée.' : 'En attente de règlement'}</h3>
+      <strong>{ticket.title} · {ticket.audience}</strong>
+      <time dateTime={ticket.starts_at}>{day} · {start} – {end}</time>
+      <p>{site.address[0]}, {site.address[1]}</p>
+      <p>{price} · {paymentLabels[ticket.payment]}{paid && ' · Règlement reçu'}</p>
+    </div>
+    <div className={styles.bottom}>
+      {confirmed ? <>
+        {origin && <QRCodeSVG value={link} marginSize={4} size={216} level="M" fgColor="#292638" role="img"
+          title="QR code pour consulter ce billet" />}
+        <p>{demo ? 'Billet fictif. Aucune inscription réelle.' : 'Gardez ce lien privé pour retrouver votre billet sans compte.'}</p>
+      </> : <>
+        <p>La place est retenue. Le QR code apparaîtra ici après vérification par l’atelier.</p>
+        {demo ? <button className={buttons.action} onClick={() => setSimulated(true)}>Simuler la réception du paiement</button>
+          : <Reglement ticket={ticket} contact={contact} code={code} />}
+      </>}
+      {!viewing && origin && <a className={buttons.action} href={link}>{confirmed ? 'Ouvrir mon billet' : 'Suivre ma réservation'}</a>}
+      {viewing && !confirmed && !demo && <button className={buttons.action} onClick={() => location.reload()}>Vérifier mon règlement</button>}
+    </div>
+  </article>
+}
+
+type Result = { value: Awaited<ReturnType<typeof readTicket>>; request: string; demo: boolean }
+
+export function Consultation({ preview, contact }: { preview: boolean; contact: PaymentContact }) {
+  const [result, setResult] = useState<Result>()
+  useEffect(() => {
+    let version = 0
+    async function refresh() {
+      const current = ++version
+      setResult(undefined)
+      const request = location.hash.slice(1)
+      const demo = preview && request.startsWith('essai=')
+      try {
+        const value = demo ? sampleTicket(request) ?? 'missing' : await readTicket(request)
+        if (version === current) setResult({ value, request, demo })
+      } catch (error) {
+        console.error('[Billet.tsx > refresh] Billet inaccessible, type reçu', error instanceof Error ? error.name : typeof error)
+        if (version === current) setResult({ value: 'unavailable', request, demo })
+      }
+    }
+    refresh()
+    window.addEventListener('hashchange', refresh)
+    return () => { version++; window.removeEventListener('hashchange', refresh) }
+  }, [preview])
+  if (!result) return <p role="status">Ouverture du billet…</p>
+  if (result.value === 'missing') return <p role="alert">Billet introuvable. Vérifiez le lien ou contactez l’atelier.</p>
+  if (result.value === 'unavailable') return <p role="alert">Le billet est momentanément inaccessible. Réessayez dans quelques instants.</p>
+  return <Billet key={result.request} ticket={result.value} request={result.request} demo={result.demo} viewing contact={contact} />
+}

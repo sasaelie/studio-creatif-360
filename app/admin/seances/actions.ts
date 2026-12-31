@@ -2,13 +2,14 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { site } from '@/data/site'
+import { paymentOptions } from '@/lib/payment-options'
+import { readSeries } from '@/lib/series'
 import { workshopAdmin, workshopDates, workshopRpc } from '@/lib/admin-workshops'
 
-export type WorkshopStatus = 'created' | 'closed' | 'opened' | 'released' | 'invalid' | 'conflict' | 'error'
+export type WorkshopStatus = 'created' | 'closed' | 'opened' | 'released' | 'invalid' | 'conflict' | 'error' | 'draft' | 'paid'
 
 function finish(status: WorkshopStatus): never {
-  if (status === 'created' || status === 'closed' || status === 'opened' || status === 'released') {
+  if (!['invalid', 'conflict', 'error'].includes(status)) {
     revalidatePath('/admin/seances')
     revalidatePath('/')
     revalidatePath('/reservation')
@@ -23,20 +24,6 @@ function field(data: FormData, name: string): string {
   return ''
 }
 
-function readPrice(price: string): number | null {
-  // Convertir les chiffres directement en centimes évite les arrondis binaires.
-  const parts = /^(\d{1,3})(?:[,.](\d{1,2}))?$/.exec(price)
-  if (!parts) return null
-  const cents = Number(parts[1]) * 100 + Number((parts[2] ?? '').padEnd(2, '0'))
-  return cents <= 50000 ? cents : null
-}
-
-function validDate(date: string): boolean {
-  const { minimum, maximum } = workshopDates()
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= minimum && date <= maximum &&
-    Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date
-}
-
 function invalid(reason: string): never {
   console.warn('[actions.ts > invalid] Séance non modifiée, motif reçu', reason)
   finish('invalid')
@@ -44,26 +31,17 @@ function invalid(reason: string): never {
 
 export async function publishWorkshop(data: FormData): Promise<void> {
   const client = await workshopAdmin()
-  const title = field(data, 'title')
-  const audience = field(data, 'audience')
-  const date = field(data, 'date')
-  const time = field(data, 'time')
-  const minutes = field(data, 'minutes')
-  const capacity = field(data, 'capacity')
-  const price = readPrice(field(data, 'price'))
-  if (title.length < 3 || title.length > 100 || /[\x00-\x1f]/.test(title)) invalid('titre')
-  if (audience !== 'enfants' && audience !== 'adultes') invalid('public')
-  if (!validDate(date) || !/^\d{2}:[0-5]\d$/.test(time) || time < '08:00' || time > '21:00') invalid('date ou heure')
-  if (!/^\d{2,3}$/.test(minutes) || Number(minutes) < 30 || Number(minutes) > 240) invalid('durée')
-  if (!/^[1-9]\d?$/.test(capacity) || Number(capacity) > site.groupCapacity) invalid('capacité')
-  if (price === null) invalid('tarif')
-
-  // La base tranche les chevauchements et les heures passées, en heure de Bruxelles.
-  const result = await workshopRpc(client, 'studio_create_workshop', {
+  const series = readSeries(data, workshopDates(), paymentOptions().available)
+  if (!series) invalid('paramètres de l’atelier')
+  const { title, audience, date, time, minutes, capacity, priceCents, count, payments, closed } = series
+  // Le serveur publie toute la série dans la même transaction, y compris au changement d’heure.
+  const simple = count === 1 && !closed && payments.length === 1 && payments[0] === 'sur_place'
+  const result = await workshopRpc(client, simple ? 'studio_create_workshop' : 'studio_create_series', {
     p_title: title, p_audience: audience, p_start_local: date + 'T' + time,
-    p_minutes: Number(minutes), p_capacity: Number(capacity), p_price_cents: price,
+    p_minutes: minutes, p_capacity: capacity, p_price_cents: priceCents,
+    ...(!simple && { p_count: count, p_closed: closed, p_payments: payments }),
   })
-  if (result === 'created') finish('created')
+  if (result === 'created') finish(closed ? 'draft' : 'created')
   if (result === 'invalid' || result === 'conflict') {
     console.warn('[actions.ts > publishWorkshop] Publication refusée, statut reçu', result)
     finish(result)
@@ -78,12 +56,13 @@ export async function manageWorkshop(data: FormData): Promise<void> {
   const client = await workshopAdmin()
   const id = field(data, 'id')
   const action = field(data, 'action')
-  if (!uuid.test(id) || (action !== 'open' && action !== 'close' && action !== 'release')) invalid('séance ou opération')
-  const booking = action === 'release' ? field(data, 'booking') : null
+  if (!uuid.test(id) || !['open','close','release','paid'].includes(action)) invalid('séance ou opération')
+  const booking = action === 'release' || action === 'paid' ? field(data, 'booking') : null
   if (booking !== null && (!uuid.test(booking) || field(data, 'confirm') !== 'yes')) invalid('confirmation du retrait')
-  const result = await workshopRpc(client, 'studio_manage_workshop', {
-    p_id: id, p_action: action, p_booking: booking,
+  const result = await workshopRpc(client, action === 'paid' ? 'studio_mark_paid' : 'studio_manage_workshop', {
+    p_id: id, ...(action !== 'paid' && { p_action: action }), p_booking: booking,
   })
+  if (result === 'updated' && action === 'paid') finish('paid')
   if (result === 'updated') finish(action === 'release' ? 'released' : action === 'open' ? 'opened' : 'closed')
   if (result === 'invalid') invalid('opération refusée')
   if (result === 'conflict') {

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Seances from '@/components/reservation/Seances'
 import Calendrier from '@/components/atelier/Calendrier'
-import { getEmailHref, getWorkshopContact, site } from '@/data/site'
+import { getEmailHref, getWorkshopContact } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
 import { pageMetadata } from '@/lib/page-metadata'
 import sheet from '../ateliers/Ateliers.module.css'
@@ -43,25 +43,16 @@ function requestHref(contact: Parameters<typeof getWorkshopContact>[0], request:
 
 export default async function ReservationPage() {
   const contact = await getPublicContact()
-  return <section className={sheet.page}>
+  return <section className={`${sheet.page} ${styles.page}`}>
     <div className={`${sheet.sheet} ${styles.reservation}`}>
-      <Link href="/#programme" className={sheet.back}>Retour aux ateliers</Link>
       <header className={styles.intro}>
         <div>
           <h1>Réserver <em>un atelier</em></h1>
-          <p className={sheet.intro}>À Seraing, on peut rejoindre un groupe, venir à deux ou réunir ses amis autour d’une même table.</p>
+          <p>En petit groupe à Seraing.</p>
         </div>
         <Calendrier />
       </header>
-      <nav className={styles.choices} aria-label="Formules de réservation">
-        <a href="#collectifs">Cours collectifs <span>Voir les dates</span></a>
-        {requests.map(request => <a key={request.id} href={'#' + request.id}>
-          {request.title} <span>Sur demande</span>
-        </a>)}
-      </nav>
-      <section id="collectifs" className={styles.schedule}>
-        <h2>Les dates de couture</h2>
-        <p>Choisissez une séance enfants ou une séance adultes. Chaque groupe accueille jusqu’à {site.groupCapacity} personnes.</p>
+      <section id="collectifs" className={styles.schedule} aria-label="Calendrier des cours collectifs">
         <Seances />
       </section>
       <div className={styles.requests}>
@@ -77,6 +68,7 @@ export default async function ReservationPage() {
         <p>Retrouvez <Link href="/localisation">l’adresse et l’itinéraire vers l’atelier</Link>. Pour une première séance, demandez-nous ce qu’il faut apporter avant d’acheter du matériel.</p>
         <p>Consultez notre <Link href="/rgpd">politique de confidentialité</Link> avant de nous transmettre des informations personnelles.</p>
       </section>
+      <Link href="/#programme" className={sheet.back}>Retour aux ateliers</Link>
     </div>
   </section>
 }

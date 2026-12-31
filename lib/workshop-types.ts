@@ -1,3 +1,9 @@
+export const paymentLabels = { sur_place: 'Sur place', virement: 'Virement bancaire', paypal: 'PayPal' } as const
+export type Payment = keyof typeof paymentLabels
+export function isPayment(value: unknown): value is Payment {
+  return typeof value === 'string' && Object.hasOwn(paymentLabels, value)
+}
+
 export type Workshop = {
   id: string
   title: string
@@ -7,6 +13,8 @@ export type Workshop = {
   price_cents: number
   capacity: number
   remaining: number
+  payments?: Payment[]
+  series_id?: string
 }
 
 export const bookingMessages = {
@@ -14,13 +22,13 @@ export const bookingMessages = {
   closed: 'Les inscriptions à cette séance sont closes. Choisissez une autre date.',
   full: 'La dernière place vient d’être réservée. Choisissez une autre séance.',
   duplicate: 'Inscription non ajoutée. Contactez l’atelier pour vérifier si vous avez déjà une place.',
-  invalid: 'Vérifiez les coordonnées, le numéro de téléphone et les autorisations demandées.',
+  invalid: 'Vérifiez vos coordonnées, le mode de règlement et les autorisations demandées.',
   unavailable: 'Nous ne pouvons pas confirmer l’inscription pour le moment. Réessayez ou contactez l’atelier.',
 } as const
 
 export type BookingStatus = keyof typeof bookingMessages
 
-export function formatSession(session: Workshop) {
+export function formatSession(session: Pick<Workshop, 'starts_at' | 'minutes' | 'price_cents'>) {
   const date = new Date(session.starts_at)
   const timeZone = 'Europe/Brussels'
   const day = date.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone })

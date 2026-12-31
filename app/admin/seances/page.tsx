@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getEmailHref, site } from '@/data/site'
+import AtelierForm from '@/components/reservation/AtelierForm'
+import { paymentOptions } from '@/lib/payment-options'
+import { paymentLabels } from '@/lib/workshop-types'
+import { getEmailHref } from '@/data/site'
 import { readAdminWorkshops, workshopDates, type AdminWorkshop } from '@/lib/admin-workshops'
 import { studioScope } from '@/lib/studio-scope'
 import { logoutAction } from '../actions'
@@ -15,7 +18,9 @@ export const metadata: Metadata = {
 }
 
 const notices: Record<WorkshopStatus, string> = {
-  created: 'Séance publiée. Elle apparaît dans les disponibilités de l’accueil.',
+  created: 'Publication réussie. Les créneaux sont visibles dans le calendrier.',
+  draft: 'Brouillon enregistré. Ouvrez les inscriptions sur chaque date souhaitée.',
+  paid: 'Règlement enregistré. Le billet est disponible.',
   closed: 'Inscriptions fermées. Les places déjà réservées sont conservées.',
   opened: 'Inscriptions rouvertes pour les places restantes.',
   released: 'Inscription retirée. Prévenez la personne directement.',
@@ -32,52 +37,6 @@ function Notice({ status }: { status?: string | string[] }) {
   </p>
 }
 
-function NewWorkshop({ audience }: { audience: AdminWorkshop['audience'] }) {
-  const rate = audience === 'adultes' ? 'adult' : 'child'
-  const { minimum, maximum } = workshopDates()
-  return <section id="nouvelle" className={styles.create} aria-labelledby="titre-nouvelle">
-    <h2 id="titre-nouvelle">Nouvelle séance</h2>
-    <p>Choisissez le groupe pour préremplir les champs.</p>
-    <nav aria-label="Modèle de séance" className={styles.choice}>
-      <Link href="/admin/seances?groupe=enfants#nouvelle" aria-current={audience === 'enfants' ? 'true' : undefined}>Enfants</Link>
-      <Link href="/admin/seances?groupe=adultes#nouvelle" aria-current={audience === 'adultes' ? 'true' : undefined}>Adultes</Link>
-    </nav>
-    <form action={publishWorkshop} className={admin.form} key={audience}>
-      <input type="hidden" name="audience" value={audience} />
-      <div className={admin.field}>
-        <label htmlFor="title">Intitulé du cours</label>
-        <input id="title" name="title" required minLength={3} maxLength={100} defaultValue="Atelier de couture" />
-      </div>
-      <div className={styles.fields}>
-        <div className={admin.field}>
-          <label htmlFor="date">Date</label>
-          <input id="date" name="date" type="date" required min={minimum} max={maximum} />
-        </div>
-        <div className={admin.field}>
-          <label htmlFor="time">Heure de début</label>
-          <input id="time" name="time" type="time" min="08:00" max="21:00" aria-describedby="horaires" required />
-        </div>
-      </div>
-      <p id="horaires" className={styles.hint}>Entre 8 h et 21 h, heure de Bruxelles.</p>
-      <div className={styles.fields}>
-        <div className={admin.field}>
-          <label htmlFor="minutes">Durée (min)</label>
-          <input id="minutes" name="minutes" type="number" inputMode="numeric" min={30} max={240} defaultValue={site.workshopHours[rate] * 60} required />
-        </div>
-        <div className={admin.field}>
-          <label htmlFor="capacity">Places</label>
-          <input id="capacity" name="capacity" type="number" inputMode="numeric" min={1} max={site.groupCapacity} defaultValue={site.groupCapacity} required />
-        </div>
-        <div className={admin.field}>
-          <label htmlFor="price">Prix par place (€)</label>
-          <input id="price" name="price" type="text" inputMode="decimal" maxLength={6} pattern="[0-9]{1,3}([,.][0-9]{1,2})?" title="De 0 à 500 euros, avec deux décimales au maximum" defaultValue={site.workshopFee[rate]} required />
-        </div>
-      </div>
-      <button type="submit" className={admin.primary}>Publier la séance</button>
-    </form>
-  </section>
-}
-
 function Participants({ workshop, upcoming }: { workshop: AdminWorkshop, upcoming: boolean }) {
   return <details className={styles.people}>
     <summary>Voir les inscrits ({workshop.bookings.length})</summary>
@@ -86,7 +45,19 @@ function Participants({ workshop, upcoming }: { workshop: AdminWorkshop, upcomin
         <strong>{person.first_name} {person.last_name}</strong>
         {person.guardian && <p>Responsable légal · {person.guardian}</p>}
         <a href={getEmailHref(person.email)}>{person.email}</a>
-        <a href={'tel:' + person.phone.replace(/[^+0-9]/g, '')}>{person.phone}</a>
+        {person.phone && <a href={'tel:' + person.phone.replace(/[^+0-9]/g, '')}>{person.phone}</a>}
+        {person.payment && <p>{paymentLabels[person.payment]} · {person.paid ? 'Payé' : 'À régler'}</p>}
+        {person.reference && <p>Référence · {person.reference}</p>}
+        {person.payment && !person.paid && <details>
+          <summary>Enregistrer le règlement</summary>
+          <form action={manageWorkshop} className={styles.release}>
+            <input type="hidden" name="id" value={workshop.id} />
+            <input type="hidden" name="action" value="paid" />
+            <input type="hidden" name="booking" value={person.id} />
+            <label><input type="checkbox" name="confirm" value="yes" required />J’ai vérifié la réception du paiement.</label>
+            <button type="submit" className={admin.secondary}>Confirmer le paiement</button>
+          </form>
+        </details>}
         {upcoming && <details>
           <summary>Libérer la place</summary>
           <form action={manageWorkshop} className={styles.release}>
@@ -159,7 +130,8 @@ export default async function WorkshopsPage({ searchParams }: {
             : workshops.length === 0 ? <p>Aucune séance pour le moment.</p>
               : workshops.map(workshop => <Session key={workshop.id} workshop={workshop} />)}
         </section>
-        {workshops !== null && <NewWorkshop audience={groupe === 'adultes' ? 'adultes' : 'enfants'} />}
+        {workshops !== null && <AtelierForm initial={groupe === 'adultes' ? 'adultes' : 'enfants'}
+          dates={workshopDates()} available={paymentOptions().available} action={publishWorkshop} />}
       </div>
     </div>
   </div>

@@ -8,8 +8,7 @@
 .overview time { color: #903251; font-weight: 600; }
 .overview time::first-letter { text-transform: uppercase; }
 .overview h3 { font: 440 clamp(1.45rem, 3.8vw, 2rem)/1.15 var(--font-fraunces), Georgia, serif; margin: .5rem 0; color: #302939; }
-.count, .list .success { color: #204d40; background: #e8f4eb; padding: .5rem 1rem; border-radius: 2rem; font-weight: 600; }
-.list .success { border-radius: 1rem; padding: 1rem; margin-top: .9rem; }
+.count { color: #204d40; background: #e8f4eb; padding: .5rem 1rem; border-radius: 2rem; font-weight: 600; }
 .list .full, .list [role=alert] { color: #923151; font-weight: 650; margin-top: 1rem; }
 .booking { margin-top: 1.25rem; }
 .booking summary { cursor: pointer; list-style: none; }
@@ -20,6 +19,11 @@
 .fields label { display: grid; min-width: 0; gap: .35rem; font-weight: 600; }
 .fields input { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; min-width: 0; min-height: 3rem; padding: .6rem .8rem; border-radius: .75rem; background: #fff; border: 1px solid #897781; }
 .wide { grid-column: 1 / -1; }
+.payments { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; margin-bottom: 1.25rem; }
+.payments legend { font-weight: 650; margin-bottom: .5rem; }
+.payments label { cursor: pointer; display: flex; gap: .55rem; align-items: center; padding: .55rem .85rem; border: 1px solid #81607255; border-radius: 1.5rem; min-height: 44px; }
+.payments label:has(:checked) { background: #e0f3eb; border-color: var(--pine); }
+.payments input { accent-color: var(--pine); width: 1.08rem; height: 1.08rem; }
 .check { display: flex; gap: .75rem; align-items: flex-start; min-height: 44px; margin-top: .8rem; cursor: pointer; }
 .check input { margin-top: .18rem; width: 1.18rem; height: 1.18rem; flex-shrink: 0; accent-color: #204d40; }
 @media (min-width: 39rem) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

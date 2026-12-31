@@ -73,21 +73,49 @@ d’itinéraire restent utilisables sans JavaScript.
 
 L’accueil (`#programme`) et `/reservation` utilisent tous deux
 `components/reservation/Seances.tsx`. Une demande réserve une place dans une séance
-collective de couture. Le responsable légal autorise chaque enfant séparément.
-La confirmation est affichée sur place. Il n’y a ni paiement ni e-mail automatique.
+collective. Le responsable légal autorise chaque enfant séparément. Le calendrier
+regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
-puis `supabase/workshops.sql`. Les variables serveur `STUDIO_SUPABASE_URL` et
+puis `supabase/workshops.sql` et enfin `supabase/series.sql` avant d’ouvrir les
+réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
+manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
-Aucune clé de service n’est nécessaire. Le code choisit les données de démonstration
-en local et sur les aperçus Vercel. Seul un déploiement de production utilise
+Aucune clé de service n’est nécessaire. Seul un déploiement de production utilise
 le planning de production. Aucun compte n’est créé à l’installation.
 
+Sur Vercel Preview, la réservation propose par défaut un essai en mémoire.
+Les onglets Participer et Organiser partagent les mêmes séances fictives jusqu’au
+rechargement de la page. Cet essai ne donne aucun droit dans `/admin`.
+Utiliser `STUDIO_DEMO=1` en local pour l’essai, ou `STUDIO_DEMO=0` sur un aperçu
+Vercel pour tester les données Supabase du périmètre preview après migration.
+L’environnement de production ignore l’option de démonstration.
+
 Après activation de l’accès administrateur, ouvrir `/admin/seances` pour publier une
-date à l’heure de Bruxelles. Les modèles enfants et adultes préremplissent la durée
+date ou une série de 2 à 52 semaines. La première date compte dans la série.
+Les dates doivent se trouver dans les 365 prochains jours. Un conflit annule
+toute la création. Chaque occurrence peut rester en brouillon ou être rouverte
+séparément. Les modèles enfants et adultes préremplissent la durée
 et le prix. La capacité est limitée à cinq personnes. Fermer les inscriptions cache
 la date tout en conservant les inscrits. Un créneau fermé avec des inscrits reste
 occupé. Prévenir la personne avant de retirer définitivement son inscription.
+
+### Règlements et billets
+
+Le règlement sur place confirme immédiatement la réservation. Les deux options
+complémentaires sont proposées après configuration des coordonnées publiques
+de l’association dans `STUDIO_BANK_IBAN` et `STUDIO_PAYPAL_ME` (identifiant seul).
+Tester les coordonnées avant publication. Le virement et PayPal.Me réservent
+la place en attente d’une vérification manuelle. L’organisateur contrôle la
+réception, rapproche la référence et enregistre le règlement ou libère la place.
+Il n’y a pas d’expiration automatique. Le numéro WhatsApp configuré dans
+`/admin` permet au participant de joindre lui-même une preuve de virement.
+
+Le participant doit conserver le lien privé de suivi. Il affiche le billet
+et son QR après confirmation, sans compte ni coordonnées du participant.
+Le retrait de l’inscription révoque le billet réel. Le QR de démonstration
+est un exemple autonome et n’atteste aucune réservation. Aucun e-mail automatique
+ni encaissement intégré n’est activé.
 
 ## Modifier les coordonnées depuis son téléphone
 
@@ -145,6 +173,10 @@ simulateur avec `Ctrl+C` dans le premier terminal pour effacer les données d’
 
 ### Tester les réservations sur des données fictives
 
+Pour les deux onglets de l’essai, exécuter `STUDIO_DEMO=1 npm run test:e2e -- tests/calendrier.spec.ts`
+après compilation. Pour vérifier le parcours de l’administrateur authentifié avec le simulateur,
+laisser cette variable désactivée.
+
 Après `npm run check`, utiliser deux terminaux distincts à la racine du projet.
 Dans chacun, définir uniquement les valeurs de simulation ci-dessous (shell POSIX).
 
@@ -159,9 +191,9 @@ Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/r
 Les deux contextes de navigation représentent l’administration et la famille.
 Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
 
-`tests/workshops.sql` contrôle les règles de réservation dans une base locale jetable
-contenant les schémas du Studio et un administrateur fictif. Le script s’exécute dans
-une transaction annulée à la fin. Ne jamais le lancer sur les bases hébergées.
+`tests/workshops.sql` et `tests/series.sql` contrôlent les règles de réservation dans une base locale jetable
+contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
+une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.
 
 ## Organisation
 

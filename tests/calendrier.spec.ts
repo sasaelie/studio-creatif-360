@@ -1,0 +1,101 @@
+import { test, expect, type Page } from '@playwright/test'
+import { addDays } from '../lib/series'
+import { brusselsDate } from '../lib/calendar-dates'
+
+async function openDemo(page: Page) {
+  await page.goto('/reservation')
+  await expect(page.locator('[data-demo]')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await fits(page)
+}
+
+async function fits(page: Page) {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  expect(width).toBeLessThanOrEqual(1)
+}
+
+if (process.env.STUDIO_DEMO === '1') {
+  test('jours complets, mois, créneau, billet et confidentialité de l’essai', async ({ page }) => {
+    const sent: string[] = []
+    page.on('request', request => {
+      if (request.method() === 'POST' || /paypal|wa\.me/.test(request.url())) sent.push(request.method())
+    })
+    await openDemo(page)
+    const days = page.locator('[data-date]')
+    await expect(days).toHaveCount(7)
+    const full = page.locator('[data-date][data-state=full]')
+    await expect(full).toBeDisabled()
+    await expect(full).toHaveAccessibleName(/Complet/)
+    await page.getByRole('button', { name: 'Mois', exact: true }).click()
+    expect(await days.count()).toBeGreaterThanOrEqual(28)
+    await fits(page)
+    await page.getByRole('button', { name: 'Semaine', exact: true }).click()
+    await days.first().click()
+    const times = page.locator('[data-session]')
+    await expect(times).toHaveCount(2)
+    await expect(page.locator('[name=first]')).toHaveCount(0)
+    await times.first().click()
+    await expect(page.locator('[name=phone], [name=guardian]')).toHaveCount(0)
+    await page.getByRole('radio', { name: 'Virement bancaire' }).check()
+    await page.locator('[name=privacy]').check()
+    await page.getByRole('button', { name: 'Confirmer ma place' }).click()
+    await expect(page.getByText('En attente de règlement')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ouvrir mon billet' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Simuler la réception du paiement' }).click()
+    await expect(page.getByText('Votre place est réservée.')).toBeVisible()
+    await expect(page.locator('article[aria-label="Billet de réservation"] svg')).toBeVisible()
+    await expect(days.first()).toHaveAccessibleName(/4 places/)
+    await fits(page)
+    await page.getByRole('link', { name: 'Ouvrir mon billet' }).click()
+    await expect(page).toHaveURL(/\/reservation\/billet#essai=/)
+    expect(decodeURIComponent(page.url())).not.toMatch(/Camille|@example|Exemple/)
+    await expect(page.locator('main')).toContainText('Règlement reçu')
+    await fits(page)
+    expect(sent).toEqual([])
+  })
+
+  test('dernière place, autorisation parentale et remise à zéro', async ({ page }) => {
+    await openDemo(page)
+    const last = page.locator('[data-date]').nth(2)
+    await last.click()
+    await expect(page.locator('[data-session]')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('[name=privacy]').check()
+    await page.getByRole('button', { name: 'Confirmer ma place' }).click()
+    await expect(last).toBeDisabled()
+    await expect(page.getByText('Votre place est réservée.')).toBeVisible()
+    await page.getByRole('button', { name: /Enfants.*Atelier de couture/ }).click()
+    await page.locator('[data-date]:enabled').first().click()
+    await expect(page.locator('[name=guardian]')).toBeVisible()
+    await expect(page.locator('[name=parental]')).not.toBeChecked()
+    await page.reload()
+    await expect(last).toBeEnabled()
+  })
+
+  test('brouillon hebdomadaire, ouverture, fermeture et réouverture d’une seule date', async ({ page }) => {
+    await openDemo(page)
+    await page.getByRole('button', { name: 'Organiser' }).click()
+    const date = addDays(brusselsDate(new Date()), 60)
+    const form = page.locator('#nouvelle')
+    await form.locator('[name=title]').fill('Sac en lin')
+    await form.locator('[name=date]').fill(date)
+    await form.locator('[name=time]').fill('11:30')
+    await form.getByLabel('Répéter chaque semaine').check()
+    await form.locator('[name=weeks]').fill('3')
+    await form.getByLabel('PayPal').check()
+    await fits(page)
+    await form.getByRole('button', { name: 'Garder en brouillon' }).click()
+    const rows = page.locator('[data-demo-session]').filter({ hasText: 'Sac en lin' })
+    await expect(rows).toHaveCount(3)
+    await rows.first().getByRole('button', { name: /^Publier/ }).click()
+    await rows.first().getByRole('button', { name: /^Fermer/ }).click()
+    await rows.first().getByRole('button', { name: /^Rouvrir/ }).click()
+    await expect(rows.nth(1)).toContainText('Brouillon')
+    await page.getByRole('button', { name: 'Participer' }).click()
+    await page.getByRole('button', { name: /Sac en lin/ }).click()
+    await page.locator('[data-date="' + date + '"]').click()
+    await expect(page.getByRole('radio', { name: 'PayPal' })).toBeVisible()
+    await page.getByRole('button', { name: 'Semaine suivante' }).click()
+    await expect(page.locator('[data-date]:enabled')).toHaveCount(0)
+    await fits(page)
+  })
+}
