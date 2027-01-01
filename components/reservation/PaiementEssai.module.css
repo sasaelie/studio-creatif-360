@@ -96,7 +96,29 @@
 .exit .text { color: #6a4558; }
 .proof { justify-items: center; gap: .4rem; text-align: center; }
 .proof .main { width: 100%; }
-.proof label { position: relative; }
+.proof .chooser {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  min-height: 3.2rem;
+  background: #f8f6fa;
+  color: var(--pine);
+  font-weight: 630;
+  border: 1px dashed #46786d99;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+.chooser:focus-within { outline: 2px solid var(--pine); outline-offset: 3px; }
+.proof .main:disabled { background: #eeeaf1; box-shadow: none; color: #675a6a; opacity: 1; cursor: not-allowed; }
+.proof .main { margin-top: .5rem; }
+.proof .text { justify-content: center; }
+.preview { min-width: 0; width: 100%; background: #f0f8f5; border-radius: 1rem; padding: .8rem; }
+.preview img { display: block; width: 100%; max-height: 9rem; object-fit: contain; margin: 0 auto .6rem; }
+.preview p { margin: auto; font-weight: 600; color: var(--pine); overflow-wrap: anywhere; }
+.preview bdi { color: #493849; font-weight: 450; }
 .proof p { max-width: 25rem; }
 .contact blockquote { margin: .6rem 0; padding: .8rem 1rem; border-radius: 1rem; background: #f2f7f5; }
 .contact details[open] { padding-bottom: .8rem; }

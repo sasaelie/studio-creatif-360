@@ -1,3 +1,5 @@
+import { hasInitialReceipt } from './demo-bookings'
+import { isPreparedProof } from './demo-proof'
 import { needsReview, type DemoEvent, type DemoHistory, type Participant } from './organiser'
 import type { Workshop } from './workshop-types'
 
@@ -5,23 +7,9 @@ export type { DemoAct, DemoEvent, DemoHistory, DemoProof, DemoStage } from './or
 export type TimeLimits = { holdMinutes: number; reviewHours: number }
 export const defaultLimits: TimeLimits = { holdMinutes: 15, reviewHours: 48 }
 
-export async function validProofImage(file: File): Promise<boolean> {
-  if (!file.size || file.size > 3 * 1024 * 1024 || !['image/jpeg', 'image/png'].includes(file.type)) return false
-  try {
-    const header = new Uint8Array(await file.slice(0, 8).arrayBuffer())
-    const signature = file.type === 'image/jpeg' ? [255, 216, 255] : [137, 80, 78, 71, 13, 10, 26, 10]
-    if (!signature.every((byte, index) => byte === header[index])) return false
-    const image = new Image()
-    const preview = URL.createObjectURL(file)
-    try {
-      image.src = preview
-      await image.decode()
-      return image.naturalWidth * image.naturalHeight <= 25_000_000
-    } finally { URL.revokeObjectURL(preview) }
-  } catch (error) {
-    console.warn('[demo-payment.ts > validProofImage] Image illisible, type reçu', typeof error)
-    return false
-  }
+export function canApproveTransfer(person: Participant) {
+  return person.payment === 'virement' && !person.paid && (hasInitialReceipt(person) ||
+    (person.stage === 'proof' && isPreparedProof(person.proof, person.id)))
 }
 
 export function confirmed(person: Participant, price: number) {
@@ -44,16 +32,17 @@ type Result = { person: Participant } | { status: DemoHistory['status']; reason:
 // Une action tardive ou répétée ne peut ni recréer une demande ni libérer deux fois sa place.
 export function transition(person: Participant, slot: Workshop, event: Operation, limits: TimeLimits, now: number): Result | null {
   const checkout = person.stage === 'checkout' || person.stage === 'failed'
-  const transfer = person.payment === 'virement' && needsReview(person, slot.price_cents)
+  const transfer = person.payment === 'virement' && !person.paid && slot.price_cents > 0
+  const attaching = transfer && person.stage === 'declared'
   const paypal = person.payment === 'paypal' && (checkout || person.stage === 'paypal_pending')
-  if (checkout && person.expiresAt && (now >= person.expiresAt || event.type === 'expire')) {
+  if ((checkout || attaching) && person.expiresAt && (now >= person.expiresAt || event.type === 'expire')) {
     return { status: 'expired', reason: 'Le délai de paiement est écoulé. La place a été libérée.' }
   }
   switch (event.type) {
     case 'release':
       return { status: 'cancelled', reason: 'Réservation annulée. La place a été libérée.' }
     case 'abandon':
-      if (!checkout && person.stage !== 'paypal_pending') return null
+      if (!checkout && !attaching && person.stage !== 'paypal_pending') return null
       return { status: 'abandoned', reason: 'Paiement abandonné. La place a été libérée.' }
     case 'change':
       if (!checkout || !slot.payments?.includes(event.payment) || event.payment === person.payment) return null
@@ -62,17 +51,19 @@ export function transition(person: Participant, slot: Workshop, event: Operation
     case 'failure':
       return checkout && person.payment === 'virement' ? { person: { ...person, stage: 'failed' } } : null
     case 'transfer':
-      if (!checkout || person.payment !== 'virement') return null
-      return { person: { ...person, stage: 'declared', expiresAt: undefined, reviewAt: now + limits.reviewHours * 3_600_000 } }
+      if (!checkout || !transfer) return null
+      return { person: { ...person, stage: 'declared' } }
     case 'upload':
-      if (person.stage !== 'declared' && person.stage !== 'requested') return null
-      return { person: { ...person, stage: 'proof', proof: event.proof, reason: undefined } }
+      if (!transfer || (!attaching && person.stage !== 'requested') || !isPreparedProof(event.proof, person.id)) return null
+      return { person: { ...person, stage: 'proof', proof: event.proof, reason: undefined,
+        expiresAt: undefined, reviewAt: now + limits.reviewHours * 3_600_000 } }
     case 'request-proof':
     case 'reject': {
-      const reason = event.reason.trim().slice(0, 500)
-      if (!transfer || !reason) return null
+      if (!transfer || typeof event.reason !== 'string' || event.reason.length > 240) return null
+      const reason = event.reason.trim()
+      if (!reason || (!canApproveTransfer(person) && !(person.stage === 'requested' && event.type === 'reject'))) return null
       if (event.type === 'reject') return { status: 'refused', reason }
-      return { person: { ...person, stage: 'requested', proof: undefined, reason } }
+      return { person: { ...person, simulated: true, stage: 'requested', proof: undefined, reviewAt: undefined, reason } }
     }
     case 'paypal-pending':
       if (!paypal || !checkout) return null
@@ -83,7 +74,7 @@ export function transition(person: Participant, slot: Workshop, event: Operation
     case 'paypal-refused':
       return paypal ? { status: 'paypal-refused', reason: 'Paiement PayPal refusé. La place a été libérée.' } : null
     case 'paid':
-      if (person.paid || slot.price_cents === 0 || (!transfer && person.payment !== 'sur_place')) return null
+      if (person.paid || slot.price_cents === 0 || (!canApproveTransfer(person) && person.payment !== 'sur_place')) return null
       return { person: confirm(person, true) }
     case 'send':
       return confirmed(person, slot.price_cents) ? { person: { ...person, sent: true } } : null

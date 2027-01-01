@@ -1,9 +1,16 @@
 import type { DemoSession } from './demo-sessions'
 import type { Participant } from './organiser'
+import { readRegistrationInput } from './registration-input'
 import { reference } from './ticket'
 import type { Payment, Workshop } from './workshop-types'
 
 const names = [['Lou', 'Martin'], ['Sam', 'Fleur'], ['Jo', 'Leroy'], ['Nina', 'Petit'], ['Noé', 'Robert']]
+
+// Uniquement pour la fiche de démonstration déjà renseignée à l’ouverture.
+const initialReceipt = Object.freeze({ kind: 'sample' } as const)
+export function hasInitialReceipt(person: Participant) {
+  return !person.simulated && !person.stage && person.proof === initialReceipt
+}
 
 export function seedBookings(count: number, audience: Workshop['audience'], code: string, pending: boolean): Participant[] {
   return Array.from({ length: count }, (_, n) => {
@@ -14,22 +21,18 @@ export function seedBookings(count: number, audience: Workshop['audience'], code
       first_name: first, last_name: last, email: 'exemple' + (n + 1) + '@example.test',
       phone: '', guardian: audience === 'enfants' ? 'Dominique ' + last : null,
       payment: transfer ? 'virement' : n === 1 ? 'paypal' : 'sur_place', paid: n === 1,
+      proof: transfer ? initialReceipt : undefined,
     }
   })
 }
 
 export function demoParticipant(form: FormData, payment: Payment): Participant | null {
-  const name = (key: string) => String(form.get(key) ?? '').trim().replace(/\s+/g, ' ')
-  const id = name('request')
-  const first = name('first')
-  const last = name('last')
-  const guardian = name('guardian')
-  const email = name('email').toLowerCase()
-  if (!id || !first || !last || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || name('privacy') !== 'yes' ||
-      (name('minor') === 'yes' && (guardian.length < 2 || name('parental') !== 'yes'))) return null
+  const input = readRegistrationInput(form)
+  if (!input) return null
+  const { request: id, first, last, guardian, email } = input
   return {
     id, ticketId: id, reference: reference(id), payment, paid: false, simulated: true,
-    first_name: first, last_name: last, guardian: guardian || null, email, phone: '',
+    first_name: first, last_name: last, guardian, email, phone: '',
   }
 }
 

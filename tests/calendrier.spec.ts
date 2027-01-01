@@ -15,14 +15,36 @@ async function fits(page: Page) {
 }
 
 async function submitTransfer(page: Page) {
+  const origin = new URL(page.url()).origin
+  await page.context().route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if ((url.protocol.startsWith('http') && url.origin !== origin) || !['HEAD', 'GET'].includes(request.method())) {
+      await route.abort()
+      throw new Error('Envoi inattendu pendant la simulation vers ' + url.hostname)
+    }
+    await route.continue()
+  })
   await page.getByRole('radio', { name: 'Virement bancaire' }).check()
   await page.locator('[name=privacy]').check()
   await page.getByRole('button', { name: 'Passer au paiement' }).click()
   const payment = page.locator('[data-checkout]')
   await payment.getByRole('button', { name: 'Simuler un virement accepté' }).click()
+  await expect(payment).toHaveAttribute('data-stage', 'declared')
   await expect(payment).toContainText('Virement simulé accepté.')
+  const send = payment.getByRole('button', { name: 'Envoyer le justificatif', exact: true })
+  await expect(send).toBeDisabled()
+  const file = payment.locator('input[type=file]')
+  await expect(file).toHaveCount(1)
+  const image = await payment.locator('header').screenshot({ animations: 'disabled' })
+  await file.setInputFiles({ name: 'exemple.png', mimeType: 'image/png', buffer: image })
+  await expect(send).toBeEnabled()
+  await expect(payment).toHaveAttribute('data-stage', 'declared')
+  await expect(payment.getByRole('button', { name: 'Voir la demande côté organisateur' })).toHaveCount(0)
+  await expect(payment).not.toContainText('Justificatif transmis')
+  await send.click()
+  await expect(payment).toHaveAttribute('data-stage', 'proof')
   await expect(payment).toContainText('en attente de confirmation')
-  await payment.getByRole('button', { name: 'Joindre ma preuve de paiement' }).click()
   await expect(payment.getByText('Justificatif transmis', { exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: /QR code/ })).toHaveCount(0)
   return payment

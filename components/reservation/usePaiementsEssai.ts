@@ -26,7 +26,9 @@ export default function usePaiementsEssai({ current, sessions, replace, message 
     const slot = current.current.find(item => item.id === session.id)
     const now = Date.now()
     if (!slot || slot.state !== 'open' || Date.parse(slot.starts_at) <= now) return 'closed'
-    if (!slot.payments?.includes(payment)) return 'invalid'
+    if (!slot.payments?.includes(payment) || form.getAll('workshop').length !== 1 || form.get('workshop') !== slot.id ||
+        form.getAll('payment').length !== 1 || form.get('payment') !== payment ||
+        form.get('minor') !== (slot.audience === 'enfants' ? 'yes' : 'no')) return 'invalid'
     const person = demoParticipant(form, payment)
     if (!person) return 'invalid'
     const prior = slot.bookings.find(entry => entry.id === person.id)

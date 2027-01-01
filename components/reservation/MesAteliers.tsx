@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ChevronDown, Pencil, Search } from 'lucide-react'
 import { confirmed } from '@/lib/demo-payment'
 import { brusselsDate } from '@/lib/calendar-dates'
-import { needsReview, type AdminWorkshop, type BookingActions, type DemoHistory, type Participant, type ManageSeries, type SeriesActions } from '@/lib/organiser'
+import { needsReview, submitted, type AdminWorkshop, type BookingActions, type DemoHistory, type Participant, type ManageSeries, type SeriesActions } from '@/lib/organiser'
 import { formatSession, paymentLabels, type Payment, type Workshop } from '@/lib/workshop-types'
 import { Inscrit } from './FicheSeance'
 import ModifierAtelier, { type Edition } from './ModifierAtelier'
@@ -213,11 +213,12 @@ export function ReservationsOrganisateur({ sessions, history = [], ...actions }:
   const matches = past ? [] : sessions.filter(slot => slot.bookings.length).sort((a, b) =>
     Number(upcoming(b)) - Number(upcoming(a)) || ordered(a, b)).flatMap(session => {
     const course = !search || searchCourse(session).includes(search)
-    const people = session.bookings.filter(person => matchesStatus(person, session.price_cents, filter) &&
+    const people = session.bookings.filter(person => submitted(person) && matchesStatus(person, session.price_cents, filter) &&
       (course || matchesPerson(person, search)))
     return people.length ? [{ session, people }] : []
   })
-  const archive = history.filter(entry => !search || searchCourse(entry.slot).includes(search) || matchesPerson(entry.person, search))
+  const archive = history.filter(entry => submitted(entry.person) &&
+    (!search || searchCourse(entry.slot).includes(search) || matchesPerson(entry.person, search)))
   const refunds = archive.filter(entry => entry.refund)
   const entries = filter === 'Remboursements' ? refunds : archive
   const count = past ? entries.length : matches.length

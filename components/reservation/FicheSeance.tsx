@@ -3,9 +3,9 @@
 import { useActionState } from 'react'
 import { ChevronDown, Users } from 'lucide-react'
 import { getEmailHref } from '@/data/site'
-import { confirmed } from '@/lib/demo-payment'
+import { canApproveTransfer, confirmed } from '@/lib/demo-payment'
 import { brusselsDate } from '@/lib/calendar-dates'
-import { needsReview, type AdminWorkshop, type BookingActions, type Participant, type SeriesActions } from '@/lib/organiser'
+import { needsReview, submitted, type AdminWorkshop, type BookingActions, type Participant, type SeriesActions } from '@/lib/organiser'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
 import PartageBillet from './PartageBillet'
 import VirementOrganisateur from './VirementOrganisateur'
@@ -41,7 +41,7 @@ const stageLabels = {
   checkout: 'Paiement en attente',
   failed: 'Échec du paiement',
   paypal_pending: 'En attente de PayPal',
-  declared: 'Virement déclaré',
+  declared: 'Justificatif à joindre',
   proof: 'Justificatif reçu',
   requested: 'Nouveau justificatif demandé',
   confirmed: 'Réservation confirmée',
@@ -67,7 +67,7 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
   const transfer = person.payment === 'virement'
   const { price } = formatSession(session)
   const ready = confirmed(person, session.price_cents)
-  const canRecord = !person.stage || (transfer && awaiting) || person.payment === 'sur_place'
+  const canRecord = !demoAct || canApproveTransfer(person) || person.payment === 'sur_place'
   const record = canRecord && person.payment && !person.paid && session.price_cents > 0 &&
     <details className={styles.validation}>
       <summary>{transfer ? 'Confirmer le virement' : 'Enregistrer le règlement'}</summary>
@@ -82,7 +82,7 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
     {person.phone && <a href={'tel:' + person.phone.replace(/[^+0-9]/g, '')}>{person.phone}</a>}
     <EtatPaiement person={person} price={session.price_cents} />
     {person.reference && <p>Référence · {person.reference}{person.stage && <> · {price}</>}</p>}
-    {demoAct && person.stage && transfer && awaiting
+    {demoAct && transfer && (awaiting || person.stage === 'requested')
       ? <VirementOrganisateur key={person.stage} workshop={session.id} person={person} price={price} act={demoAct}>
         {record}
       </VirementOrganisateur>
@@ -103,6 +103,7 @@ export default function FicheSeance(props: Props & SeriesActions) {
   const upcoming = Date.parse(session.starts_at) > Date.now()
   const { start, end, price } = formatSession(session)
   const count = session.bookings.length
+  const roster = session.bookings.filter(submitted)
   const held = session.bookings.filter(person => person.stage && person.stage !== 'confirmed').length
   const pending = session.bookings.filter(person => needsReview(person, session.price_cents)).length
   const state = !upcoming ? 'Débutée' : session.draft ? 'Brouillon' : session.closed ? 'Fermée' :
@@ -116,13 +117,13 @@ export default function FicheSeance(props: Props & SeriesActions) {
     <p>{price} la place · {held > 0 ? <>{count} place{count > 1 ? 's' : ''} sur {session.capacity}, dont {held} en attente</> : count
       ? count + (count > 1 ? ' inscrits sur ' : ' inscrit sur ') + session.capacity
       : 'Aucun inscrit · ' + session.capacity + (session.capacity > 1 ? ' places' : ' place')}</p>
-    {count > 0 && <details className={styles.roster}>
+    {roster.length > 0 && <details className={styles.roster}>
       <summary>
-        <span><Users size={18} aria-hidden="true" />Voir les inscrits ({count})</span>
+        <span><Users size={18} aria-hidden="true" />Voir les inscrits ({roster.length})</span>
         <ChevronDown size={18} aria-hidden="true" />
         {pending > 0 && <small>{pending} {pending > 1 ? 'règlements' : 'règlement'} à vérifier</small>}
       </summary>
-      <ul>{session.bookings.map(person => <Inscrit key={person.id} person={person} upcoming={upcoming} {...props} />)}</ul>
+      <ul>{roster.map(person => <Inscrit key={person.id} person={person} upcoming={upcoming} {...props} />)}</ul>
     </details>}
     {upcoming && <Commande manage={manage} session={session} operation={session.closed ? 'open' : 'close'}
       label={session.draft ? 'Publier la séance' : session.closed ? 'Rouvrir les inscriptions' : 'Fermer les inscriptions'} />}

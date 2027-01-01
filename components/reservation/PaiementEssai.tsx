@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Check, Clock3, Copy, ImagePlus, Landmark, Mail, MessageCircle, Paperclip, Wallet } from 'lucide-react'
-import { validProofImage, type DemoAct } from '@/lib/demo-payment'
+import { useEffect, useRef, useState } from 'react'
+import { Check, Clock3, Copy, Landmark, Mail, MessageCircle, Wallet } from 'lucide-react'
+import type { DemoAct } from '@/lib/demo-payment'
 import type { DemoSession } from '@/lib/demo-sessions'
 import type { Participant } from '@/lib/organiser'
 import { reference } from '@/lib/ticket'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
+import JustificatifEssai from './JustificatifEssai'
 import styles from './PaiementEssai.module.css'
 
 type Props = {
@@ -53,49 +54,6 @@ function Communication({ code, transfer }: { code: string; transfer: boolean }) 
   </div>
 }
 
-function Justificatif({ slot, person, act }: Pick<Props, 'slot' | 'person' | 'act'>) {
-  const [checking, setChecking] = useState(false)
-  const [error, setError] = useState('')
-  const active = useRef(true)
-  useEffect(() => {
-    active.current = true
-    return () => { active.current = false }
-  }, [])
-
-  async function select(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0]
-    event.currentTarget.value = ''
-    if (!file || checking) return
-    setChecking(true)
-    setError('')
-    try {
-      const valid = await validProofImage(file)
-      if (!active.current) return
-      if (!valid) setError('Choisissez une image JPEG ou PNG lisible de 3 Mo maximum.')
-      else act(slot.id, person.id, { type: 'upload', proof: { kind: 'image', file } })
-    } catch (error) {
-      console.warn('[PaiementEssai.tsx > select] Vérification de l’image impossible, type reçu', typeof error)
-      if (active.current) setError('Impossible de lire cette image. Vous pouvez utiliser le reçu fictif.')
-    } finally {
-      if (active.current) setChecking(false)
-    }
-  }
-
-  return <div className={styles.proof} aria-busy={checking}>
-    <button type="button" className={styles.main} disabled={checking}
-      onClick={() => act(slot.id, person.id, { type: 'upload', proof: { kind: 'sample' } })}>
-      <Paperclip aria-hidden="true" size={18} />Joindre ma preuve de paiement
-    </button>
-    <p>Un clic suffit pour joindre un reçu fictif.</p>
-    <label className={styles.text}>
-      <ImagePlus aria-hidden="true" size={17} />{checking ? 'Vérification…' : 'Choisir une image d’essai'}
-      <input className="sr-only" type="file" accept="image/png,image/jpeg" disabled={checking} onChange={select} />
-    </label>
-    <p>JPEG ou PNG, 3 Mo maximum. L’image reste sur cet appareil. Utilisez uniquement des données fictives.</p>
-    {error && <p role="alert">{error}</p>}
-  </div>
-}
-
 function Contact({ code }: { code: string }) {
   return <div className={styles.contact}>
     <details>
@@ -119,16 +77,30 @@ function SuiviVirement({ slot, person, act, review }: Props) {
   const deadline = person.reviewAt && new Date(person.reviewAt).toLocaleString('fr-BE', {
     day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels',
   })
+  const code = person.reference ?? reference(person.id)
   return <>
     <div className={styles.status} data-proof={sent} role="status">
       <strong>{requested ? 'Nouveau justificatif demandé' : sent ? 'Justificatif transmis' : 'Virement simulé accepté.'}</strong>
-      <p>{requested ? person.reason : 'Votre réservation est en attente de confirmation par l’organisateur.'}</p>
-      {!requested && <p>Vous recevrez votre QR code dès que l’atelier aura vérifié le paiement.</p>}
-      {deadline && <p className={styles.deadline}>Vérification prévue le {deadline}.</p>}
+      {sent ? <>
+        <p>Votre réservation est en attente de confirmation par l’organisateur.</p>
+        <p>Vous recevrez votre QR code dès que l’atelier aura vérifié le paiement.</p>
+        {deadline && <p className={styles.deadline}>Vérification prévue le {deadline}.</p>}
+      </> : <>
+        {requested && <p>{person.reason}</p>}
+        <p>{requested ? 'Joignez un nouveau fichier pour reprendre la vérification.' :
+          'Pour transmettre votre demande à l’atelier, joignez puis envoyez votre justificatif.'}</p>
+        {person.expiresAt && <Delai expiresAt={person.expiresAt} />}
+      </>}
     </div>
-    {!sent && <Justificatif slot={slot} person={person} act={act} />}
-    <button className={styles.secondary} type="button" onClick={() => review(person.id)}>Voir la demande côté organisateur</button>
-    <Contact code={person.reference ?? reference(person.id)} />
+    {sent ? <>
+      <button className={styles.secondary} type="button" onClick={() => review(person.id)}>Voir la demande côté organisateur</button>
+      <Contact code={code} />
+    </> : <>
+      <JustificatifEssai key={person.id} workshop={slot.id} registration={person.id}
+        code={code} price={formatSession(slot).price} act={act} />
+      {!requested && <button className={styles.text} type="button"
+        onClick={() => act(slot.id, person.id, { type: 'abandon' })}>Abandonner la demande</button>}
+    </>}
   </>
 }
 

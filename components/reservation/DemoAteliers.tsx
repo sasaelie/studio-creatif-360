@@ -66,6 +66,9 @@ export default function DemoAteliers({ today, organiser, simulation, paymentExam
     const example = new FormData()
     example.set('first', 'Camille')
     example.set('last', 'Exemple')
+    example.set('minor', 'no')
+    example.set('payment', 'virement')
+    example.set('workshop', slot.id)
     example.set('email', 'camille@example.test')
     example.set('request', crypto.randomUUID())
     example.set('privacy', 'yes')
@@ -199,7 +202,7 @@ export default function DemoAteliers({ today, organiser, simulation, paymentExam
           </select>
         </label>
       </div>
-      <p>Pour les prochaines demandes. Une fois le virement déclaré, la place reste retenue jusqu’à votre décision.</p>
+      <p>Pour les prochaines demandes. Le premier délai inclut l’envoi du justificatif. Une fois celui-ci transmis, la place reste retenue jusqu’à votre décision.</p>
     </details>}
     {organising ? <GestionAteliers today={today} sessions={sessions.map(slot => ({
       ...slot, closed: slot.state !== 'open', draft: slot.state === 'draft',

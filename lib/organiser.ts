@@ -33,7 +33,7 @@ export type DemoHistory = {
 }
 export type DemoEvent =
   | { type: 'transfer' | 'failure' | 'paypal-pending' | 'paypal-success' | 'paypal-refused' | 'abandon' | 'expire' }
-  | { type: 'upload'; proof: DemoProof }
+  | { type: 'upload'; proof: Extract<DemoProof, { kind: 'image' }> }
   | { type: 'change'; payment: Payment }
   | { type: 'request-proof' | 'reject'; reason: string }
 
@@ -67,6 +67,12 @@ export type SeriesActions = {
 }
 
 export function needsReview(person: Participant, price: number) {
-  if (person.stage) return person.stage === 'declared' || person.stage === 'proof' || person.stage === 'requested'
+  if (person.stage) return person.stage === 'proof' && Boolean(person.proof)
   return price > 0 && !person.paid && (person.payment === 'virement' || person.payment === 'paypal')
+}
+
+// Une demande de virement inachevée occupe une place, sans transmettre de fiche.
+export function submitted(person: Participant) {
+  return person.payment !== 'virement' || !person.stage || person.stage === 'proof' ||
+    person.stage === 'requested' || person.stage === 'confirmed'
 }

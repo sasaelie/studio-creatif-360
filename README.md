@@ -92,18 +92,29 @@ inscriptions fictives jusqu’au rechargement de la page. Ouvrir
 `/reservation?vue=paiement` pour simuler un virement sur la dernière place.
 
 - Le règlement sur place confirme directement la réservation. PayPal attend le
-  résultat simulé du prestataire. Un virement déclaré reste à vérifier par l’équipe.
-- L’organisateur peut régler le délai avant paiement (15 min par défaut) et le
-  délai indicatif de vérification bancaire (48 h). Un virement déclaré garde sa
-  place jusqu’à la décision de l’équipe, même si ce délai est dépassé.
-- Joindre un reçu fictif ou une image de test JPEG ou PNG de 3 Mo maximum.
-  Elle reste en mémoire dans la page jusqu’à la décision ou au remplacement.
-  WhatsApp et e-mail montrent uniquement un aperçu du message.
+  résultat simulé du prestataire. Pour un virement, choisir une image fictive,
+  contrôler l’aperçu puis cliquer sur « Envoyer le justificatif ». Télécharger
+  l’exemple ne joint aucun fichier. Ne jamais utiliser un document bancaire réel.
+- Avant cet envoi, seule la place est retenue. L’organisateur ne voit ni la
+  fiche ni les coordonnées. Le délai réglable de 15 minutes inclut le dépôt.
+  Une fois la preuve envoyée, la place reste retenue jusqu’à la décision de
+  l’équipe, même après le délai indicatif de vérification bancaire (48 h).
+- Une seule image fixe JPEG ou PNG de 3 Mo maximum (3 145 728 octets),
+  25 mégapixels et 8 192 pixels par côté maximum. Vérifier extension, type,
+  structure, dimensions et décodage. La copie réencodée, sans nom ni métadonnées
+  d’origine, reste dans la page jusqu’à la décision ou à la demande de remplacement.
+  WhatsApp et e-mail montrent uniquement un aperçu du message après envoi.
 - Dans « Réservations », filtrer les virements, examiner le justificatif et
   vérifier le crédit avant de confirmer. L’envoi et le paiement sont simulés.
   Le QR ouvre les détails dans le même navigateur tant que l’essai reste ouvert.
   L’annulation libère la place, invalide ce lien et signale les paiements à
   examiner dans l’historique. Aucun remboursement automatique.
+
+Il n’existe aucun dépôt de justificatif sur le serveur. Les contrôles d’image
+restent locaux à la simulation. Avant une ouverture réelle, le serveur devra
+refaire ces contrôles, limiter la taille et la fréquence des requêtes, vérifier
+les droits sur chaque réservation et gérer le stockage privé et la suppression.
+Une image recevable ne prouve jamais le crédit bancaire.
 
 Cet essai ne donne aucun droit dans `/admin`. Utiliser des données fictives.
 Utiliser `STUDIO_DEMO=1` en local pour l’essai, ou `STUDIO_DEMO=0` sur un aperçu
