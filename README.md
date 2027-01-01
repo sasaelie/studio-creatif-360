@@ -92,13 +92,19 @@ inscriptions fictives jusqu’au rechargement de la page. Ouvrir
 `/reservation?vue=paiement` pour simuler un virement sur la dernière place.
 
 - Le règlement sur place confirme directement la réservation. PayPal attend le
-  résultat simulé du prestataire. Pour un virement, choisir une image fictive,
-  contrôler l’aperçu puis cliquer sur « Envoyer le justificatif ». Télécharger
+  résultat simulé du prestataire. Le participant effectue un virement instantané
+  ou classique dans sa propre application bancaire. Le site affiche le bénéficiaire,
+  le montant, l’IBAN et la communication. Il ne reçoit aucune réponse de la banque.
+  Dans l’essai, utiliser uniquement les coordonnées fictives, sans effectuer de
+  virement. Choisir une image fictive, contrôler l’aperçu puis cliquer sur
+  « Envoyer le justificatif » dès que l’ordre est donné. Télécharger
   l’exemple ne joint aucun fichier. Ne jamais utiliser un document bancaire réel.
 - Avant cet envoi, seule la place est retenue. L’organisateur ne voit ni la
   fiche ni les coordonnées. Le délai réglable de 15 minutes inclut le dépôt.
   Une fois la preuve envoyée, la place reste retenue jusqu’à la décision de
-  l’équipe, même après le délai indicatif de vérification bancaire (48 h).
+  l’équipe. Le rappel interne (48 h par défaut) ne libère aucune place.
+  Un virement qui prend trois jours se confirme dès que le compte est crédité et
+  que l’organisateur le valide. Le dépôt seul ne déclenche aucun QR code.
 - Une seule image fixe JPEG ou PNG de 3 Mo maximum (3 145 728 octets),
   25 mégapixels et 8 192 pixels par côté maximum. Vérifier extension, type,
   structure, dimensions et décodage. La copie réencodée, sans nom ni métadonnées

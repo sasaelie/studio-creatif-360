@@ -60,7 +60,8 @@ function Echeance({ deadline }: { deadline: number }) {
   const date = new Date(deadline)
   const formatted = date.toLocaleString('fr-BE', { timeZone: 'Europe/Brussels', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
   return <p className={styles.due} data-late={late}>
-    {late ? 'Vérification en retard depuis le ' : 'À vérifier d’ici le '}{formatted}.
+    {late ? 'Rappel du ' : 'Rappel de vérification le '}{formatted}.
+    {late && ' Vérifiez si le virement est arrivé. La place reste retenue.'}
   </p>
 }
 

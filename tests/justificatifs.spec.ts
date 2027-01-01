@@ -11,7 +11,7 @@ const slot: Workshop = {
 const person: Participant = {
   id: '45a7c944-6e77-46f2-a4f5-c86d0d0537de', first_name: 'Lou', last_name: 'Exemple',
   email: 'lou@example.test', guardian: null, phone: '', payment: 'virement', paid: false,
-  simulated: true, stage: 'declared', expiresAt: 60_000,
+  simulated: true, stage: 'checkout', expiresAt: 60_000,
 }
 
 test('sans justificatif vérifié, aucun envoi, règlement ou QR pour la demande', () => {
@@ -19,7 +19,7 @@ test('sans justificatif vérifié, aucun envoi, règlement ou QR pour la demande
   expect(submitted(person)).toBe(false)
   for (const proof of [undefined, { kind: 'sample' }, { kind: 'image', file }] as const) {
     const upload = { type: 'upload', proof } as Operation
-    for (const stage of ['declared', 'requested', 'proof'] as const) {
+    for (const stage of ['checkout', 'requested', 'proof'] as const) {
       const current = { ...person, stage, proof }
       expect(canApproveTransfer(current)).toBe(false)
       expect(confirmed(current, slot.price_cents)).toBe(false)

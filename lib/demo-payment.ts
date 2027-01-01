@@ -31,30 +31,27 @@ type Result = { person: Participant } | { status: DemoHistory['status']; reason:
 
 // Une action tardive ou répétée ne peut ni recréer une demande ni libérer deux fois sa place.
 export function transition(person: Participant, slot: Workshop, event: Operation, limits: TimeLimits, now: number): Result | null {
-  const checkout = person.stage === 'checkout' || person.stage === 'failed'
+  const checkout = person.stage === 'checkout'
   const transfer = person.payment === 'virement' && !person.paid && slot.price_cents > 0
-  const attaching = transfer && person.stage === 'declared'
   const paypal = person.payment === 'paypal' && (checkout || person.stage === 'paypal_pending')
-  if ((checkout || attaching) && person.expiresAt && (now >= person.expiresAt || event.type === 'expire')) {
-    return { status: 'expired', reason: 'Le délai de paiement est écoulé. La place a été libérée.' }
+  if (checkout && person.expiresAt && (now >= person.expiresAt || event.type === 'expire')) {
+    return { status: 'expired', reason: 'Le délai de paiement est écoulé. La place a été libérée.' +
+      (transfer ? ' Si vous avez déjà effectué le virement, contactez l’atelier avec la référence ' + person.reference +
+        ' et votre justificatif. Ne payez pas une deuxième fois.' : '') }
   }
   switch (event.type) {
     case 'release':
       return { status: 'cancelled', reason: 'Réservation annulée. La place a été libérée.' }
     case 'abandon':
-      if (!checkout && !attaching && person.stage !== 'paypal_pending') return null
+      if (!checkout && person.stage !== 'paypal_pending') return null
       return { status: 'abandoned', reason: 'Paiement abandonné. La place a été libérée.' }
     case 'change':
       if (!checkout || !slot.payments?.includes(event.payment) || event.payment === person.payment) return null
       return { person: event.payment === 'sur_place' ? confirm({ ...person, payment: event.payment }, false) :
         { ...person, payment: event.payment, stage: 'checkout' } }
-    case 'failure':
-      return checkout && person.payment === 'virement' ? { person: { ...person, stage: 'failed' } } : null
-    case 'transfer':
-      if (!checkout || !transfer) return null
-      return { person: { ...person, stage: 'declared' } }
     case 'upload':
-      if (!transfer || (!attaching && person.stage !== 'requested') || !isPreparedProof(event.proof, person.id)) return null
+      // L’ordre de virement se fait hors du site. Seule la réception des fonds validée par l’équipe confirme la place.
+      if (!transfer || (!checkout && person.stage !== 'requested') || !isPreparedProof(event.proof, person.id)) return null
       return { person: { ...person, stage: 'proof', proof: event.proof, reason: undefined,
         expiresAt: undefined, reviewAt: now + limits.reviewHours * 3_600_000 } }
     case 'request-proof':

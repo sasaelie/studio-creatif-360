@@ -1,7 +1,7 @@
 import type { Payment, Workshop } from './workshop-types'
 
 export type DemoProof = { kind: 'sample' } | { kind: 'image'; file: File }
-export type DemoStage = 'checkout' | 'failed' | 'paypal_pending' | 'declared' | 'proof' | 'requested' | 'confirmed'
+export type DemoStage = 'checkout' | 'paypal_pending' | 'proof' | 'requested' | 'confirmed'
 
 export interface Participant {
   id: string
@@ -32,7 +32,7 @@ export type DemoHistory = {
   removedSeries?: boolean
 }
 export type DemoEvent =
-  | { type: 'transfer' | 'failure' | 'paypal-pending' | 'paypal-success' | 'paypal-refused' | 'abandon' | 'expire' }
+  | { type: 'paypal-pending' | 'paypal-success' | 'paypal-refused' | 'abandon' | 'expire' }
   | { type: 'upload'; proof: Extract<DemoProof, { kind: 'image' }> }
   | { type: 'change'; payment: Payment }
   | { type: 'request-proof' | 'reject'; reason: string }

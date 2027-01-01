@@ -39,9 +39,7 @@ function Commande({ session, manage, operation, label, person }: Pick<Props, 'ma
 
 const stageLabels = {
   checkout: 'Paiement en attente',
-  failed: 'Échec du paiement',
   paypal_pending: 'En attente de PayPal',
-  declared: 'Justificatif à joindre',
   proof: 'Justificatif reçu',
   requested: 'Nouveau justificatif demandé',
   confirmed: 'Réservation confirmée',
@@ -72,7 +70,7 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
     <details className={styles.validation}>
       <summary>{transfer ? 'Confirmer le virement' : 'Enregistrer le règlement'}</summary>
       <p>Montant attendu pour {person.first_name} · {price}</p>
-      {transfer && <p>Vérifiez le crédit sur le compte de l’ASBL avant de valider.</p>}
+      {transfer && <p>Vérifiez que le montant est arrivé sur le compte de l’ASBL. Si le virement est en cours, la place reste retenue.</p>}
       <Commande person={person} session={session} manage={manage} operation="paid" label="Confirmer le paiement" />
     </details>
   return <li className={styles.person} data-registration={person.id}>

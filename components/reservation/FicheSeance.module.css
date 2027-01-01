@@ -73,7 +73,7 @@
 }
 .status[data-stage=proof] { background: #e5f1ff; color: #24537a; }
 .status[data-stage=confirmed] { background: #def1e7; color: #1b5441; }
-.status:is([data-stage=failed], [data-stage=refused], [data-stage=paypal-refused]) { background: #fce4e9; color: #872038; }
+.status:is([data-stage=refused], [data-stage=paypal-refused]) { background: #fce4e9; color: #872038; }
 .status:is([data-stage=abandoned], [data-stage=expired], [data-stage=cancelled]) { background: #efeff1; color: #4f4a54; }
 .person .payment { font-weight: 600; }
 .person .payment[data-review=true] { color: #7d4117; }

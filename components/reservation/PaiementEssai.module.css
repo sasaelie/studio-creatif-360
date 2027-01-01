@@ -51,18 +51,42 @@
 .header > span:last-child, .reference { font-size: .92rem; color: #574e60; }
 .content { padding: var(--pad); gap: .9rem; }
 .content p, .content blockquote { margin: 0; font-size: .98rem; line-height: 1.48; }
-.content .communication {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 .75rem;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: .65rem;
-  border-bottom: 1px dashed #69416a42;
+.bank { display: grid; min-width: 0; gap: .45rem; }
+.bank h4 {
+  margin: 0;
+  color: #382937;
+  font: 510 clamp(1.12rem, 5cqi, 1.3rem)/1.25 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.025em;
 }
-.communication > div { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .75rem; }
-.communication strong { color: var(--wine); user-select: all; }
-.communication p { flex-basis: 100%; }
+.account {
+  margin-top: .2rem;
+  padding: .8rem 1rem .35rem;
+  background: #edf6f3;
+  color: var(--pine);
+  border-radius: 1.15rem;
+}
+.account > p { font-size: .9rem; font-weight: 580; }
+.copyField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: .3rem;
+  padding-block: .45rem;
+}
+.copyField + .copyField { border-top: 1px dashed #28675c40; }
+.copyField span { color: #51495b; font-size: .9rem; }
+.copyField strong { display: block; color: #312937; user-select: all; -webkit-user-select: all; font-weight: 630; }
+.copyField button {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  color: var(--pine);
+}
+.copyField button:hover, .copyField button:focus-visible { background: #fff9; }
+.copyField button[data-copied=true] { color: #155346; background: #d3ebe1; }
+.copyField > span { grid-column: 1 / -1; }
 .text, .panel summary {
   min-height: 2.8rem;
   padding: .38rem 0;
@@ -84,7 +108,7 @@
 .panel .error { margin: 0; background: #f9e3eb; color: #852443; }
 .status > strong { font-size: 1.06rem; }
 .status p { margin-top: .3rem; color: #473b43; }
-.panel .deadline, .hold p, .proof p, .contact p { font-size: .9rem; }
+.hold p, .proof p, .contact p { font-size: .9rem; }
 .choices, .proof { gap: .72rem; }
 .main, .secondary { composes: action from '../ui/ActionLink.module.css'; }
 .content .main { background-color: #dbefe9; }

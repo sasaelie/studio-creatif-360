@@ -31,6 +31,7 @@ async function checkout(page: Page, method: 'PayPal' | 'Virement bancaire') {
   await expect(payment).toHaveAttribute('data-stage', 'checkout')
   await expect(payment).toContainText(reference)
   await expect(payment).toContainText(/30\s*€/)
+  if (method === 'Virement bancaire') await transferInstructions(payment)
   await expect(day).toBeDisabled()
   await expect(day).toHaveAccessibleName(/Complet/)
   await noTicket(demo)
@@ -46,13 +47,12 @@ async function reservations(demo: Locator) {
 }
 
 async function directTransfer(page: Page) {
-  await page.clock.install()
+  // Même un dimanche, la séance du mercredi suivant reste à venir après 73 heures.
+  await page.clock.install({ time: new Date(brusselsDate(new Date()) + 'T00:00:00Z') })
   await page.goto('/reservation?vue=paiement')
   const demo = page.locator('[data-demo]')
   const payment = demo.locator('[data-checkout]')
-  await expect(payment).toHaveAttribute('data-stage', 'checkout')
-  await expect(payment).toHaveAttribute('data-method', 'virement')
-  await expect(payment.getByRole('timer')).toBeVisible()
+  await transferInstructions(payment)
   const reference = await payment.getByText(/^SC-[A-F0-9]{8}$/).innerText()
   const date = brusselsDate((await payment.locator('time').getAttribute('datetime'))!)
   const day = demo.locator('[data-date="' + date + '"]')
@@ -70,7 +70,7 @@ async function doubleClick(control: Locator) {
   })
 }
 
-type ProofStage = 'declared' | 'requested'
+type ProofStage = 'checkout' | 'requested'
 
 async function unsent(payment: Locator, stage: ProofStage) {
   await expect(payment).toHaveAttribute('data-stage', stage)
@@ -80,10 +80,17 @@ async function unsent(payment: Locator, stage: ProofStage) {
   await expect(button(payment, 'Joindre ma preuve de paiement')).toHaveCount(0)
 }
 
-async function declare(payment: Locator) {
-  await button(payment, 'Simuler un virement accepté').click()
-  await unsent(payment, 'declared')
-  await expect(payment.getByRole('status').filter({ hasText: 'Virement simulé accepté.' })).toBeVisible()
+async function transferInstructions(payment: Locator) {
+  await unsent(payment, 'checkout')
+  await expect(payment).toHaveAttribute('data-method', 'virement')
+  await expect(payment.getByRole('timer')).toBeVisible()
+  await expect(payment).toContainText('StudioCreatif360 ASBL')
+  await expect(payment).toContainText('BE00 0000 0000 0000')
+  await expect(payment).toContainText(/30\s*€/)
+  await expect(payment).toContainText('Communication')
+  await expect(button(payment, 'Copier l’IBAN')).toBeVisible()
+  await expect(button(payment, 'Copier la communication')).toBeVisible()
+  await expect(payment.getByRole('button', { name: /Simuler un virement|Simuler un échec/ })).toHaveCount(0)
   await expect(button(payment, 'Envoyer le justificatif')).toBeDisabled()
 }
 
@@ -107,6 +114,8 @@ async function sendProof(payment: Locator, stage: ProofStage) {
   await doubleClick(send)
   await expect(payment).toHaveAttribute('data-stage', 'proof')
   await expect(payment.getByText('Justificatif transmis', { exact: true })).toHaveCount(1)
+  await expect(payment).toContainText('Votre réservation est en attente de confirmation par l’organisateur.')
+  await expect(payment.getByRole('timer')).toHaveCount(0)
   await expect(button(payment, 'Voir la demande côté organisateur')).toBeVisible()
   await expect(send).toHaveCount(0)
 }
@@ -155,14 +164,13 @@ if (process.env.STUDIO_DEMO === '1') {
 
   test('un virement sans justificatif envoyé reste invisible à l’organisateur et expire après 15 minutes', async ({ page }) => {
     const { demo, payment, day, reference } = await directTransfer(page)
-    await declare(payment)
     await page.clock.fastForward(14 * 60_000)
-    await chooseProof(payment, 'declared', await exampleProof(payment))
+    await chooseProof(payment, 'checkout', await exampleProof(payment))
     await expect(day).toBeDisabled()
     await noTicket(demo)
     await noTransferRecord(demo, reference)
     await button(demo, 'Participants').click()
-    await unsent(payment, 'declared')
+    await unsent(payment, 'checkout')
     await page.clock.fastForward(2 * 60_000)
     await expect(payment).toHaveCount(0)
     await expect(day).toHaveAccessibleName(/Dernière place/)
@@ -171,11 +179,15 @@ if (process.env.STUDIO_DEMO === '1') {
     await noTransferRecord(demo, reference)
   })
 
-  test('lien direct avec justificatif envoyé, place retenue après 16 minutes jusqu’au contrôle du paiement', async ({ page }) => {
+  test('après envoi du justificatif, la place reste retenue au-delà de 72 heures jusqu’au contrôle du paiement', async ({ page }) => {
     const { demo, payment, day, reference } = await directTransfer(page)
-    await declare(payment)
-    await sendProof(payment, 'declared')
+    await sendProof(payment, 'checkout')
     await page.clock.fastForward(16 * 60_000)
+    await expect(payment).toHaveAttribute('data-stage', 'proof')
+    await expect(day).toBeDisabled()
+    await noTicket(demo)
+    await page.clock.fastForward(73 * 3_600_000)
+    await expect(payment).toHaveAttribute('data-stage', 'proof')
     await expect(payment).toContainText('Votre réservation est en attente de confirmation par l’organisateur.')
     await expect(payment).toContainText(reference)
     await expect(day).toBeDisabled()
@@ -252,10 +264,8 @@ if (process.env.STUDIO_DEMO === '1') {
     })
   }
 
-  test('après un échec, passer au règlement sur place conserve la demande et confirme la place', async ({ page }) => {
+  test('passer du virement au règlement sur place conserve la demande et confirme la place', async ({ page }) => {
     const { payment, day, demo, registration, reference } = await checkout(page, 'Virement bancaire')
-    await button(payment, 'Simuler un échec').click()
-    await expect(payment.getByRole('alert')).toContainText('Le virement a échoué')
     await payment.getByText('Changer de moyen de paiement').click()
     await button(payment, 'Confirmer sur place').click()
     await expect(demo.getByRole('link', { name: 'Ouvrir ma réservation' })).toHaveCount(1)
@@ -269,13 +279,12 @@ if (process.env.STUDIO_DEMO === '1') {
 
   test('retirer le justificatif ou choisir un fichier invalide bloque tout envoi', async ({ page }) => {
     const { payment, demo } = await checkout(page, 'Virement bancaire')
-    await declare(payment)
     const image = await exampleProof(payment)
     const send = button(payment, 'Envoyer le justificatif')
-    await chooseProof(payment, 'declared', image)
+    await chooseProof(payment, 'checkout', image)
     await button(payment, 'Retirer le fichier').click()
     await expect(send).toBeDisabled()
-    await unsent(payment, 'declared')
+    await unsent(payment, 'checkout')
     const invalid = [
       { ...image, name: 'document.pdf', mimeType: 'application/pdf' },
       { ...image, name: 'incohérent.jpg', mimeType: 'image/jpeg' },
@@ -285,27 +294,39 @@ if (process.env.STUDIO_DEMO === '1') {
     ]
     for (const file of invalid) {
       await test.step(file.name, async () => {
-        await chooseProof(payment, 'declared', image)
+        await chooseProof(payment, 'checkout', image)
         await payment.locator('input[type=file]').setInputFiles(file)
         await expect(payment.getByRole('alert')).toBeVisible()
         await expect(send).toBeDisabled()
-        await unsent(payment, 'declared')
+        await unsent(payment, 'checkout')
         await noTicket(demo)
       })
     }
-    await sendProof(payment, 'declared')
+    await sendProof(payment, 'checkout')
     await noTicket(demo)
   })
 
-  test('virement en échec, nouvelle preuve demandée et refus motivé sur la même référence', async ({ page }) => {
+  test('au retour de l’application bancaire, justificatif, remplacement et refus gardent la même référence', async ({ page }) => {
     const { payment, day, demo, registration, reference } = await checkout(page, 'Virement bancaire')
-    await button(payment, 'Simuler un échec').click()
-    await expect(payment).toHaveAttribute('data-stage', 'failed')
+    // Intercepter la copie localement et représenter l’application bancaire par un onglet vide.
+    const copies = await page.evaluateHandle(() => {
+      const values: string[] = []
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (value: string) => { values.push(value) } },
+      })
+      return values
+    })
+    await button(payment, 'Copier l’IBAN').click()
+    await button(payment, 'Copier la communication').click()
+    await expect.poll(() => copies.jsonValue()).toEqual([expect.stringMatching(/^BE00(?:\s?0000){3}$/), reference])
+    const bank = await page.context().newPage()
+    await bank.bringToFront()
+    await page.bringToFront()
+    await bank.close()
+    await unsent(payment, 'checkout')
     await expect(payment).toContainText(reference)
     await noTicket(demo)
-    await declare(payment)
-    await expect(payment).toContainText(reference)
-    await sendProof(payment, 'declared')
+    await sendProof(payment, 'checkout')
     for (const channel of ['WhatsApp', 'e-mail']) {
       const contact = payment.locator('details').filter({ hasText: channel })
       await contact.locator('summary').click()
@@ -318,6 +339,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await button(demo, 'Virements à vérifier').click()
     await demo.locator('[type=search]').fill(reference)
     await expect(registration).toContainText('Camille Dupré')
+    await expect(registration).toContainText('Virement bancaire · À vérifier')
     await button(registration, 'Voir le justificatif').click()
     await expect(registration.locator('[data-proof="image"] img')).toBeVisible()
     await expect(registration).toContainText(reference)

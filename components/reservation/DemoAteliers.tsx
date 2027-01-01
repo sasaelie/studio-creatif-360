@@ -191,18 +191,18 @@ export default function DemoAteliers({ today, organiser, simulation, paymentExam
     {organising && <details className={styles.limits}>
       <summary>Délais de la simulation</summary>
       <div>
-        <label>Avant paiement
+        <label>Pour payer et joindre la preuve
           <select value={limits.holdMinutes} onChange={event => setLimits({ ...limits, holdMinutes: Number(event.target.value) })}>
             {[1, 5, 15, 30].map(minutes => <option key={minutes} value={minutes}>{minutes} min</option>)}
           </select>
         </label>
-        <label>Vérification bancaire
+        <label>Rappel de vérification
           <select value={limits.reviewHours} onChange={event => setLimits({ ...limits, reviewHours: Number(event.target.value) })}>
             {[1, 24, 48, 72].map(hours => <option key={hours} value={hours}>{hours} h</option>)}
           </select>
         </label>
       </div>
-      <p>Pour les prochaines demandes. Le premier délai inclut l’envoi du justificatif. Une fois celui-ci transmis, la place reste retenue jusqu’à votre décision.</p>
+      <p>Pour les prochaines demandes. Après envoi du justificatif, la place reste retenue jusqu’à votre décision, même si le virement prend plusieurs jours.</p>
     </details>}
     {organising ? <GestionAteliers today={today} sessions={sessions.map(slot => ({
       ...slot, closed: slot.state !== 'open', draft: slot.state === 'draft',
