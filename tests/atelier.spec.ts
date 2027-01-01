@@ -205,7 +205,9 @@ test.describe('Ateliers privés', () => {
     const main = page.getByRole('main')
     const story = main.getByRole('article')
     await expect(story).toBeVisible()
-    await expect(story.locator('figure img').first()).toHaveAttribute('alt', /.+/)
+    await expect(story.locator('img[src*="atelier.svg"]')).toHaveCount(0)
+    await expect(story.locator('figure:empty, figure img:not([alt]), figure img[alt=""]')).toHaveCount(0)
+    await expect(story.locator('section h2')).toHaveText(['Une place à notre table', 'De la coupe à l’essayage'])
     const group = main.getByRole('group', { name: 'Découvrir un modèle de couture' })
     await expect(main.locator('article + section fieldset')).toBeVisible()
     expect(await story.evaluate(node => node.getBoundingClientRect().bottom <=

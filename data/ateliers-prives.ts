@@ -15,10 +15,6 @@ export const recit: readonly Passage[] = [
       'Vous pourrez venir en solo, avec votre enfant ou entre amis. À votre arrivée, on prendra le temps de faire connaissance autour du modèle que vous aurez choisi.',
       'Vous hésitez à donner le premier coup de ciseaux ? On les pose. On reprend le tracé ensemble, et vous coupez quand vous vous sentez à l’aise.',
     ],
-    visuel: {
-      src: '/atelier/atelier.svg',
-      alt: 'Une enfant et une adulte dessinent une fleur à côté d’un coupon de tissu rose.',
-    },
   },
   {
     titre: 'De la coupe',
