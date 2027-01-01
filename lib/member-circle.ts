@@ -58,7 +58,7 @@ export async function circlePhoto(team: boolean, id: string) {
     'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
     'Cross-Origin-Resource-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer',
   }
-  const bytes = validRequest(id) && await openPhoto(await circleRpc(await circleClient(team), 'photo', { p_id: id }))
+  const bytes = validRequest(id) && await openPhoto(await circleRpc(await circleClient(team), 'photo', { p_id: id, p_team: team }))
   if (!bytes) return new Response(null, { status: 404, headers })
   return new Response(new Uint8Array(bytes), { headers: { ...headers, 'Content-Type': 'image/jpeg' } })
 }

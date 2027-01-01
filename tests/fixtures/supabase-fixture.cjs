@@ -18,8 +18,6 @@ const signingKey = randomBytes(32)
 const sessions = new Map()
 let inviteUsed = false
 let memberUsed = false
-let memberProfile = null
-const entries = []
 const workshops = ['adultes', 'enfants'].map((audience, i) => ({
   id: randomUUID(), title: 'Création en tissu', starts_at: new Date(Date.now() + (3+i)*86400000).toISOString(),
   minutes: 120, audience, remaining: 5, capacity: 5, price_cents: 2000, payments: ['sur_place'],
@@ -36,11 +34,19 @@ function identity(email) {
   }
 }
 
+// Cet élève conserve sa réservation quel que soit l’ordre des autres parcours.
+const pupil = {
+  user: identity('eleve@example.test'), password: 'eleve-du-simulateur', admin: false,
+  profile: { first: 'Lina', last: 'Exemple' },
+  bookings: [{ ...workshops[0], payment: 'sur_place', paid: false, request: randomUUID(), first: 'Lina' }],
+}
+
 // Une identité vérifiée chez le fournisseur n’accorde pas à elle seule les droits du Studio.
 const accounts = [
   { user: identity(adminEmails[0]), password: config.STUDIO_TEST_ADMIN_PASSWORD, admin: true },
   { user: identity('admin2@example.test'), password: 'deuxieme-atelier-local', admin: true },
   { user: identity('visiteur@example.test'), password: 'visiteur-local', admin: false },
+  pupil,
 ]
 
 function openSession(account) {
@@ -77,6 +83,12 @@ async function serve(request, response) {
   if (path === '/health' && request.method === 'GET') return json(response, 200, { fixture: 'studio-admin-supabase' })
   if (request.headers.apikey !== config.STUDIO_SUPABASE_PUBLISHABLE_KEY) {
     return json(response, 401, { message: 'Clé locale requise.' })
+  }
+  if (path === '/test/expire-pupil' && request.method === 'POST') {
+    for (const session of sessions.values()) {
+      if (session.account === pupil) session.exp = 0
+    }
+    return json(response, 204)
   }
   const token = (request.headers.authorization || '').replace(/^Bearer /, '')
   const session = sessions.get(token)
@@ -120,27 +132,35 @@ async function serve(request, response) {
     return json(response, 200, admin)
   }
   if (path === '/rest/v1/rpc/studio_message_unread') return json(response, 200, 0)
+  if (!current && path === '/rest/v1/rpc/studio_member_profile') return json(response, 401, { message: 'Session expirée.' })
   if (path === '/rest/v1/rpc/studio_workshops') return json(response, 200, workshops)
   if (['studio_bank_enabled','studio_paypal_enabled'].includes(path.split('/').pop())) return json(response,200,false)
   if (path === '/rest/v1/rpc/studio_ticket') {
     const { p_request } = await body(request)
-    return json(response,200, entries.find(entry => entry.request === p_request) ?? null)
+    const ticket = accounts.flatMap(account => account.bookings ?? []).find(entry => entry.request === p_request)
+    return json(response, 200, ticket ?? null)
   }
-  if (current === accounts[2] && path.startsWith('/rest/v1/rpc/')) {
+  if (current && path.startsWith('/rest/v1/rpc/')) {
     const params = await body(request)
     if (params.p_scope !== 'preview') return json(response, 403, {})
-    if (path.endsWith('/studio_member_profile')) return json(response,200,memberProfile)
+    if (path.endsWith('/studio_member_profile')) {
+      const { id, email } = current.user
+      return json(response, 200, current.profile ? { ...current.profile, id, email } : null)
+    }
     if (path.endsWith('/studio_save_member')) {
-      memberProfile = { first: params.p_first, last: params.p_last, id: current.user.id, email: current.user.email }
-      return json(response,200,true)
+      const creating = current.profile === undefined
+      if (params.p_adult !== creating) return json(response, 200, false)
+      current.profile = { first: params.p_first, last: params.p_last }
+      return json(response, 200, true)
     }
     if (path.endsWith('/studio_reserve_with_payment')) {
       const session = workshops.find(slot => slot.id === params.p_id)
       if (!session || params.p_email !== current.user.email) return json(response,200,'invalid')
-      entries.push({ ...session, payment: params.p_payment, paid: false, request: params.p_request, first: params.p_first })
+      current.bookings ??= []
+      current.bookings.push({ ...session, payment: params.p_payment, paid: false, request: params.p_request, first: params.p_first })
       return json(response,200,'booked')
     }
-    if (path.endsWith('/studio_member_bookings')) return json(response,200,entries)
+    if (path.endsWith('/studio_member_bookings')) return json(response, 200, current.bookings ?? [])
   }
   if (path === '/rest/v1/studio_contact_settings') {
     const scope = url.searchParams.get('scope')?.replace(/^eq\./, '')

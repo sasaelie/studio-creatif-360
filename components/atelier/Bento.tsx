@@ -17,7 +17,7 @@ export default function Bento() {
   const cadre = useRef<HTMLElement>(null)
   useBentoMotion(cadre)
   return <nav id="activites" ref={cadre} className={styles.bento} aria-label="Ateliers et ressources">
-    <Link id="couture" data-bento="ateliers" href="/ateliers" className={styles.couture}>
+    <Link id="couture" data-bento="ateliers" href="/ateliers" prefetch className={styles.couture}>
       <div className={styles.coupon}>
         <div className={styles.offre}>
           <div>
@@ -41,7 +41,7 @@ export default function Bento() {
         <div className={styles.motif}><Machine /></div>
       </div>
     </Link>
-    <Link id="reserver" data-bento="reservation" href="/reservation" className={styles.agenda}>
+    <Link id="reserver" data-bento="reservation" href="/reservation" prefetch={false} className={styles.agenda}>
       <div className={styles.coupon}>
         <div className={styles.motif}><Calendrier /></div>
         <h2>Réserver</h2>

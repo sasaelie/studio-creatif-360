@@ -35,14 +35,18 @@ test('les pages publiques restent lisibles et partageables sans JavaScript', asy
       expect(image.origin).toBe(site.origin)
       images.add(image.pathname)
       const links = await page.locator('a[href^="/"]:not([download])').evaluateAll(items => items.map(el => (el as HTMLAnchorElement).pathname))
-      for (const path of links) expect(paths.has(path), url.pathname + ' vers ' + path).toBe(true)
+      expect(links).toContain('/espace')
+      expect(links).not.toContain('/admin')
+      for (const path of links) {
+        if (path !== '/espace') expect(paths.has(path), url.pathname + ' vers ' + path).toBe(true)
+      }
     }
     for (const path of Array.from(images)) {
       const response = await request.get(path)
       expect(response.status(), path).toBe(200)
       expect(response.headers()['content-type']).toMatch(/^image\//)
     }
-    for (const path of ['/admin', '/essai-tissu']) {
+    for (const path of ['/espace', '/admin', '/essai-tissu']) {
       expect(paths.has(path)).toBe(false)
       await page.goto(path)
       await expect(page.locator('meta[name=robots][content*=noindex]')).toHaveCount(1)

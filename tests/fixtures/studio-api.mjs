@@ -297,6 +297,7 @@ async function serve(request, response) {
   }
   if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
   if (params.p_scope !== 'preview') return denied()
+  if (pathname === '/rest/v1/rpc/studio_member_profile' && admin) return reply(null)
   if (pathname === '/rest/v1/rpc/studio_message_unread' && admin) return reply(0)
   if (pathname === '/rest/v1/rpc/studio_bank_enabled') return reply(Boolean(bank.iban))
   if (pathname === '/rest/v1/rpc/studio_bank_details') return reply(bankDetails(params))

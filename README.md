@@ -283,7 +283,8 @@ virement et laisse les autres modes de paiement configurés accessibles.
 
 ### Contact public et accès
 
-L’administrateur ouvre `/admin`, saisit son e-mail et son mot de passe Supabase Auth et peut
+L’administrateur se connecte dans « Mon espace » puis choisit « Administration ».
+Le lien direct `/admin` reste disponible. Depuis cette page, l’équipe peut
 enregistrer l’e-mail public, un numéro WhatsApp au format international et une
 précision de contact. Laisser WhatsApp vide propose l’e-mail aux visiteurs.
 Une session dure au maximum 30 minutes. Les élèves peuvent consulter les cours
@@ -310,14 +311,26 @@ environnement. En cas de conflit entre deux onglets, relire la fiche affichée.
 
 ### Espace des membres
 
-Le menu propose `/espace` aux membres et `/admin` aux organisateurs. Chaque accès
-utilise un cookie distinct. Un adulte vérifie son e-mail, choisit un mot de passe
+Le menu propose « Mon espace » (`/espace`) à tous. Un adulte vérifie son e-mail, choisit un mot de passe
 et renseigne ses nom et prénom. Le responsable légal réserve pour un enfant.
 Les réservations en mode invité restent possibles. Pour en rattacher une à un
 profil, il faut son lien individuel et la même adresse e-mail vérifiée.
 
+L’équipe dispose des mêmes six rubriques et d’un accès supplémentaire à
+l’administration, utilisable même avant de compléter son profil. Les réservations,
+les échanges et les créations de la vue élève appartiennent au compte connecté.
+Le profil personnel et l’autorisation administrative sont indépendants.
+La création du profil ne donne aucun droit de gestion. Le serveur vérifie
+l’identité, la liste des adresses et le rôle dans Supabase à chaque requête de gestion.
+
+Une seule session Supabase alimente les deux vues. Le cookie personnel est valable
+une heure au maximum. Pour l’équipe, la durée maximale est de 30 minutes et un
+second cookie limité à `/admin` doit correspondre à la même session. Les deux
+cookies sont HttpOnly. La déconnexion depuis l’une des vues ferme les deux accès.
+
 Après `payment-confirmation.sql`, appliquer une fois dans `supabase/` les scripts
-`members.sql`, `member-messages.sql` et `member-circle.sql`, dans cet ordre.
+`members.sql`, `member-messages.sql`, `member-circle.sql` puis `member-access.sql`.
+Sur une base déjà à jour pour le Cercle, seul le dernier script est nécessaire.
 Les photos JPEG et PNG de 3 Mo maximum sont réencodées sans métadonnées.
 Les messages privés restent entre un membre et l’équipe. Les publications
 et commentaires du Cercle attendent la validation de l’équipe dans `/admin/cercle`.
@@ -334,7 +347,7 @@ unique via Resend en production. Les aperçus et les simulations n’envoient au
 
 Pour tester les droits d’accès sur une base locale jetable avec les rôles
 Supabase et les migrations du Studio, exécuter les scripts `tests/members.sql`,
-`tests/member-messages.sql` et `tests/member-circle.sql`. Chaque scénario annule
+`tests/member-messages.sql`, `tests/member-circle.sql` et `tests/member-access.sql`. Chaque scénario annule
 ses écritures à la fin.
 
 ### Tester l’administration en local
@@ -365,11 +378,12 @@ et le ferme après le test.
 ```sh
 node --env-file=.env.studio-qa node_modules/next/dist/bin/next build
 node --env-file=.env.studio-qa node_modules/@playwright/test/cli.js test tests/admin.spec.ts --project=bureau --workers=1
-node --env-file=.env.studio-qa node_modules/@playwright/test/cli.js test tests/members.spec.ts --project=mobile --workers=1
+node --env-file=.env.studio-qa node_modules/@playwright/test/cli.js test tests/members.spec.ts tests/unified-access.spec.ts --project=mobile --workers=1
 ```
 
-Le scénario vérifie la connexion, la publication des coordonnées, un conflit
-entre deux onglets, le retrait de WhatsApp et la déconnexion. Arrêter le
+Les scénarios vérifient la connexion, la publication des coordonnées, un conflit
+entre deux onglets, le retrait de WhatsApp, le passage entre les deux vues,
+l’isolement des réservations, l’expiration et la déconnexion. Arrêter le
 simulateur avec `Ctrl+C` dans le premier terminal pour effacer les données d’essai.
 
 ### Tester les réservations sur des données fictives

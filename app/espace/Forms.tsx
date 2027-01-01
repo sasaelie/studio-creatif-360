@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useEffect, useRef, useState } from 'react'
+import { useActionState, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import PasswordField from '@/components/ui/PasswordField'
 import { claimBooking, finishAccess, identify, updateProfile } from './actions'
 import styles from './Space.module.css'
@@ -47,7 +47,6 @@ export function AccessForm({ initial }: { initial: Access }) {
     <div className={styles.links}>
       {mode === 'reset' ? <button onClick={() => setMode('login')}>Retour à la connexion</button>
         : <button onClick={() => setMode('reset')}>Mot de passe oublié ?</button>}
-      <Link href="/admin" prefetch={false}>Accès organisateur</Link>
     </div>
   </>
 }
@@ -90,6 +89,19 @@ export function Activate() {
     <div className={styles.links}><Link href={mode === 'invite' ? '/espace?mode=signup' : '/espace?mode=reset'}>Demander un nouveau lien</Link>
       <Link href="/espace">Se connecter</Link></div>
   </>
+}
+
+export function Greeting({ first }: { first: string }) {
+  const title = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => {
+    // Le premier formulaire disparaît sous les tuiles, sans changer de page.
+    const heading = title.current
+    if (heading && heading.getBoundingClientRect().top < 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      heading.focus({ preventScroll: true })
+    }
+  }, [])
+  return <h1 tabIndex={-1} ref={title}>Bonjour <em>{first}</em></h1>
 }
 
 export function ProfileForm({ first, last, email }: {first?: string; last?: string; email: string}) {

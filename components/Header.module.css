@@ -63,7 +63,7 @@
   white-space: nowrap;
   position: relative;
 }
-.navigation > a[aria-current] { color: var(--rose); }
+.navigation > a[aria-current], .header a:active { color: var(--rose); }
 .navigation > a:not(.booking)::after {
   content: '';
   position: absolute;
@@ -74,7 +74,7 @@
   transform: scaleX(0) rotate(-2deg);
   transform-origin: left center;
 }
-.navigation > a:is([aria-current], :focus-visible)::after { transform: rotate(-2deg); }
+.navigation > a:is([aria-current], :focus-visible, :active)::after { transform: rotate(-2deg); }
 .booking { composes: action from './ui/ActionLink.module.css'; }
 .navigation .booking {
   min-height: 2.75rem;
@@ -94,6 +94,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .header { transition: box-shadow var(--studio-transition); }
   .navigation > a:not(.booking)::after { transition: transform .3s var(--studio-ease); }
+  .navigation > a:active::after { transition-duration: 0s; }
+  .header a:active { scale: .97; }
 }
 @media (max-width: 1023px) {
   .header { width: 94%; }

@@ -31,3 +31,9 @@
 @media (min-width: 39rem) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .total { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .45rem; padding-block: .9rem; margin-bottom: 1.1rem; border-block: 1px dashed #aa829855; font-weight: 610; }
 .total strong { font: 520 1.45rem/1.1 var(--font-fraunces), Georgia, serif; color: var(--wine); }
+
+.loading { color: var(--pine); text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .loading { animation: appear .16s ease-out .2s backwards; }
+  @keyframes appear { from { opacity: 0; } }
+}

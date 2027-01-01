@@ -37,10 +37,13 @@ begin
   perform set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000003',true);
   assert not public.studio_save_member('preview','Non','Confirmé',true);
   perform set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000004',true);
-  assert not public.studio_save_member('preview','Équipe','Test',true);
+  assert not public.studio_save_member('preview','Équipe','Test',false);
+  assert public.studio_save_member('preview','Équipe','Test',true);
+  assert public.studio_is_contact_admin();
   perform set_config('request.jwt.claim.sub',uid,true);
   assert not public.studio_save_member('preview','Camille','Exemple',false);
   assert public.studio_save_member('preview','Camille','Exemple',true);
+  assert not public.studio_is_contact_admin();
   assert public.studio_save_member('preview','Lou','Exemple',false);
   assert public.studio_member_profile('preview')->>'first'='Lou';
   assert public.studio_member_profile('production') is null;

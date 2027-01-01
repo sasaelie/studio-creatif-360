@@ -32,6 +32,7 @@ export async function circleAction(team: boolean, form: FormData) {
     if (!(image instanceof File) || extra.length || !(photo = await readPhoto(image))) return 'photo'
   }
   const status = await circleRpc(client, 'change', {
+    p_team: team,
     p_command: command, p_id: command === 'create' ? null : id, p_photo: photo,
     p_group: command === 'create' && group !== 'all' ? group : null,
     p_body: ['create', 'note'].includes(command) ? text : null,

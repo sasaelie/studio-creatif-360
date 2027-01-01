@@ -26,7 +26,6 @@
 }
 .portrait { width: 2.1rem; height: auto; overflow: visible; }
 .flower { transform-origin: center; transform-box: fill-box; }
-.admin span { display: none; }
 .access a:is([aria-current], :focus-visible, :active) {
   background-color: #f5d6e0;
   color: var(--wine);
@@ -34,11 +33,9 @@
 @container menu (width > 0) {
   .access { margin-bottom: .5rem; }
   .access a { flex: 1 1 max-content; }
-  .admin { font-size: .9rem; }
-  .admin span { display: inline; }
 }
 @container menu (max-width: 15rem) {
-  .portrait, .admin svg { display: none; }
+  .portrait { display: none; }
   .access .member { padding-inline: .25rem; }
 }
 @media (hover: hover) {

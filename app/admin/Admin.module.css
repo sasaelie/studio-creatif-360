@@ -76,3 +76,14 @@
 
 .alert { color: #663647; background: #f5e1e9; }
 .success { color: #2e503e; background: #e0ede5; }
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: .75rem;
+  color: var(--pine);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}

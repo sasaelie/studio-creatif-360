@@ -5,14 +5,8 @@ import Link from 'next/link'
 import { navigation, reservationHref } from '@/data/navigation'
 import { CalendarDays, X } from 'lucide-react'
 import AccountLinks from './AccountLinks'
+import Flower from './Flower'
 import styles from './MobileMenu.module.css'
-
-function Flower() {
-  return <g className={styles.flower} fill="#f3a5bf" stroke="#833455" strokeWidth="2.4">
-    <path d="M0 -7C-12 -26 12 -27 5 -8C22 -20 27 4 9 2C26 14 4 27 2 10C-6 28 -23 10 -8 4C-28 1 -14 -19 0 -7Z" />
-    <circle cx="1" cy="1" r="5.5" fill="#ffda85" />
-  </g>
-}
 
 const illustrations = {
   '/ateliers': <>
@@ -116,7 +110,7 @@ export default function MobileMenu({ path, className }: { path: string; classNam
         <circle cx="22" cy="22" r="21" fill="#fbe7ec" />
         <path d="M12 15q8-1 17-.5M11 22q10-.6 21 0M12 29q7-.5 14 0"
           fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" />
-        <g transform="translate(36 8) scale(.5)"><Flower /></g>
+        <g transform="translate(36 8) scale(.5)"><Flower className={styles.flower} /></g>
       </svg>
     </button>
     <dialog ref={dialogRef} id="mobile-menu" aria-labelledby="mobile-menu-title" className={styles.dialog} onKeyDown={keepFocusInMenu} onClose={() => setOpen(false)} onClick={event => {
@@ -127,7 +121,7 @@ export default function MobileMenu({ path, className }: { path: string; classNam
           <h2 id="mobile-menu-title">Le menu</h2>
           <svg className={styles.thread} aria-hidden="true" viewBox="0 0 112 44">
             <path d="M2 31C35 34 64 6 48 7S37 44 88 21" stroke="#c9587e" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-            <g transform="translate(93 19) scale(.84)"><Flower /></g>
+            <g transform="translate(93 19) scale(.84)"><Flower className={styles.flower} /></g>
           </svg>
           <button type="button" className={styles.close} aria-label="Fermer" onClick={closeMenu} autoFocus>
             <X size={22} aria-hidden="true" />

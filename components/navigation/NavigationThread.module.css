@@ -1,0 +1,32 @@
+.thread {
+  position: absolute;
+  inset: 100% 0 auto;
+  margin-inline: auto;
+  width: min(60%, 208px);
+  opacity: 0;
+  pointer-events: none;
+}
+.thread[data-loading] { opacity: 1; }
+.thread svg { display: block; width: 100%; overflow: visible; }
+.travel { transform: translateX(96px); }
+.flower { transform: translateY(12px) scale(.52); }
+@media (prefers-reduced-motion: no-preference) {
+  .thread { transition: opacity .16s ease-out; }
+  .line, .travel, .flower { animation: draw 1.65s ease-in-out infinite alternate paused; }
+  .line { stroke-dasharray: 1; }
+  .travel { animation-name: glide; }
+  .flower { animation-name: turn; }
+  .thread[data-loading] :is(.line, .travel, .flower) { animation-play-state: running; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes glide { from { transform: translateX(0); } to { transform: translateX(192px); } }
+  @keyframes turn {
+    0% { transform: translateY(12px) rotate(0) scale(.42); filter: drop-shadow(0 1px 1px #74315122); }
+    25% { transform: translateY(8px) rotate(45deg) scale(.5); }
+    50% { transform: translateY(12px) rotate(90deg) scale(.6); filter: drop-shadow(0 5px 3px #74315155); }
+    75% { transform: translateY(16px) rotate(135deg) scale(.5); }
+    100% { transform: translateY(12px) rotate(180deg) scale(.42); filter: drop-shadow(0 1px 1px #74315122); }
+  }
+}
+@media (forced-colors: active) {
+  .thread svg * { stroke: CanvasText; }
+}

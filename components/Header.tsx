@@ -7,6 +7,7 @@ import { navigation, reservationHref } from '@/data/navigation'
 import Container from './ui/Container'
 import AccountLinks from './navigation/AccountLinks'
 import MobileMenu from './navigation/MobileMenu'
+import NavigationThread from './navigation/NavigationThread'
 import styles from './Header.module.css'
 import Link from 'next/link'
 import { CalendarDays, Mail, MessageCircle } from 'lucide-react'
@@ -39,6 +40,7 @@ export default function Header({ contact }: { contact: { href: string; label: st
         </a>
         <MobileMenu path={path} className={styles.mobile} />
       </Container>
+      <NavigationThread />
     </header>
   )
 }

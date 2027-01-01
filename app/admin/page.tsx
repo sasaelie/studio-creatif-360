@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import SubmitButton from './SubmitButton'
 import { unreadMessages } from '@/lib/member-messages'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -26,6 +28,11 @@ const notices: Record<AdminStatus, string> = {
   saved: 'Les coordonnées ont été enregistrées.',
   'signed-out': 'Vous êtes déconnecté.',
   'logout-error': 'Impossible de confirmer la déconnexion. Réessayez.',
+}
+
+async function UnreadCount() {
+  const count = await unreadMessages(true)
+  return count ? ' (' + count + ')' : null
 }
 
 function Notice({ status }: { status?: AdminStatus }) {
@@ -63,7 +70,7 @@ async function ContactForm({ status }: { status?: AdminStatus }) {
         <textarea id="contact-note" name="note" rows={3} maxLength={160} defaultValue={record.note} aria-describedby="aide-precision" />
         <p id="aide-precision">160 caractères maximum, par exemple pour préciser quand vous joindre.</p>
       </div>
-      <button className={styles.primary} type="submit">Enregistrer les coordonnées</button>
+      <SubmitButton className={styles.primary} label="Enregistrer les coordonnées" pendingLabel="Enregistrement…" />
     </form>
   </>
 }
@@ -85,16 +92,16 @@ export default async function AdminPage({ searchParams }: {
     }
   }
 
-  const unread = authenticated ? await unreadMessages(true) : 0
   return (
     <section className={styles.section} aria-labelledby="titre-administration">
       <div className={styles.panel}>
+        {authenticated && <Link href="/espace" className={styles.back} prefetch={false}>← Mon espace</Link>}
         <header className={styles.heading}>
           <div>
             <p className={styles.kicker}>Administration</p>
             <h1 id="titre-administration">{authenticated ? 'Coordonnées de l’atelier' : 'Accès administrateur'}</h1>
           </div>
-          {authenticated && <form action={logoutAction}><button className={styles.secondary} type="submit">Se déconnecter</button></form>}
+          {authenticated && <form action={logoutAction}><SubmitButton className={styles.secondary} label="Se déconnecter" pendingLabel="Déconnexion…" /></form>}
         </header>
         {!configured ? <p role="status" className={styles.intro}>L’accès administrateur n’est pas encore activé.</p> :
           !available ? <Notice status="unavailable" /> : authenticated ? (
@@ -103,10 +110,12 @@ export default async function AdminPage({ searchParams }: {
               <Link href="/admin/seances" prefetch={false} className={styles.primary}>Gérer les séances</Link>
               <Link href="/admin/virements" prefetch={false} className={styles.primary}>Virements</Link>
               <Link href="/admin/paypal" prefetch={false} className={styles.primary}>PayPal</Link>
-              <Link href="/admin/messages" prefetch={false} className={styles.primary}>Messages{unread > 0 ? ' (' + unread + ')' : ''}</Link>
+              <Link href="/admin/messages" prefetch={false} className={styles.primary}>Messages<Suspense fallback={null}><UnreadCount /></Suspense></Link>
               <Link href="/admin/cercle" prefetch={false} className={styles.primary}>Modérer le Cercle</Link>
             </nav>
-            <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />
+            <Suspense fallback={<p role="status">Chargement des coordonnées…</p>}>
+              <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />
+            </Suspense>
           </>
         ) : (
           <>
@@ -117,7 +126,7 @@ export default async function AdminPage({ searchParams }: {
                 <input id="admin-email" type="email" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required />
               </div>
               <PasswordField id="admin-password" label="Mot de passe administrateur" autoComplete="current-password" />
-              <button className={styles.primary} type="submit">Se connecter</button>
+              <SubmitButton className={styles.primary} label="Se connecter" pendingLabel="Connexion…" />
             </form>
           </>
         )}

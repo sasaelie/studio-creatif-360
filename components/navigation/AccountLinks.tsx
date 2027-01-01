@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { KeyRound } from 'lucide-react'
 import styles from './AccountLinks.module.css'
 
 function Portrait() {
@@ -21,11 +20,6 @@ export default function AccountLinks({ path, onNavigate }: { path: string; onNav
     <Link href="/espace" prefetch={false} className={styles.member} onClick={onNavigate}
       aria-current={path === '/espace' ? 'page' : undefined}>
       <Portrait /> Mon espace
-    </Link>
-    <Link href="/admin" prefetch={false} className={styles.admin} onClick={onNavigate}
-      aria-current={path === '/admin' ? 'page' : undefined} aria-label="Organisateur" title="Organisateur">
-      <KeyRound size={18} aria-hidden="true" />
-      <span>Organisateur</span>
     </Link>
   </div>
 }

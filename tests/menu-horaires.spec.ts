@@ -1,21 +1,21 @@
 import { expect, test, type Locator } from '@playwright/test'
 
-test('les deux accès du Studio sont disponibles dans le menu et au clavier', async ({ page }) => {
+test('Mon espace est le seul accès du menu et fonctionne au clavier', async ({ page }) => {
   await page.goto('/')
   const header = page.getByRole('banner')
   const trigger = header.getByRole('button', { name: 'Menu', exact: true })
   const compact = await trigger.isVisible()
   if (compact) await trigger.click()
   const nav = header.getByRole('navigation', { name: compact ? 'Navigation mobile' : 'Navigation principale' })
-  for (const [label, href] of [['Mon espace', '/espace'], ['Organisateur', '/admin']]) {
-    const link = nav.getByRole('link', { name: label, exact: true })
-    await expect(link).toHaveAttribute('href', href)
-    await expect(link).toBeInViewport()
-    await link.focus()
-    await expect(link).toBeFocused()
-  }
+  const link = nav.getByRole('link', { name: 'Mon espace', exact: true })
+  await expect(nav.locator('a[href="/admin"]')).toHaveCount(0)
+  await expect(link).toHaveAttribute('href', '/espace')
+  await expect(link).toBeInViewport()
+  await link.focus()
+  await expect(link).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/admin$/)
+  await expect(page).toHaveURL(/\/espace$/)
+  await expect(page.locator('a[href="/admin"]')).toHaveCount(0)
   await expect(page.getByRole('dialog')).not.toBeVisible()
   if (!compact) {
     // Sur les pages intérieures, le bouton Réserver doit aussi tenir dans le bandeau.

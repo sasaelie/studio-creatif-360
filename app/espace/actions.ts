@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
+import { loginAdmin } from '@/lib/admin-session'
 import { validEmail } from '@/lib/registration-input'
 import { endSession, memberSession, requireMember, reservedAddress, saveSession } from '@/lib/member-session'
 import { requestMemberMail } from '@/lib/member-mail'
@@ -39,10 +40,14 @@ export async function identify(_previous: string, form: FormData) {
       return await requestMemberMail(email, mode === 'reset') ? sent : 'Envoi indisponible. Réessayez dans quelques instants.'
     }
     const password = field(form, 'password', 512)
-    if (mode !== 'login' || !password || reservedAddress(email)) return denied
-    const { data, error } = await studioClient().auth.signInWithPassword({ email, password })
-    if (error || !data.session || !data.user?.email_confirmed_at || data.user.email?.toLowerCase() !== email ||
-        !await saveSession(data.session)) return denied
+    if (mode !== 'login' || !password) return denied
+    if (reservedAddress(email)) {
+      if (!await loginAdmin(email, password)) return denied
+    } else {
+      const { data, error } = await studioClient().auth.signInWithPassword({ email, password })
+      if (error || !data.session || !data.user?.email_confirmed_at || data.user.is_anonymous ||
+          data.user.email?.toLowerCase() !== email || !await saveSession(data.session)) return denied
+    }
   } catch { return unavailable }
   redirect('/espace')
 }

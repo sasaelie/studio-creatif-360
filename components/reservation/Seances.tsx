@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import { headers } from 'next/headers'
 import { bookingMember } from '@/lib/member-session'
 import { randomUUID } from 'node:crypto'
 import Link from 'next/link'
@@ -15,7 +17,19 @@ import CalendrierInteractif from './CalendrierInteractif'
 import styles from './Seances.module.css'
 import buttons from '../ui/ActionLink.module.css'
 
-export default async function Seances({ compact = false, organiser = false, paymentExample = false }: { compact?: boolean; organiser?: boolean; paymentExample?: boolean }) {
+type ScheduleProps = { compact?: boolean; organiser?: boolean; paymentExample?: boolean }
+
+export default async function Seances(props: ScheduleProps) {
+  // En accès direct, les dates doivent être lisibles dans le HTML sans JavaScript.
+  // Pendant une navigation par fetch, on peut afficher le reste de la page avant les dates.
+  if ((await headers()).get('sec-fetch-dest') !== 'empty') return <Schedule {...props} />
+  const loading = <div className={styles.empty}>
+    <p className={styles.loading} role="status">Chargement des ateliers…</p>
+  </div>
+  return <Suspense fallback={loading}><Schedule {...props} /></Suspense>
+}
+
+async function Schedule({ compact = false, organiser = false, paymentExample = false }: ScheduleProps) {
   const today = brusselsDate(new Date())
   // Ne jamais envoyer les entrées de l’essai à la base du Studio.
   const demo = studioScope() === 'preview' && process.env.STUDIO_E2E !== '1' &&

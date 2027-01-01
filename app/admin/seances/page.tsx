@@ -47,9 +47,8 @@ export default async function WorkshopsPage({ searchParams }: {
   const error = status === 'conflict' || status === 'invalid' || status === 'error'
   const selected = typeof jour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(jour) &&
     Number.isFinite(Date.parse(jour)) && new Date(jour).toISOString().slice(0, 10) === jour ? jour : undefined
-  const workshops = await readAdminWorkshops()
+  const [workshops, { available }] = await Promise.all([readAdminWorkshops(), paymentOptions()])
   const today = workshopDates().minimum
-  const { available } = await paymentOptions()
   return <div className={admin.section}>
     <div className={styles.content}>
       <header className={admin.heading}>

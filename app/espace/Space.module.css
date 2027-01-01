@@ -76,6 +76,19 @@
 .draw > svg[width] { width: 62%; height: auto; stroke: #443552; fill: #f2a2b9; stroke-width: .95; }
 .grid a:nth-child(4) svg { fill: #d3caea; }
 .grid a:nth-child(6) svg { fill: #aedbce; }
+.grid .admin {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: clamp(.45rem, 2.4vw, 1rem);
+  min-height: 4.8rem;
+  padding: 1rem;
+  background: #dcefe8;
+  color: var(--pine);
+  outline-color: #31574f50;
+}
+.grid .admin strong { margin: 0; color: inherit; }
+.grid + .paper { margin-top: 1.5rem; }
+.paper[id] { scroll-margin-top: calc(var(--site-header-height, 5rem) + 1rem); }
 @media (max-width: 42rem) {
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .head h1 { margin-bottom: 0; }
