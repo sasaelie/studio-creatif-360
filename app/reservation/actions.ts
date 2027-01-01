@@ -1,5 +1,6 @@
 'use server'
 
+import { bookingMember } from '@/lib/member-session'
 import { revalidatePath } from 'next/cache'
 import { studioClient, studioConfigured } from '@/lib/studio-supabase'
 import { studioScope } from '@/lib/studio-scope'
@@ -37,7 +38,9 @@ export async function reserveSeat(_previous: ReservationResult | null, form: For
     return 'invalid'
   }
   try {
-    const { data, error } = await studioClient().rpc('studio_reserve_with_payment', {
+    const member = await bookingMember()
+    if (form.get('member') === 'yes' && (!member || member.email.toLowerCase() !== email)) return 'session'
+    const { data, error } = await studioClient(member?.token).rpc('studio_reserve_with_payment', {
       p_scope: studioScope(), p_id: id, p_request: request, p_first: first, p_last: last,
       p_email: email, p_phone: '', p_minor: minor, p_guardian: guardian, p_parental: parental, p_privacy: privacy,
       p_payment: payment,
@@ -49,6 +52,7 @@ export async function reserveSeat(_previous: ReservationResult | null, form: For
     if (data === 'booked' || data === 'full' || data === 'closed') {
       revalidatePath('/')
       revalidatePath('/reservation')
+      if (member) revalidatePath('/espace', 'layout')
     }
     if (data === 'booked') {
       // Cette réponse confirme également la correspondance entre l’adresse et la demande.

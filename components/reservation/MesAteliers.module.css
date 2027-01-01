@@ -72,7 +72,7 @@
 .date > span { font-size: .92rem; color: #594956; }
 .links { gap: .1rem 1.25rem; }
 .links button { padding-inline: 0; }
-.form, .form > label, .fields label { display: grid; min-width: 0; gap: .35rem; }
+.form, .form > label, .fields label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: .35rem; }
 .form {
   gap: .85rem;
   border-top: 1px dashed #69416a42;
@@ -82,6 +82,15 @@
 }
 .form label, .form legend { font-weight: 620; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .6rem; }
+.fields:has(input[type=time]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: .85rem;
+}
+.form input:is([type=date], [type=time]) {
+  box-sizing: border-box;
+  max-width: 100%;
+  scroll-margin-block: calc(var(--site-header-height, 4.5rem) + 2rem);
+}
 .form input:not([type=checkbox]), .form select {
   font: inherit;
   font-weight: 400;

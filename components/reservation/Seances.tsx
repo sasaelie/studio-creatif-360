@@ -1,3 +1,4 @@
+import { bookingMember } from '@/lib/member-session'
 import { randomUUID } from 'node:crypto'
 import Link from 'next/link'
 import { brusselsDate } from '@/lib/calendar-dates'
@@ -24,7 +25,9 @@ export default async function Seances({ compact = false, organiser = false, paym
       <Link href="/reservation" className={buttons.action}>Essayer le calendrier des ateliers</Link>
     </div> : <CalendrierInteractif><DemoAteliers today={today} organiser={organiser} paymentExample={paymentExample} /></CalendrierInteractif>}
   </div>
-  const [rows, contact, { available }] = await Promise.all([listWorkshops(), getPublicContact(), paymentOptions()])
+  const [rows, contact, { available }, session] = await Promise.all([listWorkshops(), getPublicContact(), paymentOptions(), bookingMember()])
+  const profile = session?.profile
+  const member = profile ? { first: profile.first, last: profile.last, email: profile.email } : undefined
   const sessions = rows?.map(row => ({ ...row, payments: row.payments?.filter(method => available.includes(method)) }))
   const action = getWorkshopContact(contact)
   return <div data-seances="" className={styles.list}>
@@ -40,7 +43,7 @@ export default async function Seances({ compact = false, organiser = false, paym
       {studioScope() === 'preview' && <p className={styles.preview}>Aperçu de démonstration. Utilisez des coordonnées fictives. Aucune inscription réelle.</p>}
       {!compact && <p className={styles.guide}>{sessions.some(slot => slot.remaining > 0)
         ? 'Choisissez votre groupe, puis une date.' : 'Toutes les séances sont complètes pour le moment.'}</p>}
-      {!compact ? <CalendrierInteractif><Planning today={today} sessions={sessions} /></CalendrierInteractif> : sessions.slice(0, 3).map(session => {
+      {!compact ? <CalendrierInteractif><Planning today={today} sessions={sessions} member={member} /></CalendrierInteractif> : sessions.slice(0, 3).map(session => {
         const { day, start, end, price } = formatSession(session)
         return <article className={styles.session} key={session.id}>
           <div className={styles.overview}>
@@ -51,7 +54,7 @@ export default async function Seances({ compact = false, organiser = false, paym
             </div>
             {session.remaining > 0 && <span className={styles.count}>{session.remaining === 1 ? 'Dernière place' : session.remaining + ' places libres'}</span>}
           </div>
-          <Inscription session={session} request={randomUUID()} />
+          <Inscription member={member} session={session} request={randomUUID()} />
         </article>
       })}
       {compact && sessions.length > 3 && <Link href="/reservation" className={buttons.action}>Toutes les dates</Link>}

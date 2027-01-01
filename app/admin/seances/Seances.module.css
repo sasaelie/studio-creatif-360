@@ -58,6 +58,9 @@
   align-items: end;
   gap: 1rem;
 }
+@container agenda (max-width: 13rem) {
+  .create { padding-inline: .27rem; }
+}
 @media (forced-colors: active) {
   .choice button[aria-pressed=true] { outline: 2px solid Highlight; }
 }

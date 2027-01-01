@@ -61,6 +61,8 @@ export default async function WorkshopsPage({ searchParams }: {
           <Link href="/admin" prefetch={false}>Coordonnées</Link>
           <Link href="/admin/virements" prefetch={false}>Virements</Link>
           <Link href="/admin/paypal" prefetch={false}>PayPal</Link>
+          <Link href="/admin/messages" prefetch={false}>Messages</Link>
+          <Link href="/admin/cercle" prefetch={false}>Le Cercle</Link>
           <form action="/admin/seances" method="get">
             {selected && <input type="hidden" name="jour" value={selected} />}
             <button type="submit">Actualiser</button>

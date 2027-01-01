@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import Link from 'next/link'
 import { navigation, reservationHref } from '@/data/navigation'
 import { CalendarDays, X } from 'lucide-react'
+import AccountLinks from './AccountLinks'
 import styles from './MobileMenu.module.css'
 
 function Flower() {
@@ -133,6 +134,7 @@ export default function MobileMenu({ path, className }: { path: string; classNam
           </button>
         </div>
         <nav aria-label="Navigation mobile" className={styles.links}>
+          <AccountLinks path={path} onNavigate={closeMenu} />
           {navigation.map(({ href, label }) => <Link key={href} href={href} onClick={closeMenu}
             className={styles.page} aria-current={href === path ? 'page' : undefined}>
             <svg aria-hidden="true" viewBox="0 0 36 36" strokeWidth="1.45" stroke="#433858" strokeLinecap="round" strokeLinejoin="round">

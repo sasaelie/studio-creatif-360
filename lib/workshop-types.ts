@@ -18,6 +18,7 @@ export type Workshop = {
 }
 
 export const bookingMessages = {
+  session: 'Votre session a changé. Reconnectez-vous dans Mon espace avant de réserver.',
   booked: 'Votre place est réservée. Notez la date et l’heure de votre séance. Pour un changement, contactez l’atelier.',
   closed: 'Les inscriptions à cette séance sont closes. Choisissez une autre date.',
   full: 'La dernière place vient d’être réservée. Choisissez une autre séance.',

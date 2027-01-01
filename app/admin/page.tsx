@@ -1,3 +1,4 @@
+import { unreadMessages } from '@/lib/member-messages'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { adminConfigured, isAdmin } from '@/lib/admin-session'
@@ -83,6 +84,7 @@ export default async function AdminPage({ searchParams }: {
     }
   }
 
+  const unread = authenticated ? await unreadMessages(true) : 0
   return (
     <section className={styles.section} aria-labelledby="titre-administration">
       <div className={styles.panel}>
@@ -100,6 +102,8 @@ export default async function AdminPage({ searchParams }: {
               <Link href="/admin/seances" prefetch={false} className={styles.primary}>Gérer les séances</Link>
               <Link href="/admin/virements" prefetch={false} className={styles.primary}>Virements</Link>
               <Link href="/admin/paypal" prefetch={false} className={styles.primary}>PayPal</Link>
+              <Link href="/admin/messages" prefetch={false} className={styles.primary}>Messages{unread > 0 ? ' (' + unread + ')' : ''}</Link>
+              <Link href="/admin/cercle" prefetch={false} className={styles.primary}>Modérer le Cercle</Link>
             </nav>
             <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />
           </>

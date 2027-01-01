@@ -1,0 +1,122 @@
+.page {
+  width: min(100% - 2rem, 55rem);
+  margin-inline: auto;
+  padding: max(7rem, calc(var(--site-header-height, 4.5rem) + 2rem)) 0 4rem;
+  color: #312933;
+}
+.back, .pagination a, .tabs a, .groups a, .withdraw summary, .reply summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  color: var(--pine);
+  font-weight: 600;
+  cursor: pointer;
+}
+.heading { margin: 1.15rem auto 1.7rem; max-width: 39rem; text-align: center; }
+.heading h1, .card h2, .prompt h2 {
+  font: 440 clamp(2.1rem, 5vw, 3.6rem)/1.12 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.05em;
+  color: #302939;
+}
+.heading em { font: 560 1.1em/1 var(--font-caveat), cursive; color: #963050; }
+.heading p { margin-top: .75rem; }
+.tabs, .groups, .pagination, .controls, .card header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+}
+.tabs, .groups, .pagination { justify-content: center; margin: 1rem 0; }
+.tabs a, .groups a { border-radius: 2rem; padding: .5rem .85rem; text-align: center; }
+.tabs a { background: #ffffff8c; }
+.tabs [aria-current], .groups [aria-current] { background: #dcedea; box-shadow: inset 0 0 0 1px #40725d77; }
+.groups a { font-size: .92rem; }
+.prompt, .share, .card, .empty {
+  border-radius: 1.65rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  box-shadow: var(--studio-paper-shadow);
+  background: #fffdfd;
+}
+.prompt, .empty { text-align: center; margin: 1.25rem 0; }
+.prompt { background: #f0edf8; }
+.prompt h2, .card h2 { font-size: 1.45rem; }
+.prompt p { margin-top: .35rem; }
+.empty { background: #ffffff8f; }
+.empty a { color: var(--pine); text-decoration: underline; }
+.share {
+  background: #f9e5ed;
+  border: 1px dashed #bb819770;
+  margin: 1.25rem auto;
+  max-width: 39rem;
+  padding-block: .35rem;
+}
+.share > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  cursor: pointer;
+  min-height: 3rem;
+  font-weight: 650;
+  color: var(--wine);
+}
+.page summary::-webkit-details-marker { display: none; }
+.share[open] > summary svg { transform: rotate(45deg); }
+.share .form { padding: .6rem 0 1.1rem; }
+.grid {
+  display: grid;
+  gap: 1.3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+.card { width: min(100%, 37rem); justify-self: center; }
+.card header { justify-content: space-between; }
+.audience { margin: .35rem 0; font-size: .92rem; color: #63565f; }
+.pending { display: inline-block; font-size: .87rem; margin-inline-start: .4rem; border-radius: 1rem; padding: .15rem .65rem; background: #ffefd7; color: #763e13; }
+.challenge { color: #963050; font: 590 1.48rem/1.2 var(--font-caveat), cursive; }
+.photo { display: block; width: 100%; max-height: 29rem; height: auto; object-fit: contain; border-radius: 1rem; margin-block: .85rem; background: #f8f6f7; }
+.body { white-space: pre-line; }
+.note { border-top: 1px dashed #79485e44; margin-top: .75rem; padding-top: .75rem; }
+.controls { margin-top: .35rem; justify-content: space-between; }
+.withdraw summary { color: #822e4a; font-size: .92rem; }
+.withdraw p { margin-bottom: .6rem; }
+.form, .form fieldset, .form label { display: grid; gap: .8rem; min-width: 0; }
+.form label { gap: .35rem; font-weight: 600; }
+.form small { font-size: .91rem; font-weight: 400; }
+.form select, .form textarea, .form input[type=file] {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: .55rem;
+  border: 1px solid #97858b;
+  border-radius: .75rem;
+  background: #fff;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.form textarea { resize: vertical; }
+.form .check {
+  display: flex;
+  align-items: flex-start;
+  min-height: 44px;
+  gap: .65rem;
+  font-weight: 450;
+}
+.check input { margin-top: .25rem; width: 1.15rem; height: 1.15rem; accent-color: var(--pine); flex-shrink: 0; }
+.submit, .remove, .flower { composes: action from '../ui/ActionLink.module.css'; justify-self: start; }
+.form .submit { background-color: #e2f1e9; }
+.form .remove { background-color: #f8e3eb; color: var(--wine); }
+.form .flower { background-color: #fbf0f3; padding: .45rem .85rem; }
+.form [role=alert] { color: var(--wine); }
+.form [role=status] { color: var(--pine); }
+@media (prefers-reduced-motion: no-preference) {
+  .share summary svg, .flower svg { flex: none; transition: transform .45s var(--studio-ease); }
+  .flower:is(:hover, :focus-visible) svg { transform: rotate(30deg) scale(1.12); }
+  .flower[aria-pressed=true] svg { animation: eclore .65s var(--studio-ease); }
+}
+@keyframes eclore {
+  0% { transform: scale(.65) rotate(-60deg); }
+  60% { transform: scale(1.35) rotate(30deg); }
+}

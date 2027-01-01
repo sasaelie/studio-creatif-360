@@ -14,8 +14,13 @@
   background: #e6f4ee;
 }
 .hours input { scroll-margin-block: calc(var(--site-header-height, 4.5rem) + 2rem); }
+.hours > div, .range > div { min-width: 0; }
+.hours > div:has(> input[type=date]), .range > div { grid-template-columns: minmax(0, 1fr); }
 .summary::first-letter { text-transform: uppercase; }
 .hours input:is([type=time], [type=date]) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
   max-width: 100%;
   border-radius: .75rem;
   padding-inline: .5rem;
@@ -31,6 +36,7 @@
 }
 .mode button, .selection button {
   min-height: 44px;
+  min-width: 0;
   max-width: 100%;
   border-radius: 1.45rem;
   color: var(--pine);
@@ -47,9 +53,9 @@
 }
 .range {
   display: grid;
-  /* Laisser aussi la place à AM/PM et à l’icône des sélecteurs natifs. */
-  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
-  gap: .6rem;
+  /* L’heure, la période AM/PM et le sélecteur natif restent sur la même ligne. */
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: .85rem;
 }
 .range [role=alert] { grid-column: 1/-1; }
 .range [aria-invalid=true] { border-color: #9c2331; }
@@ -76,6 +82,9 @@
 @container horaires (max-width: 16rem) {
   .day { padding-inline: .25rem; }
   .mode button { flex-basis: 100%; }
+}
+@container horaires (max-width: 10rem) {
+  .hours input:is([type=time], [type=date]) { padding-inline: .16rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mode button, .selection button, .day { transition: background-color .25s ease, box-shadow .25s ease; }

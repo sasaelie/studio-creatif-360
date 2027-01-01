@@ -17,6 +17,13 @@ if (config.STUDIO_TEST_ADMIN_LOCAL !== '1' || config.STUDIO_SUPABASE_URL !== ori
 const signingKey = randomBytes(32)
 const sessions = new Map()
 let inviteUsed = false
+let memberUsed = false
+let memberProfile = null
+const entries = []
+const workshops = ['adultes', 'enfants'].map((audience, i) => ({
+  id: randomUUID(), title: 'Création en tissu', starts_at: new Date(Date.now() + (3+i)*86400000).toISOString(),
+  minutes: 120, audience, remaining: 5, capacity: 5, price_cents: 2000, payments: ['sur_place'],
+}))
 const records = new Map()
 for (const scope of ['production', 'preview']) {
   records.set(scope, { email: 'contact@example.test', whatsapp: '', note: '', revision: randomUUID() })
@@ -77,13 +84,17 @@ async function serve(request, response) {
   const admin = current?.admin === true
   if (path === '/auth/v1/verify' && request.method === 'POST') {
     const form = await body(request)
+    if (form.type === 'invite' && !memberUsed && form.token_hash === 'membre-fictif-' + '0'.repeat(32)) {
+      memberUsed = true
+      return json(response, 200, openSession(accounts[2]))
+    }
     if (inviteUsed || form.type !== 'invite' || form.token_hash !== 'invitation-fictive-' + '0'.repeat(32)) {
       return json(response, 403, { code: 'otp_expired', message: 'Lien invalide.' })
     }
     inviteUsed = true
     return json(response, 200, openSession(accounts[1]))
   }
-  if (path === '/auth/v1/user' && request.method === 'PUT' && admin) {
+  if (path === '/auth/v1/user' && request.method === 'PUT' && current) {
     const { password } = await body(request)
     if (password === 'refus-du-simulateur') return json(response, 422, { message: 'Mot de passe refusé.' })
     current.password = password
@@ -107,6 +118,29 @@ async function serve(request, response) {
   }
   if (path === '/rest/v1/rpc/studio_is_contact_admin' && request.method === 'POST') {
     return json(response, 200, admin)
+  }
+  if (path === '/rest/v1/rpc/studio_message_unread') return json(response, 200, 0)
+  if (path === '/rest/v1/rpc/studio_workshops') return json(response, 200, workshops)
+  if (['studio_bank_enabled','studio_paypal_enabled'].includes(path.split('/').pop())) return json(response,200,false)
+  if (path === '/rest/v1/rpc/studio_ticket') {
+    const { p_request } = await body(request)
+    return json(response,200, entries.find(entry => entry.request === p_request) ?? null)
+  }
+  if (current === accounts[2] && path.startsWith('/rest/v1/rpc/')) {
+    const params = await body(request)
+    if (params.p_scope !== 'preview') return json(response, 403, {})
+    if (path.endsWith('/studio_member_profile')) return json(response,200,memberProfile)
+    if (path.endsWith('/studio_save_member')) {
+      memberProfile = { first: params.p_first, last: params.p_last, id: current.user.id, email: current.user.email }
+      return json(response,200,true)
+    }
+    if (path.endsWith('/studio_reserve_with_payment')) {
+      const session = workshops.find(slot => slot.id === params.p_id)
+      if (!session || params.p_email !== current.user.email) return json(response,200,'invalid')
+      entries.push({ ...session, payment: params.p_payment, paid: false, request: params.p_request, first: params.p_first })
+      return json(response,200,'booked')
+    }
+    if (path.endsWith('/studio_member_bookings')) return json(response,200,entries)
   }
   if (path === '/rest/v1/studio_contact_settings') {
     const scope = url.searchParams.get('scope')?.replace(/^eq\./, '')

@@ -2,7 +2,7 @@
 
 import type { Workshop } from '@/lib/workshop-types'
 import CalendrierAteliers from './CalendrierAteliers'
-import Inscription, { type DemoCheckout } from './Inscription'
+import Inscription, { type DemoCheckout, type Prefill } from './Inscription'
 
 type Props = {
   today: string
@@ -10,11 +10,12 @@ type Props = {
   preferredId?: string
   cancelled?: string
   demo?: DemoCheckout
+  member?: Prefill
 }
 
-export default function Planning({ today, sessions, preferredId, cancelled, demo }: Props) {
+export default function Planning({ today, sessions, preferredId, cancelled, demo, member }: Props) {
   return <CalendrierAteliers today={today} sessions={sessions} preferredId={preferredId} renderBooking={slot =>
     <Inscription key={slot.id + (cancelled ?? '')} direct session={slot} request={crypto.randomUUID()}
-      demo={demo} />
+      demo={demo} member={member} />
   } />
 }

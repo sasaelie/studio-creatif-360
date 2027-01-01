@@ -5,6 +5,7 @@ import { useScrolled } from '@/hooks/useScrolled'
 import { useHeaderHeight } from '@/hooks/useHeaderHeight'
 import { navigation, reservationHref } from '@/data/navigation'
 import Container from './ui/Container'
+import AccountLinks from './navigation/AccountLinks'
 import MobileMenu from './navigation/MobileMenu'
 import styles from './Header.module.css'
 import Link from 'next/link'
@@ -28,6 +29,7 @@ export default function Header({ contact }: { contact: { href: string; label: st
         <nav aria-label="Navigation principale" className={styles.navigation}>
           {navigation.map(item =>
             <Link key={item.href} href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</Link>)}
+          <AccountLinks path={path} />
           {!home && <Link prefetch={false} href={reservationHref} className={styles.booking}>
             <CalendarDays size={18} aria-hidden="true" /> Réserver
           </Link>}

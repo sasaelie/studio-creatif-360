@@ -22,6 +22,8 @@ Ouvrir http://localhost:3000. Sans configuration Supabase, la vitrine fonctionne
 ```sh
 npm run check
 node tests/booking-notifications.node.mjs
+node tests/member-mail.node.mjs
+node tests/member-photo.node.mjs
 npm audit
 npx playwright install chromium
 npm run test:e2e
@@ -306,6 +308,35 @@ de l’e-mail public. Les coordonnées de prévisualisation et de production ont
 chacune leur fiche. Un enregistrement met à jour les pages publiques de son
 environnement. En cas de conflit entre deux onglets, relire la fiche affichée.
 
+### Espace des membres
+
+Le menu propose `/espace` aux membres et `/admin` aux organisateurs. Chaque accès
+utilise un cookie distinct. Un adulte vérifie son e-mail, choisit un mot de passe
+et renseigne ses nom et prénom. Le responsable légal réserve pour un enfant.
+Les réservations en mode invité restent possibles. Pour en rattacher une à un
+profil, il faut son lien individuel et la même adresse e-mail vérifiée.
+
+Après `payment-confirmation.sql`, appliquer une fois dans `supabase/` les scripts
+`members.sql`, `member-messages.sql` et `member-circle.sql`, dans cet ordre.
+Les photos JPEG et PNG de 3 Mo maximum sont réencodées sans métadonnées.
+Les messages privés restent entre un membre et l’équipe. Les publications
+et commentaires du Cercle attendent la validation de l’équipe dans `/admin/cercle`.
+
+Déployer `supabase/functions/member-access/index.mjs` sur Supabase avec
+`verify_jwt=false`. La fonction vérifie le secret dédié via `studio_member_mail`,
+réservée au rôle `service_role`. Seule la fonction utilise la clé de ce rôle.
+Configurer sur le serveur Vercel de production la variable sensible
+`STUDIO_MEMBER_MAIL_KEY` (32 octets aléatoires encodés en hexadécimal minuscule).
+Conserver uniquement l’empreinte SHA-256 du texte de cette clé, encodée en
+hexadécimal, dans `studio_private.member_mail_server.digest`. Ne jamais exposer
+ces valeurs dans le navigateur ou les journaux. Le site envoie les liens à usage
+unique via Resend en production. Les aperçus et les simulations n’envoient aucun lien.
+
+Pour tester les droits d’accès sur une base locale jetable avec les rôles
+Supabase et les migrations du Studio, exécuter les scripts `tests/members.sql`,
+`tests/member-messages.sql` et `tests/member-circle.sql`. Chaque scénario annule
+ses écritures à la fin.
+
 ### Tester l’administration en local
 
 Le simulateur conserve les contacts et les sessions en mémoire jusqu’à son arrêt.
@@ -334,6 +365,7 @@ et le ferme après le test.
 ```sh
 node --env-file=.env.studio-qa node_modules/next/dist/bin/next build
 node --env-file=.env.studio-qa node_modules/@playwright/test/cli.js test tests/admin.spec.ts --project=bureau --workers=1
+node --env-file=.env.studio-qa node_modules/@playwright/test/cli.js test tests/members.spec.ts --project=mobile --workers=1
 ```
 
 Le scénario vérifie la connexion, la publication des coordonnées, un conflit

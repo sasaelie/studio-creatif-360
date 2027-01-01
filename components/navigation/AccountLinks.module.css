@@ -1,0 +1,54 @@
+.access {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  font: 650 .94rem/1.35 var(--font-dm-sans), sans-serif;
+  letter-spacing: -.015em;
+  color: var(--pine);
+}
+.member { composes: action from '../ui/ActionLink.module.css'; }
+.access a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-width: 44px;
+  min-height: max(44px, 2.75rem);
+  border-radius: 2rem;
+}
+.access .member {
+  padding: .25rem .9rem .25rem .45rem;
+  background-color: #fae7ec;
+  color: #64384b;
+  font-size: inherit;
+}
+.portrait { width: 2.1rem; height: auto; overflow: visible; }
+.flower { transform-origin: center; transform-box: fill-box; }
+.admin span { display: none; }
+.access a:is([aria-current], :focus-visible, :active) {
+  background-color: #f5d6e0;
+  color: var(--wine);
+}
+@container menu (width > 0) {
+  .access { margin-bottom: .5rem; }
+  .access a { flex: 1 1 max-content; }
+  .admin { font-size: .9rem; }
+  .admin span { display: inline; }
+}
+@container menu (max-width: 15rem) {
+  .portrait, .admin svg { display: none; }
+  .access .member { padding-inline: .25rem; }
+}
+@media (hover: hover) {
+  .access a:hover { background-color: #f5d6e0; color: var(--wine); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait, .flower { transition: transform .42s var(--studio-ease), filter .42s var(--studio-ease); }
+  .member:is(:hover, :focus-visible, :active) .portrait {
+    transform: perspective(8rem) translateZ(.7rem) rotateY(-16deg) rotateZ(-5deg);
+    filter: drop-shadow(1px 3px 2px #62304736);
+  }
+  .member:is(:hover, :focus-visible, :active) .flower { transform: rotate(65deg) scale(1.13); }
+}

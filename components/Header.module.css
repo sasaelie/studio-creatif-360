@@ -56,15 +56,15 @@
 }
 
 .navigation { display: none; }
-.navigation a:not(.booking) {
+.navigation > a:not(.booking) {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
   white-space: nowrap;
   position: relative;
 }
-.navigation a[aria-current] { color: var(--rose); }
-.navigation a:not(.booking)::after {
+.navigation > a[aria-current] { color: var(--rose); }
+.navigation > a:not(.booking)::after {
   content: '';
   position: absolute;
   inset: auto 3% .4rem;
@@ -74,7 +74,7 @@
   transform: scaleX(0) rotate(-2deg);
   transform-origin: left center;
 }
-.navigation a:is([aria-current], :focus-visible)::after { transform: rotate(-2deg); }
+.navigation > a:is([aria-current], :focus-visible)::after { transform: rotate(-2deg); }
 .booking { composes: action from './ui/ActionLink.module.css'; }
 .navigation .booking {
   min-height: 2.75rem;
@@ -88,28 +88,28 @@
   outline-offset: 3px;
 }
 @media (hover: hover) {
-  .navigation a:not(.booking):hover, .contact:hover { color: var(--rose); }
-  .navigation a:not(.booking):hover::after { transform: rotate(-2deg); }
+  .navigation > a:not(.booking):hover, .contact:hover { color: var(--rose); }
+  .navigation > a:not(.booking):hover::after { transform: rotate(-2deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .header { transition: box-shadow var(--studio-transition); }
-  .navigation a:not(.booking)::after { transition: transform .3s var(--studio-ease); }
+  .navigation > a:not(.booking)::after { transition: transform .3s var(--studio-ease); }
 }
 @media (max-width: 1023px) {
   .header { width: 94%; }
 }
 /* Le menu compact dépend aussi de la place que prend le texte agrandi. */
-@container site-header (min-width: 58em) {
+@container site-header (min-width: 73em) {
   .header .layout {
     padding-block: .42rem;
-    column-gap: clamp(.8rem, 4cqi - 1.5rem, 1.5rem);
+    column-gap: clamp(.65rem, 6.5cqi - 3.75rem, 1.35rem);
   }
   .logo { flex-basis: 11rem; }
   .navigation {
     display: flex;
     align-items: center;
-    gap: clamp(.7rem, 5.3cqi - 2.4rem, 2rem);
-    font: 520 clamp(.95rem, 1.5cqi, 1.08rem)/1.3 var(--font-fraunces), Georgia, serif;
+    gap: clamp(.7rem, 4.5cqi - 2.65rem, 1.65rem);
+    font: 520 clamp(.94rem, 1.3cqi, 1.04rem)/1.3 var(--font-fraunces), Georgia, serif;
     letter-spacing: -.025em;
   }
   .navigation .booking { font-family: var(--font-dm-sans), sans-serif; }

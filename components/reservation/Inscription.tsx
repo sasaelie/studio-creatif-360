@@ -20,7 +20,10 @@ export type DemoCheckout = {
   retry?: DemoHistory
 }
 
+export type Prefill = { first: string; last: string; email: string }
+
 type Options = {
+  member?: Prefill
   session: Workshop
   request: string
   direct?: boolean
@@ -33,7 +36,7 @@ export default function Inscription({ request, ...options }: Options) {
     another={Boolean(nextRequest)} onAnother={() => startAnother(crypto.randomUUID())} />
 }
 
-function Formulaire({ session, request, direct, demo, another, onAnother }: Options & {
+function Formulaire({ session, request, direct, demo, another, onAnother, member }: Options & {
   another: boolean; onAnother: () => void
 }) {
   const modes: Payment[] = session.payments ?? ['sur_place']
@@ -87,16 +90,18 @@ function Formulaire({ session, request, direct, demo, another, onAnother }: Opti
   if (!session.remaining) return <p className={styles.full}>Complet</p>
   if (!modes.length) return <p role="alert">Règlement indisponible pour cette séance. Contactez l’atelier.</p>
   const form = <form action={submit} className={styles.form} aria-busy={pending}>
+      {member && <input type="hidden" name="member" value="yes" />}
       <input type="hidden" name="workshop" value={session.id} />
       <input type="hidden" name="request" value={requestId} />
       <input type="hidden" name="minor" value={child ? 'yes' : 'no'} />
       <p>{child ? 'Inscrivez un enfant à la fois. Indiquez les coordonnées du responsable légal.' : 'Une inscription par personne.'}</p>
       <div className={styles.fields}>
-        <label>Prénom{child && ' de l’enfant'}<input name="first" defaultValue={demo ? retry?.first_name ?? 'Camille' : ''} required maxLength={100} autoFocus={another} autoComplete={child ? 'off' : 'given-name'} /></label>
-        <label>Nom{child && ' de l’enfant'}<input name="last" defaultValue={demo ? retry?.last_name ?? 'Exemple' : ''} required maxLength={100} autoComplete={child ? 'off' : 'family-name'} /></label>
-        {child && <label className={styles.wide}>Nom complet du responsable légal<input name="guardian" defaultValue={demo ? retry?.guardian ?? 'Dominique Exemple' : ''} minLength={2} maxLength={200} required autoComplete="name" /></label>}
-        <label className={styles.wide}>Adresse e-mail<input name="email" defaultValue={demo ? retry?.email ?? 'participant@example.test' : ''} type="email" required autoComplete={demo ? 'off' : 'email'} maxLength={254} /></label>
+        <label>Prénom{child && ' de l’enfant'}<input name="first" defaultValue={demo ? retry?.first_name ?? 'Camille' : child ? '' : member?.first ?? ''} required maxLength={100} autoFocus={another} autoComplete={child ? 'off' : 'given-name'} /></label>
+        <label>Nom{child && ' de l’enfant'}<input name="last" defaultValue={demo ? retry?.last_name ?? 'Exemple' : child ? '' : member?.last ?? ''} required maxLength={100} autoComplete={child ? 'off' : 'family-name'} /></label>
+        {child && <label className={styles.wide}>Nom complet du responsable légal<input name="guardian" defaultValue={demo ? retry?.guardian ?? 'Dominique Exemple' : member ? (member.first + ' ' + member.last).slice(0,200) : ''} minLength={2} maxLength={200} required autoComplete="name" /></label>}
+        <label className={styles.wide}>Adresse e-mail<input name="email" defaultValue={demo ? retry?.email ?? 'participant@example.test' : member?.email ?? ''} readOnly={Boolean(member)} type="email" required autoComplete={demo ? 'off' : 'email'} maxLength={254} /></label>
       </div>
+      {member && <p>Cette réservation sera liée à <a href="/espace" target="_blank" rel="noopener noreferrer">votre espace</a>.</p>}
       <div className={styles.total}><span>Total pour une place</span><strong>{formatSession(session).price}</strong></div>
       <fieldset className={styles.payments} disabled={pending}>
         <legend>Règlement{demo ? ' fictif' : ''}</legend>

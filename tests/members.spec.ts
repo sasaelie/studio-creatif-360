@@ -1,0 +1,62 @@
+import { test, expect } from '@playwright/test'
+
+test('espace privé, lien de récupération et possibilité de rester invité', async ({page}) => {
+  await page.goto('/espace/reservations')
+  await expect(page).toHaveURL(/\/espace$/)
+  const main = page.getByRole('main')
+  await expect(main.getByRole('button',{name: 'Se connecter'})).toBeVisible()
+  await main.getByRole('button',{name: 'Créer un compte'}).click()
+  await expect(main.getByRole('button',{name: 'Recevoir mon lien'})).toBeVisible()
+  await main.getByRole('button',{name: 'Mot de passe oublié ?'}).click()
+  await expect(main.getByText('Recevez un lien', {exact:false})).toBeVisible()
+  await expect(main.getByRole('link',{name:/Réserver sans compte/})).toHaveAttribute('href','/reservation')
+  await expect(page.locator('meta[name=robots]').last()).toHaveAttribute('content',/noindex/)
+})
+
+if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
+  test('création, connexion, préremplissage, calendrier, QR et déconnexion', async ({page, baseURL},info) => {
+    test.skip(info.project.name !== 'mobile')
+    test.setTimeout(80000)
+    if (baseURL !== 'http://127.0.0.1:3120' || process.env.STUDIO_SUPABASE_URL !== 'http://127.0.0.1:3388' ||
+        process.env.VERCEL_ENV === 'production') throw Error('Simulation locale uniquement')
+    const main = page.getByRole('main')
+    const secret = 'essai-de-connexion-local'
+    await page.goto('/espace/activer#invite=membre-fictif-' + '0'.repeat(32))
+    await main.locator('[name=first]').fill('Lou')
+    await main.locator('[name=last]').fill('Exemple')
+    await main.locator('[name=password]').fill(secret)
+    await main.locator('[name=confirmation]').fill(secret)
+    await main.locator('[name=adult]').check()
+    await main.getByRole('button',{name:'Créer mon espace'}).click()
+    await expect(main.locator('h1')).toContainText('Lou')
+    await main.getByRole('button',{name:'Se déconnecter'}).click()
+    await main.locator('[name=email]').fill('visiteur@example.test')
+    await main.locator('[name=password]').fill(secret)
+    await main.getByRole('button',{name:'Se connecter'}).click()
+    await expect(main.locator('h1')).toContainText('Lou')
+    await main.getByRole('link',{name:/Mon profil/}).click()
+    await main.locator('[name=first]').fill('Camille')
+    await main.getByRole('button',{name:'Enregistrer'}).click()
+    await expect(main.getByRole('status')).toContainText('mises à jour')
+    await page.goto('/reservation')
+    for (const child of [true,false]) {
+      await main.getByRole('button',{name: child ? /Enfants.*Création/ : /Adultes.*Création/}).click()
+      await main.locator('[data-date]:enabled').first().click()
+      await expect(main.locator('[name=first]')).toHaveValue(child ? '' : 'Camille')
+      await expect(main.locator('[name=last]')).toHaveValue(child ? '' : 'Exemple')
+      if (child) await expect(main.locator('[name=guardian]')).toHaveValue('Camille Exemple')
+      await expect(main.locator('[name=email]')).toHaveValue('visiteur@example.test')
+    }
+    await main.locator('[name=privacy]').check()
+    await main.getByRole('button',{name:'Confirmer ma place'}).click()
+    await expect(main.getByText('Votre place est réservée.')).toBeVisible()
+    await page.goto('/espace/reservations')
+    await main.getByRole('link',{name:'Voir mon QR code'}).click()
+    await expect(main.getByText('Votre place est réservée.')).toBeVisible()
+    await page.goto('/espace')
+    await main.getByRole('button',{name:'Se déconnecter'}).click()
+    await expect(main.locator('[name=email]')).toBeVisible()
+    await page.goto('/espace/reservations')
+    await expect(page).toHaveURL(/\/espace$/)
+  })
+}
