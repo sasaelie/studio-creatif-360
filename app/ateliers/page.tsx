@@ -59,14 +59,18 @@ export default async function WorkshopsPage() {
         </li>
         <DessinFlocage />
       </ul>
-      <AteliersPrives />
-      <section id="anniversaire" className={styles.birthday}>
-        <div>
-          <h2>Anniversaires en groupe</h2>
+      <div className={styles.requests}>
+        <section id="prive" aria-labelledby="titre-prive">
+          <h2 id="titre-prive">Cours particuliers et ateliers privés</h2>
+          <p>En solo ou avec vos proches, apprenez à coudre un modèle du Studio, du premier coup de ciseaux au dernier point.</p>
+          <AteliersPrives />
+        </section>
+        <section id="anniversaire" aria-labelledby="titre-anniversaire">
+          <h2 id="titre-anniversaire">Anniversaires en groupe</h2>
           <p>Pour souffler les bougies autour d’une création commune, indiquez-nous la date souhaitée, l’âge et le nombre de participants. Nous conviendrons ensemble de la date et du tarif.</p>
-        </div>
-        <a className={styles.action} href={birthdayHref(contact)}>Préparer un anniversaire</a>
-      </section>
+          <a className={styles.action} href={birthdayHref(contact)}>Préparer un anniversaire</a>
+        </section>
+      </div>
       <Link href="/#activites" className={styles.back}>Retour au Studio</Link>
     </div>
   </section>

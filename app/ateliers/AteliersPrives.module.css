@@ -1,23 +1,20 @@
-.private {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-  gap: clamp(1.25rem, 5cqi, 4rem);
-  margin: clamp(2.4rem, 6cqi, 4.5rem) auto;
-  max-width: 62rem;
+.projects { width: 100%; min-width: 0; }
+.toggle {
+  composes: action from '../../components/ui/ActionLink.module.css';
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
 }
-.intro { text-align: center; justify-self: center; max-width: 40ch; }
-.intro > svg { width: 5rem; margin: 0 auto .55rem; }
-.private h2 { font-size: clamp(2.15rem, 5.3cqi, 3.25rem); }
-.private h2 em, .status {
-  color: var(--rose);
-  font: 560 1.14em/1.05 var(--font-caveat), cursive;
-}
-.intro p { margin: 1rem auto 0; font-size: clamp(1.08rem, 2cqi, 1.26rem); line-height: 1.45; text-wrap: balance; color: #383041; }
+.toggle::-webkit-details-marker { display: none; }
+.toggle:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+.toggle svg { width: 2.1rem; }
+.projects:not([open]) .hide, .projects[open] .show { display: none; }
 .display {
   isolation: isolate;
   position: relative;
   min-width: 0;
+  max-width: 30rem;
+  margin: 1.3rem auto 0;
   container: prives / inline-size;
 }
 .display::before {
@@ -130,12 +127,8 @@
   text-wrap: pretty;
 }
 .project:has(:checked) .detail { visibility: visible; }
-.status { text-align: center; margin: 1rem auto 0; font-size: 1.6rem; }
+.status { text-align: center; margin: 1rem auto 0; color: var(--rose); font: 560 1.6rem/1.05 var(--font-caveat), cursive; }
 .dates { max-width: 40ch; margin: .35rem auto 0; color: #504855; text-align: center; text-wrap: balance; }
-@container collection (max-width: 46rem) {
-  .private { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
-  .intro > svg { width: 3.75rem; }
-}
 @container prives (max-width: 20rem) {
   .cell, .soon { padding-inline: .2rem; font-size: 1rem; }
   .soon { font-size: 1.25rem; }
@@ -145,10 +138,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .cell input { transition: background .28s, box-shadow .28s; }
-  .cell svg, .intro > svg { transition: transform .42s var(--studio-ease); }
+  .cell svg, .toggle svg { transition: transform .42s var(--studio-ease); }
   .cell:is(:hover, :focus-within) svg, .cell input:checked ~ svg { transform: perspective(20rem) rotateY(-12deg) translateY(-2px) scale(1.05); }
   .cell:active input ~ svg { transform: scale(.93); transition-duration: .08s; }
-  .intro:hover > svg { transform: rotate(-8deg); }
+  .projects[open] .toggle svg { transform: rotate(-8deg); }
+  .projects[open] .display { animation: reveal .32s ease-out; }
   .project:has(:checked) .detail { animation: reveal .32s ease-out; }
   @keyframes reveal { from { opacity: 0; transform: translateY(3px); } }
 }

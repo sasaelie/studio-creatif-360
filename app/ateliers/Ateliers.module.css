@@ -46,7 +46,7 @@
   text-wrap: balance;
 }
 .thread { width: clamp(10rem, 50%, 14rem); max-width: 100%; margin: .9rem auto 0; }
-.catalog {
+.catalog, .requests {
   display: grid;
   gap: var(--gap);
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -67,7 +67,7 @@
   box-shadow: 0 12px 21px -18px #41354a59, inset 0 1px 2px #ffffff90;
   -webkit-tap-highlight-color: transparent;
 }
-.catalog li::before, .birthday::before {
+.catalog li::before, .requests > section::before {
   content: '';
   position: absolute;
   inset: .43rem;
@@ -76,7 +76,7 @@
   pointer-events: none;
 }
 .presentation h2 { font-size: clamp(1.65rem, 6.9cqi, 2.2rem); }
-.presentation p, .birthday p { color: #4a4550; margin-top: .68rem; line-height: 1.5; text-wrap: pretty; }
+.presentation p, .requests > section > p { color: #4a4550; margin-top: .68rem; line-height: 1.5; text-wrap: pretty; }
 .price, .soon { display: block; color: var(--rose); margin-top: .75rem; font-weight: 650; }
 .offer > svg { justify-self: center; width: 110%; }
 .choices {
@@ -114,25 +114,30 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.birthday {
+.requests { margin-top: var(--gap); }
+.requests:has(details[open]) { align-items: start; }
+.requests > section {
   position: relative;
   min-width: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.2rem;
+  flex-direction: column;
+  align-items: flex-start;
   padding: clamp(1.4rem, 5.2cqi, 2rem);
-  background: #eeeafa;
-  border-radius: 1.5rem 3rem 1.5rem 1.5rem;
+  border-radius: 1.5rem 1.5rem 1.5rem 3rem;
+  background: #faede7;
 }
-.birthday div { flex: 1 1 24rem; max-width: 60ch; }
-.birthday:has(a:active) { box-shadow: inset 0 2px 6px #69445314; }
+.requests > section + section { background: #eeeafa; border-radius: 1.5rem 3rem 1.5rem 1.5rem; }
+.requests > section > p { margin-bottom: 1.15rem; }
+.requests > section > :is(a, details) { margin-top: auto; }
+.requests > section:has(:is(a, summary):active) { box-shadow: inset 0 2px 6px #69445314; }
 .collection > .back { display: flex; width: fit-content; margin: 2rem auto 0; }
 @container collection (max-width: 56rem) {
   .catalog { grid-template-columns: 1fr; }
   .offer, .upcoming { grid-template-columns: minmax(0, 1fr) min(36%, 10rem); }
   .offer > svg { grid-row: 1; grid-column: 2; }
+}
+@container collection (max-width: 41rem) {
+  .requests { grid-template-columns: 1fr; }
 }
 @container collection (max-width: 28rem) {
   .choices { gap: .6rem; }

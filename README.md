@@ -173,7 +173,8 @@ de confirmer. La suppression efface aussi les inscriptions et leurs références
 paiement et invalide leurs liens. Elle ne déclenche aucun message ni remboursement.
 Si les données changent entre la lecture et la confirmation, relire le récapitulatif.
 
-La rubrique `/ateliers#prive` permet de découvrir les projets de confection du Studio.
+Dans la carte « Cours particuliers et ateliers privés » de `/ateliers#prive`,
+« Découvrir les projets » déplie les six cases sur place, même sans JavaScript.
 Le choix reste local et les réservations privées sont annoncées à venir.
 Les dates devront être proposées par le Studio. Le contact pour les anniversaires
 reste disponible dans `/ateliers#anniversaire`.

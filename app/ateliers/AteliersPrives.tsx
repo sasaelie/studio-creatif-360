@@ -13,12 +13,12 @@ const projets = [
 ] as const
 
 export default function AteliersPrives() {
-  return <section id="prive" aria-labelledby="titre-prive" className={styles.private}>
-    <header className={styles.intro}>
+  return <details className={styles.projects}>
+    <summary className={styles.toggle}>
       <CintreFleuri />
-      <h2 id="titre-prive">Ateliers <em>privés</em></h2>
-      <p>Quel modèle aimeriez-vous coudre, en solo ou avec les personnes de votre choix ?</p>
-    </header>
+      <span className={styles.show}>Découvrir les projets</span>
+      <span className={styles.hide}>Masquer les projets</span>
+    </summary>
     <div className={styles.display}>
       <fieldset className={styles.glass}>
         <legend className="sr-only">Choisir un projet de confection</legend>
@@ -41,5 +41,5 @@ export default function AteliersPrives() {
       <p className={styles.status}>Réservations à venir</p>
       <p className={styles.dates}>Vous pourrez choisir parmi les créneaux proposés par le Studio.</p>
     </div>
-  </section>
+  </details>
 }
