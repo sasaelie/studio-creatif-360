@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { projets } from '@/data/ateliers-prives'
 import { CintreFleuri, Corset, Djellaba, Kimono, Training } from './MotifsPrives'
 import styles from './AteliersPrives.module.css'
@@ -18,7 +19,11 @@ export default function AteliersPrives() {
             <span id={'nom-' + id}>{nom}</span>
             <span id={'statut-' + id} className={styles.status}>À venir</span>
           </label>
-          <p className={styles.detail} id={'detail-' + id}>{detail}</p>
+          <p className={styles.detail} id={'detail-' + id}>
+            {detail}
+            {id === 'kimono' &&
+              <Link className={styles.magazine} href="/ateliers/prives/kimono">Feuilleter le magazine</Link>}
+          </p>
         </div>
       })}
       {[0, 1].map(key => <div key={key} className={styles.soon}>

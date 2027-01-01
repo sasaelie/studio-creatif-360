@@ -106,6 +106,17 @@
   text-wrap: pretty;
 }
 .project:has(:checked) .detail { visibility: visible; }
+.magazine {
+  display: block;
+  width: fit-content;
+  margin: .35rem auto 0;
+  padding: .8rem .5rem;
+  font-weight: 650;
+  color: #842143;
+  text-decoration: underline;
+  text-underline-offset: .32em;
+}
+.magazine:is(:focus-visible, :hover, :active) { color: var(--pine); }
 @container prives (max-width: 20rem) {
   .cell, .soon { padding-inline: .2rem; font-size: 1rem; }
 }
