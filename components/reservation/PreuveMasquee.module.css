@@ -1,5 +1,6 @@
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: .75rem;
   color: #302939;
@@ -59,7 +60,7 @@
   align-items: center;
   gap: 0 .75rem;
 }
-.actions button {
+.actions button, .cancel {
   min-height: 2.8rem;
   margin-top: 0;
   font-weight: 600;
@@ -67,7 +68,8 @@
   text-align: left;
   color: var(--pine);
 }
-.actions button:disabled { opacity: .5; }
+.actions button:disabled, .cancel:disabled { opacity: .5; }
+.cancel { justify-self: center; }
 .actions button:last-child, .error { color: var(--wine); }
 .check {
   display: flex;
@@ -84,7 +86,7 @@
   height: 1.35rem;
   accent-color: var(--pine);
 }
-.show {
+.send {
   composes: action from '../ui/ActionLink.module.css';
   width: 100%;
   background-color: #e2f4ee;

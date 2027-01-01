@@ -27,6 +27,8 @@ let paypal = { handle: null, revision: crypto.randomUUID() }
 const paypalProfiles = new WeakMap()
 // Les coordonnées mémorisées ne font jamais partie des listes de séances ou d’inscrits.
 const bookingAccounts = new WeakMap()
+// Uniquement le contenu chiffré, distinct des données de l’inscription.
+const proofs = new WeakMap()
 
 function emptyBank() {
   return { iban: null, beneficiary: null, revision: crypto.randomUUID() }
@@ -204,12 +206,36 @@ function ticket(params) {
   return { title, audience, starts_at, minutes, price_cents, payment: booking.payment, paid: booking.paid }
 }
 
+function pendingTransfer(requestId) {
+  const slot = workshops.find(item => item.bookings.has(requestId))
+  const person = slot?.bookings.get(requestId)
+  return slot?.price_cents > 0 && person?.payment === 'virement' && !person.paid ? person : null
+}
+
+function proofStatus(requestId) {
+  const person = pendingTransfer(requestId)
+  if (!person) return 'unavailable'
+  return proofs.has(person) ? 'received' : 'empty'
+}
+
+function submitProof({ p_request, p_writer, p_ciphertext }) {
+  // La comparaison avec l’empreinte de la clé configurée est couverte par les tests SQL.
+  const person = pendingTransfer(p_request)
+  if (!person || typeof p_writer !== 'string' || !/^[a-f0-9]{64}$/i.test(p_writer) ||
+      typeof p_ciphertext !== 'string' || p_ciphertext.length < 64 || p_ciphertext.length > 300000 ||
+      p_ciphertext.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(p_ciphertext)) return 'unavailable'
+  if (proofs.has(person)) return 'received'
+  proofs.set(person, p_ciphertext)
+  return 'saved'
+}
+
 function manage(params) {
   const workshop = findWorkshop(params.p_id)
   if (!workshop) return 'invalid'
   if (params.p_action === 'release') {
     const entry = [...workshop.bookings].find(([, person]) => person.id === params.p_booking)
     if (!entry) return 'invalid'
+    proofs.delete(entry[1])
     workshop.bookings.delete(entry[0])
   } else if (params.p_action === 'open' || params.p_action === 'close') {
     if (params.p_action === 'open' && conflicts([workshop])) return 'conflict'
@@ -225,6 +251,7 @@ function markPaid(params) {
   const person = [...workshop.bookings.values()].find(person => person.id === params.p_booking)
   if (!person) return 'invalid'
   person.paid = true
+  proofs.delete(person)
   paypalProfiles.delete(person)
   return 'updated'
 }
@@ -250,16 +277,23 @@ async function serve(request, response) {
   if (request.method === 'GET' && pathname === '/rest/v1/studio_contact_settings') return reply(contact)
   if (!post) return denied()
 
+  const limit = pathname === '/rest/v1/rpc/studio_submit_proof' ? 301000 : 10000
   let body = ''
   for await (const chunk of request) {
     body += chunk
-    if (body.length > 10000) throw new RangeError('Corps de test trop long.')
+    if (body.length > limit) throw new RangeError('Corps de test trop long.')
   }
   const params = JSON.parse(body || '{}')
   if (pathname === '/auth/v1/token') {
     if (params.email !== user.email || params.password !== 'atelier-local-essai') return denied()
     signedIn = true
     return reply({ user, access_token: 'local-studio-session', token_type: 'bearer', refresh_token: 'local-only', expires_in: 3600 })
+  }
+  if (pathname === '/auth/v1/logout') {
+    if (!admin) return denied()
+    signedIn = false
+    response.writeHead(204).end()
+    return
   }
   if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
   if (params.p_scope !== 'preview') return denied()
@@ -276,13 +310,23 @@ async function serve(request, response) {
   }
   if (pathname === '/rest/v1/rpc/studio_reserve_with_payment') return reply(reserve(params))
   if (pathname === '/rest/v1/rpc/studio_ticket') return reply(ticket(params))
+  if (pathname === '/rest/v1/rpc/studio_proof_status') return reply(proofStatus(params.p_request))
+  if (pathname === '/rest/v1/rpc/studio_submit_proof') return reply(submitProof(params))
   if (!admin) return denied()
-  if (pathname === '/rest/v1/rpc/studio_admin_live_proof') {
+  if (pathname === '/rest/v1/rpc/studio_admin_proofs') {
+    return reply(workshops.flatMap(slot => [...slot.bookings.values()]
+      .filter(person => proofs.has(person)).map(person => person.id)))
+  }
+  if (pathname === '/rest/v1/rpc/studio_admin_proof') {
     const slot = findWorkshop(params.p_id)
-    if (!slot?.price_cents) return reply(null)
-    const entry = [...slot.bookings].find(([, person]) =>
-      person.id === params.p_booking && person.payment === 'virement' && !person.paid)
-    return reply(entry ? createHash('sha256').update('studio-proof/preview/' + entry[0]).digest('hex') : null)
+    if (slot) {
+      for (const [requestId, person] of slot.bookings) {
+        if (person.id !== params.p_booking || !proofs.has(person)) continue
+        const digest = createHash('sha256').update(requestId.toLowerCase()).digest('hex')
+        return reply(digest + ':' + proofs.get(person))
+      }
+    }
+    return reply(null)
   }
   if (pathname === '/rest/v1/rpc/studio_admin_paypal') return reply(paypal)
   if (pathname === '/rest/v1/rpc/studio_save_paypal') {

@@ -5,8 +5,8 @@ import { prepareProof } from '@/lib/demo-proof'
 import styles from './PreuveMasquee.module.css'
 
 type Props = {
-  onShow: (jpeg: Uint8Array) => Promise<void>
-  busy: boolean
+  onSend: (image: File) => Promise<string | void>
+  onCancel: () => void
 }
 
 const maxBytes = 168_000
@@ -32,7 +32,7 @@ function draw(canvas: HTMLCanvasElement, source: ImageBitmap, lines: number[]) {
   }
 }
 
-// Seul l’aperçu déjà masqué sert à produire le JPEG transmis en direct.
+// On réencode les pixels de l’aperçu, sans le nom ni les métadonnées du fichier choisi.
 async function compress(preview: HTMLCanvasElement) {
   const copy = document.createElement('canvas')
   try {
@@ -45,7 +45,7 @@ async function compress(preview: HTMLCanvasElement) {
       for (const quality of [.86, .68, .5]) {
         const jpeg = await new Promise<Blob | null>(resolve => copy.toBlob(resolve, 'image/jpeg', quality))
         if (jpeg?.type === 'image/jpeg' && jpeg.size && jpeg.size <= maxBytes) {
-          return new Uint8Array(await jpeg.arrayBuffer())
+          return new File([jpeg], 'justificatif.jpg', { type: 'image/jpeg' })
         }
       }
     }
@@ -55,8 +55,9 @@ async function compress(preview: HTMLCanvasElement) {
   }
 }
 
-export default function PreuveMasquee({ onShow, busy }: Props) {
+export default function PreuveMasquee({ onSend, onCancel }: Props) {
   const help = useId()
+  const chooser = useRef<HTMLInputElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const source = useRef<ImageBitmap | null>(null)
   const version = useRef(0)
@@ -65,7 +66,7 @@ export default function PreuveMasquee({ onShow, busy }: Props) {
   const [cursor, setCursor] = useState(50)
   const [checked, setChecked] = useState(false)
   const [error, setError] = useState('')
-  const locked = busy || stage === 'reading' || stage === 'sending'
+  const locked = stage === 'reading' || stage === 'sending'
   const visible = stage === 'ready' || stage === 'sending'
 
   function clear(message = '') {
@@ -81,6 +82,7 @@ export default function PreuveMasquee({ onShow, busy }: Props) {
   }
 
   useEffect(() => {
+    chooser.current?.focus({ preventScroll: true })
     const preview = canvas.current
     const wipe = () => clear()
     window.addEventListener('pagehide', wipe)
@@ -98,7 +100,7 @@ export default function PreuveMasquee({ onShow, busy }: Props) {
     const current = version.current
     setStage('reading')
     try {
-      const result = await prepareProof(file, 'direct')
+      const result = await prepareProof(file, 'virement')
       if (current !== version.current) return
       if ('error' in result) return clear(result.error)
       const image = await createImageBitmap(result.proof.file)
@@ -115,6 +117,7 @@ export default function PreuveMasquee({ onShow, busy }: Props) {
   function edit(next: number[]) {
     if (locked || !canvas.current || !source.current) return
     setChecked(false)
+    setError('')
     try {
       draw(canvas.current, source.current, next)
       setLines(next)
@@ -132,36 +135,39 @@ export default function PreuveMasquee({ onShow, busy }: Props) {
     event.preventDefault()
   }
 
-  async function show() {
+  async function send() {
     if (locked || !checked || stage !== 'ready' || !canvas.current) return
     const current = version.current
     setStage('sending')
-    source.current?.close()
-    source.current = null
+    setError('')
     try {
       const jpeg = await compress(canvas.current)
       if (current !== version.current) return
       if (!jpeg) return clear('La capture reste trop lourde. Recadrez-la sur le virement puis réessayez.')
-      await onShow(jpeg)
-      if (current === version.current) clear()
-    } catch {
-      if (current === version.current) clear('La présentation a été interrompue. Vérifiez la connexion avec l’équipe.')
+      const failure = await onSend(jpeg)
+      if (current !== version.current) return
+      if (!failure) return clear()
+      setError(failure)
+    } catch (error) {
+      if (current !== version.current) return
+      console.warn('[PreuveMasquee.tsx > send] Envoi non confirmé', error instanceof Error ? error.name : typeof error)
+      setError('Envoi non confirmé. Vérifiez votre connexion, puis réessayez.')
     }
+    setStage('ready')
   }
 
   return <div className={styles.panel} aria-busy={locked}>
     <label className={styles.choose}>
       {visible ? 'Changer de capture' : 'Choisir ma capture'}
-      <input type="file" accept="image/jpeg,image/png" disabled={locked} onChange={event => {
+      <input ref={chooser} type="file" accept="image/jpeg,image/png" disabled={locked} onChange={event => {
         const file = event.currentTarget.files?.[0]
         event.currentTarget.value = ''
         if (file) void choose(file)
       }} />
     </label>
     {!visible && <p role="status">{stage === 'reading' ? 'Préparation de votre aperçu…' : 'JPEG ou PNG, 3 Mo maximum. La capture reste sur votre appareil jusqu’à votre accord.'}</p>}
-    {error && <p role="alert" className={styles.error}>{error}</p>}
     <div hidden={!visible}>
-      <p id={help}>Touchez les lignes à cacher. Laissez visibles le montant, la date, la référence et le bénéficiaire.
+      <p id={help}>Le masquage est manuel. Touchez chaque ligne à cacher, y compris votre numéro de compte et votre solde. Gardez visibles le montant, la date, la référence et le bénéficiaire.
         <span className={styles.keys}> Au clavier, déplacez le repère avec les flèches haut et bas, puis appuyez sur Entrée.</span>
       </p>
       <div className={styles.preview}>
@@ -182,9 +188,11 @@ export default function PreuveMasquee({ onShow, busy }: Props) {
         <input type="checkbox" required disabled={locked || !visible} checked={checked} onChange={event => setChecked(event.target.checked)} />
         J’ai masqué mon IBAN, mon solde et les autres opérations.
       </label>
-      <button type="button" className={styles.show} disabled={locked || !checked} onClick={show}>
-        {stage === 'sending' ? 'Présentation…' : 'Montrer ma preuve'}
+      <button type="button" className={styles.send} disabled={locked || !checked} onClick={send}>
+        {stage === 'sending' ? 'Envoi en cours…' : 'Envoyer le justificatif'}
       </button>
     </div>
+    {error && <p role="alert" className={styles.error}>{error}</p>}
+    <button className={styles.cancel} type="button" disabled={stage === 'sending'} onClick={onCancel}>Annuler l’ajout</button>
   </div>
 }

@@ -7,7 +7,7 @@ import { canApproveTransfer, confirmed } from '@/lib/demo-payment'
 import { brusselsDate } from '@/lib/calendar-dates'
 import { needsReview, submitted, type AdminWorkshop, type BookingActions, type Participant, type SeriesActions } from '@/lib/organiser'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
-import PreuveDirecte from './PreuveDirecte'
+import { PreuveOrganisateur } from './PreuveVirement'
 import PartageBillet from './PartageBillet'
 import VirementOrganisateur from './VirementOrganisateur'
 import SupprimerAtelier from './SupprimerAtelier'
@@ -86,8 +86,8 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
     {person.phone && <a href={'tel:' + person.phone.replace(/[^+0-9]/g, '')}>{person.phone}</a>}
     <EtatPaiement person={person} price={session.price_cents} />
     {person.reference && <p>Référence · {person.reference}{person.stage && <> · {price}</>}</p>}
-    {!demoAct && !simulateDelivery && transfer && awaiting && !person.stage &&
-      <PreuveDirecte workshop={session.id} booking={person.id} onViewed={() => setViewed(true)} />}
+    {!demoAct && !simulateDelivery && transfer && awaiting && !person.stage && person.hasProof &&
+      <PreuveOrganisateur workshop={session.id} booking={person.id} onViewed={() => setViewed(true)} />}
     {demoAct && transfer && (awaiting || person.stage === 'requested')
       ? <VirementOrganisateur key={person.stage} workshop={session.id} person={person} price={price} act={demoAct}>
         {record}

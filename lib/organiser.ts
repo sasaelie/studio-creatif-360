@@ -18,6 +18,7 @@ export interface Participant {
   stage?: DemoStage
   expiresAt?: number
   reviewAt?: number
+  hasProof?: boolean
   proof?: DemoProof
   reason?: string
   ticketId?: string

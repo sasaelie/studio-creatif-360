@@ -1,53 +1,63 @@
 'use server'
 
-import { createHash } from 'node:crypto'
 import { getAdminToken } from '@/lib/admin-session'
 import { studioScope } from '@/lib/studio-scope'
 import { studioClient } from '@/lib/studio-supabase'
 import { validRequest } from '@/lib/ticket'
-import { readTicket } from './billet/actions'
+import { acceptsProofs, openProof, sealProof, submittedImage } from '@/lib/transfer-proof'
 
-export type ProofParty = { request: string } | { workshop: string; booking: string }
+type Status = 'empty' | 'received' | 'unavailable'
 
-const digest = (value: string) => createHash('sha256').update(value).digest('hex')
-
-// L’équipe et le porteur du billet obtiennent le même canal sans échanger
-// leurs identifiants. Aucun fichier ne passe par une action serveur.
-async function accessSeed(party: ProofParty) {
-  const p_scope = studioScope()
-  if ('request' in party) {
-    if (!validRequest(party.request)) return null
-    const ticket = await readTicket(party.request)
-    if (typeof ticket === 'string' || ticket.payment !== 'virement' || !ticket.price_cents || ticket.paid) return null
-    return digest('studio-proof/' + p_scope + '/' + party.request.toLowerCase())
-  }
-  if (!validRequest(party.workshop) || !validRequest(party.booking)) return null
-  const token = await getAdminToken()
-  if (!token) return null
-  const { data, error } = await studioClient(token).rpc('studio_admin_live_proof', {
-    p_scope, p_id: party.workshop, p_booking: party.booking,
+async function status(request: string): Promise<Status> {
+  if (!validRequest(request) || !acceptsProofs()) return 'unavailable'
+  const { data, error } = await studioClient().rpc('studio_proof_status', {
+    p_scope: studioScope(), p_request: request,
   })
-  if (error || typeof data !== 'string' || !/^[a-f0-9]{64}$/.test(data)) return null
-  return data
+  if (error) throw error
+  return data === 'empty' || data === 'received' ? data : 'unavailable'
 }
 
-export async function proofAccess(party: ProofParty) {
+export async function getProofStatus(request: string): Promise<Status> {
   try {
-    if (!party || typeof party !== 'object') return null
-    const key = process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY
-    const url = process.env.STUDIO_SUPABASE_URL
-    if (!key || !url) return null
-    const fixture = process.env.STUDIO_E2E === '1' && studioScope() === 'preview' &&
-      url === 'http://127.0.0.1:37391' && key === 'studio-local-publishable'
-    if (!fixture && (!key.startsWith('sb_publishable_') || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url))) return null
-    const seed = await accessSeed(party)
-    if (!seed) return null
-    return {
-      endpoint: new URL('/realtime/v1', url).href.replace(/^http/, 'ws'), publishable: key,
-      room: digest('room/' + seed), secret: digest('proof/' + seed),
-    }
+    return await status(request)
   } catch (error) {
-    console.warn('[preuve.ts > proofAccess] Direct indisponible, type reçu', typeof error)
+    console.warn('[preuve.ts > getProofStatus] État indisponible', typeof error)
+    return 'unavailable'
+  }
+}
+
+export async function submitProof(request: string, form: FormData): Promise<'saved' | 'received' | 'unavailable' | 'invalid' | 'retry'> {
+  try {
+    const image = submittedImage(form)
+    if (!image) return 'invalid'
+    // Vérifier la demande avant le décodage, puis sous verrou lors du dépôt.
+    const current = await status(request)
+    if (current !== 'empty') return current
+    const proof = await sealProof(image, request)
+    if (!proof) return 'invalid'
+    const { data, error } = await studioClient().rpc('studio_submit_proof', {
+      p_scope: studioScope(), p_request: request, ...proof,
+    })
+    if (error) throw error
+    return data === 'saved' || data === 'received' || data === 'unavailable' ? data : 'retry'
+  } catch (error) {
+    console.warn('[preuve.ts > submitProof] Envoi non confirmé', typeof error)
+    return 'retry'
+  }
+}
+
+export async function readProof(workshop: string, booking: string): Promise<string | null> {
+  if (!validRequest(workshop) || !validRequest(booking) || !acceptsProofs()) return null
+  try {
+    const token = await getAdminToken()
+    if (!token) return null
+    const { data, error } = await studioClient(token).rpc('studio_admin_proof', {
+      p_scope: studioScope(), p_id: workshop, p_booking: booking,
+    })
+    if (error) throw error
+    return openProof(data)
+  } catch (error) {
+    console.warn('[preuve.ts > readProof] Consultation indisponible', typeof error)
     return null
   }
 }

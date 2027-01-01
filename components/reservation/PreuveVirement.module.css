@@ -1,0 +1,31 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+  gap: .65rem;
+  padding: clamp(.8rem, 3vw, 1.15rem);
+  margin-block: .55rem;
+  text-align: left;
+  background: #f7f4fb;
+  border-radius: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.panel p { line-height: 1.5; font-size: .96rem; margin: 0; }
+.panel strong { color: var(--pine); }
+.panel[data-sent] { background: #edf6f3; }
+.action {
+  composes: action from '../ui/ActionLink.module.css';
+  justify-self: start;
+  background-color: white;
+}
+.panel > canvas {
+  max-width: 100%;
+  max-height: 72svh;
+  height: auto;
+  justify-self: center;
+  border: 1px solid #69445333;
+}
+@media print {
+  .panel { display: none; }
+}

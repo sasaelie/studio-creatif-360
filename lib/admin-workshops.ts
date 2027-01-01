@@ -20,7 +20,7 @@ export async function workshopAdmin() {
 }
 
 type AdminClient = Awaited<ReturnType<typeof workshopAdmin>>
-type WorkshopRpc = 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
+type WorkshopRpc = 'studio_admin_proofs' | 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
   | 'studio_create_schedule' | 'studio_admin_ticket' | 'studio_series_summary' | 'studio_delete_series' | 'studio_manage_series'
 
 export function isSeriesSummary(data: unknown): data is SeriesSummary {
@@ -59,8 +59,22 @@ function isWorkshop(row: AdminWorkshop): boolean {
 }
 
 export async function readAdminWorkshops(client?: AdminClient): Promise<AdminWorkshop[] | null> {
-  const rows = await workshopRpc(client ?? await workshopAdmin(), 'studio_admin_workshops')
-  if (Array.isArray(rows) && rows.every(isWorkshop)) return rows
+  const admin = client ?? await workshopAdmin()
+  const [rows, proofs] = await Promise.all([
+    workshopRpc(admin, 'studio_admin_workshops'),
+    workshopRpc(admin, 'studio_admin_proofs'),
+  ])
+  if (Array.isArray(rows) && rows.every(isWorkshop)) {
+    // Aucune image dans le planning. Une erreur de lecture laisse les séances accessibles.
+    if (!Array.isArray(proofs)) return rows
+    const received = new Set(proofs)
+    return rows.map((row: AdminWorkshop) => ({
+      ...row,
+      bookings: row.bookings.map(person => ({
+        ...person, hasProof: person.payment === 'virement' && !person.paid && received.has(person.id),
+      })),
+    }))
+  }
   console.error('[admin-workshops.ts > readAdminWorkshops] Planning illisible, résultat reçu', Array.isArray(rows) ? rows.length : typeof rows)
   return null
 }

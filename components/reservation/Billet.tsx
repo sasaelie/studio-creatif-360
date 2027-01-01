@@ -7,7 +7,7 @@ import { site } from '@/data/site'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
 import { observeDemoTicket } from './demo-tickets'
 import CoordonneesVirement from './CoordonneesVirement'
-import PreuveDirecte from './PreuveDirecte'
+import PreuveVirement from './PreuveVirement'
 import ReglementPaypal from './ReglementPaypal'
 import { reference, sampleHash, type Ticket } from '@/lib/ticket'
 import buttons from '../ui/ActionLink.module.css'
@@ -27,7 +27,7 @@ function Reglement({ ticket, request }: Pick<Props, 'ticket' | 'request'>) {
   if (ticket.payment === 'virement') return <>
     <CoordonneesVirement request={request} />
     <p>Faites le virement dans votre application bancaire. Nous confirmerons votre place après vérification. Si vous avez déjà payé, ne refaites pas le virement.</p>
-    <PreuveDirecte request={request} />
+    <PreuveVirement key={request} request={request} />
   </>
   return <p>Contactez l’atelier avec la référence {code} pour les modalités de règlement.</p>
 }

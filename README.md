@@ -79,7 +79,7 @@ regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
 puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`,
-`supabase/suppression.sql`, `supabase/gestion.sql`, `supabase/bank-settings.sql`, `supabase/paypal-settings.sql` et `supabase/live-proof.sql` dans cet ordre avant d’ouvrir les
+`supabase/suppression.sql`, `supabase/gestion.sql`, `supabase/bank-settings.sql`, `supabase/paypal-settings.sql`, `supabase/live-proof.sql` et `supabase/transfer-proofs.sql` dans cet ordre avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -118,7 +118,7 @@ inscriptions fictives jusqu’au rechargement de la page. Ouvrir
   examiner dans l’historique. Aucun remboursement automatique.
 
 La simulation de dépôt est réservée aux images fictives. Pour les réservations réelles,
-la présentation facultative en direct décrite ci-dessous remplace le dépôt de fichier.
+le dépôt facultatif décrit ci-dessous permet à l’équipe de consulter la capture plus tard.
 Une capture ne prouve jamais le crédit bancaire.
 
 Cet essai ne donne aucun droit dans `/admin`. Utiliser des données fictives.
@@ -141,7 +141,8 @@ réservations existantes. La republication rouvre toutes les prochaines dates.
 Une séance sans inscrit peut changer de date ou d’horaire. Les changements
 communs (intitulé, groupe, capacité, tarif et règlements) exigent que toutes
 les séances à venir soient sans inscription. Le planning conserve 30 jours
-d’historique à l’écran.
+d’historique à l’écran. Pour les séances plus anciennes, seules les inscriptions
+dont un justificatif attend encore une décision restent visibles.
 
 Pour créer une série, sélectionner dans « Calendrier »
 une date et choisir « Créer un atelier ». Renseigner les heures de début et de fin.
@@ -192,20 +193,28 @@ Le site ne prélève aucun paiement et ne rembourse pas automatiquement.
 
 Le participant règle depuis sa banque avec les coordonnées de l’ASBL renseignées
 dans `/admin/virements`. Le site ne lui demande ni IBAN ni accès bancaire.
-Pour voir une preuve sans la conserver, convenir d’un moment avec l’équipe. L’organisateur ouvre
-« Voir une preuve en direct » dans la fiche de l’inscrit. Le participant ouvre « Montrer mon virement
-en direct » depuis son lien privé. Il masque les données inutiles puis confirme la présentation.
-Ne jamais demander d’envoi de pièce jointe par messagerie ni recopier une capture.
-
-L’accès est réservé au porteur du billet et à l’administration pour une demande de virement impayée.
-Le canal Supabase Realtime utilise la clé publique `sb_publishable_` et des messages éphémères
-sur WebSocket, sans table ni bucket d’images. L’original est vérifié localement (PNG/JPEG, 3 Mo,
-25 Mpx maximum). L’aperçu réencodé et masqué est limité à 168 000 octets, chiffré par Web Crypto
-(AES-GCM), puis vérifié avant affichage. Attente maximale de 3 minutes, affichage maximal de
-45 secondes, effacement à la fermeture ou quand l’organisateur masque la page.
-La capture d’écran externe ne peut pas être empêchée. Une coupure laisse la demande en attente.
+Le participant peut attendre le crédit sur le compte de l’ASBL ou choisir « Joindre un justificatif »
+depuis son lien privé. Il masque les données inutiles, confirme l’aperçu et peut quitter la page.
+L’équipe ouvre « Voir le justificatif » dans la fiche de l’inscrit sous `/admin/seances`.
 La consultation seule ne confirme rien. Si l’équipe accepte la preuve avant réception, elle doit
 ensuite vérifier le crédit sur le compte de l’ASBL. Le statut validé représente sa décision.
+
+Le navigateur vérifie le PNG ou JPEG (3 Mo et 25 Mpx maximum). L’aperçu masqué est limité à
+168 000 octets et 1 440 pixels de côté. Le serveur décode et réencode le JPEG sans métadonnées,
+puis le chiffre avec AES-256-GCM en liant l’image à la demande et à son environnement.
+Le planning reçoit seulement les identifiants des inscriptions avec justificatif. L’ouverture
+nécessite une session administrateur et une inscription toujours en attente. L’image disparaît
+du site à la validation ou au retrait, dans la même transaction. Une demande non traitée conserve
+son image. Les sauvegardes chiffrées suivent le cycle de rétention de l’hébergeur.
+
+Après la migration, utiliser une variable serveur sensible `STUDIO_PROOF_KEY` propre à chaque
+environnement (32 octets aléatoires en hexadécimal minuscule). Seule son empreinte dérivée
+se configure dans `studio_private.proof_writers(scope, digest)`. Le jeton est le SHA-256 en
+hexadécimal de la chaîne UTF-8 `studio-proof-writer/v1/<scope>/<clé hexadécimale>`.
+Le champ `digest` est le SHA-256 en hexadécimal de ce jeton en texte. Ne jamais copier la clé
+ou le jeton dans le SQL, le dépôt, les journaux ou les variables publiques. Avant de changer
+la clé, traiter les dépôts existants ou les rechiffrer. Sans configuration, le règlement par
+virement reste possible et l’équipe peut vérifier le crédit auprès de la banque.
 
 Le participant doit conserver le lien privé de suivi. Il affiche la réservation
 et son QR après confirmation, sans compte ni coordonnées du participant.
@@ -337,18 +346,20 @@ Dans chacun, définir uniquement les valeurs de simulation ci-dessous (shell POS
 
 ```sh
 export STUDIO_E2E=1 CI=1 VERCEL_ENV=preview STUDIO_ADMIN_EMAIL=admin@example.test
+export STUDIO_PROOF_KEY=$(node -p "require('node:crypto').randomBytes(32).toString('hex')")
 export STUDIO_BANK_IBAN=BE68539007547034 # Exemple de test local, ne jamais faire de virement
 export STUDIO_SUPABASE_URL=http://127.0.0.1:37391
 export STUDIO_SUPABASE_PUBLISHABLE_KEY=studio-local-publishable
 ```
 
 Dans le premier, lancer `node tests/fixtures/studio-api.mjs`.
-Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/bank.spec.ts tests/reservation.spec.ts tests/paypal.spec.ts tests/preuve-directe.spec.ts`.
+Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/bank.spec.ts tests/reservation.spec.ts tests/paypal.spec.ts tests/justificatif-differe.spec.ts`.
 Les deux contextes de navigation représentent l’administration et la famille.
+Le test isolé `node tests/transfer-proof.node.mjs` contrôle également le traitement des images sans connexion à une base.
 Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
 
 `tests/workshops.sql`, `tests/series.sql`, `tests/planning.sql`, `tests/suppression.sql`,
-`tests/gestion.sql`, `tests/bank-settings.sql` et `tests/live-proof.sql`
+`tests/gestion.sql`, `tests/bank-settings.sql`, `tests/live-proof.sql` (avant la migration des justificatifs) et `tests/transfer-proofs.sql` (après)
 contrôlent les règles de réservation dans une base locale jetable
 contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
 une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.
