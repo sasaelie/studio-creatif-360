@@ -8,8 +8,8 @@ import { coupes } from './coupes'
 import styles from './Kimono.module.css'
 
 const images = {
-  ceinture: { src: '/atelier/kimono/noeud.webp', alt: 'Les plis de la ceinture convergent vers un nœud simple. Une main tire sur un pan.' },
-  dos: { src: '/atelier/kimono/manche.webp', alt: 'Vue de dos, un bras levé déploie la manche ample dans la lumière.' },
+  ceinture: { src: '/atelier/kimono/noeud.webp', alt: 'Gros plan sur les plis de la ceinture rose autour du nœud.' },
+  dos: { src: '/atelier/kimono/manche.webp', alt: 'Dos de la veste rose, avec une large manche déployée.' },
 }
 
 export const metadata = pageMetadata({
@@ -21,6 +21,7 @@ export const metadata = pageMetadata({
 })
 
 function Couverture() {
+  const { src, alt, width, height } = coupes[0]
   return <section className={styles.cover} aria-labelledby="titre-kimono" data-cover="">
     <div className={styles.light} data-light="" aria-hidden="true" />
     <div className={styles.issue}>
@@ -32,7 +33,7 @@ function Couverture() {
     </div>
     <div className={styles.stage}>
       <div className={styles.model} data-model="">
-        <Image src={coupes[0].src} alt={coupes[0].alt} priority unoptimized width={1024} height={1536} />
+        <Image src={src} alt={alt} priority unoptimized width={width} height={height} />
       </div>
       <div className={styles.coverLine} data-foreground="">
         <p>Rose <em>sur rose</em></p>
@@ -65,10 +66,10 @@ function Manche() {
     <div className={styles.copy}>
       <p className={styles.folio}>La veste nouée <span /> La manche</p>
       <h2 id="titre-manche">En plein <em>vol.</em></h2>
-      <p>Un mouvement du poignet et la manche se déploie. À contre-jour, le rose prend des reflets de pêche.</p>
+      <p>La manche s’évase jusqu’à l’ourlet. Au creux des plis, le rose pâle vire au framboise.</p>
     </div>
     <div className={styles.back}>
-      <Image {...images.dos} unoptimized width={1024} height={1536} data-back="" />
+      <Image {...images.dos} unoptimized width={1254} height={1254} data-back="" />
     </div>
   </section>
 }
@@ -94,6 +95,6 @@ export default function KimonoPage() {
         <Link href="/ateliers/prives#titre-projets">Revoir les projets du Studio</Link>
       </div>
     </section>
-    <p className={styles.credit}>Étude de modèle · Visuels générés par IA pour cet aperçu</p>
+    <p className={styles.credit}>Visuels d’étude · Vêtements reconstitués par IA d’après les références de l’atelier</p>
   </Magazine>
 }

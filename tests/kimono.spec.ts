@@ -6,6 +6,31 @@ const sommaire = '/ateliers/prives#titre-projets'
 test.describe('La veste kimono', () => {
   test.use({ hasTouch: true })
 
+  test('les sept vues gardent leur format et le magazine ne contient aucune vidéo', async ({ page }) => {
+    await page.goto(magazine)
+    await expect(page.locator('main video, main iframe')).toHaveCount(0)
+    const images = page.locator('main article img')
+    await expect(images).toHaveCount(7)
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded()
+      expect(await image.evaluate(async node => {
+        const img = node as HTMLImageElement
+        await img.decode()
+        return img.naturalWidth === Number(img.getAttribute('width')) &&
+          img.naturalHeight === Number(img.getAttribute('height'))
+      })).toBe(true)
+      await expect(image).toBeVisible()
+      await expect(image).toHaveAttribute('alt', /\S/)
+      await expect(image).toHaveCSS('object-fit', 'contain')
+    }
+    const pieces = page.locator('[data-cover] img, [data-look] img')
+    await expect(pieces).toHaveCount(5)
+    expect(await pieces.evaluateAll(nodes => nodes.every(node => {
+      const { left, right } = node.getBoundingClientRect()
+      return left >= -1 && right <= innerWidth + 1
+    }))).toBe(true)
+  })
+
   test('du projet à la loupe puis au sommaire, sans ouvrir de réservation', async ({ page }) => {
     await page.goto(sommaire)
     const link = page.getByRole('link', { name: 'Feuilleter le magazine' })

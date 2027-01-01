@@ -12,6 +12,7 @@
   --rouge: #682034;
   --serif: var(--font-fraunces), Georgia, serif;
   --margin: clamp(1.25rem, 6vw, 8rem);
+  --relief: drop-shadow(0 .3rem .3rem #57272917) drop-shadow(.55rem 1.3rem 1rem #57272935);
   background: var(--paper);
   color: var(--rouge);
   overflow: clip;
@@ -80,23 +81,17 @@
 .masthead h1 span { display: block; text-transform: uppercase; padding-right: .04em; }
 .stage {
   flex: 1;
-  min-height: min(140vw, 52svh);
+  min-height: 48svh;
   position: relative;
 }
 .model {
   position: absolute;
-  inset: max(-5.4vw, -9svh) 0 0;
+  inset: 0 22% 4svh;
   pointer-events: none;
 }
 .model img {
-  position: absolute;
-  top: 0;
   height: 100%;
-  width: auto;
-  max-width: none;
-  aspect-ratio: 2/3;
-  left: 50%;
-  translate: -50% 0;
+  filter: var(--relief);
 }
 .coverLine {
   position: absolute;
@@ -209,12 +204,9 @@
 .sleeve .copy { grid-area: 1/2; padding-block: 3rem; }
 .back {
   grid-area: 1/1;
-  overflow: hidden;
-  display: grid;
-  aspect-ratio: 4/5;
-  align-items: start;
-  grid-template-rows: minmax(0, 1fr);
+  padding: 8% 6%;
 }
+.back img { filter: var(--relief); }
 .collection { padding: clamp(4rem, 8vw, 8rem) var(--margin); }
 .collection .copy { text-align: center; }
 .collection .copy h2 { margin-top: 0; }
@@ -233,25 +225,16 @@
   color: #6b5157;
   text-align: center;
 }
-@media (min-aspect-ratio: 6/5) and (min-width: 46rem) {
-  .model { inset: max(-10vw, -16svh) 0 -12svh; }
-  .coverLine a { color: #431020; }
-}
 @media (max-aspect-ratio: 6/5), (max-width: 46rem) {
-  .stage::after {
-    content: '';
-    position: absolute;
-    inset: 50% 0 0;
-    background: linear-gradient(transparent, #22091399);
-    pointer-events: none;
-  }
-  .coverLine { z-index: 1; color: white; text-shadow: 0 2px 12px #40091fa8; }
-  .coverLine a:focus-visible { outline-color: white; }
+  .cover { min-height: min(100svh, calc(164vw + 13rem)); }
+  .stage { min-height: min(108vw, 63svh); }
+  .model { inset: .6rem 4% calc(13vw + 9svh); }
 }
 @media (max-width: 46rem) {
   .cover { padding-top: calc(var(--site-header-height, 4.25rem) + 1.2rem); }
   .issue { margin-inline: 5%; font-size: .625rem; letter-spacing: .12em; }
   .masthead h1 em { margin: .2em 0 .1em; }
+  .model { bottom: calc(24vw + 9svh); }
   .coverLine p { font-size: 13.6vw; }
   .coverLine a { font-size: .72rem; }
   .knot, .sleeve, .closing {
@@ -273,6 +256,7 @@
   .masthead h1 { font-size: min(21vw, 28svh); }
   .masthead h1 em { font-size: 1.3rem; margin-top: -.7em; }
   .stage { min-height: 38svh; }
+  .model { inset: 0 24% 4svh; }
   .coverLine p { font-size: min(6vw, 12svh); }
 }
 @media (prefers-reduced-motion: no-preference) {

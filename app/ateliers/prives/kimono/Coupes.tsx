@@ -24,10 +24,10 @@ export default function Coupes() {
 
   return <>
     <div className={styles.spread}>
-      {coupes.slice(1).map(({ titre, src, alt }, i) =>
+      {coupes.slice(1).map(({ titre, src, alt, width, height }, i) =>
         <figure key={src} data-look="">
           <div className={styles.frame}>
-            <Image src={src} alt={alt} unoptimized width={1024} height={1536} />
+            <Image src={src} alt={alt} unoptimized width={width} height={height} />
             {ready && <button type="button" aria-label={'Agrandir · ' + titre} aria-haspopup="dialog"
               onClick={event => {
                 event.currentTarget.focus({ preventScroll: true })
@@ -64,7 +64,8 @@ export default function Coupes() {
             if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) navigate(dx > 0 ? -1 : 1)
             start.current = null
           }}>
-          <Image key={active.src} src={active.src} alt={active.alt} unoptimized loading="eager" width={1024} height={1536} />
+          <Image key={active.src} src={active.src} alt={active.alt} unoptimized loading="eager"
+            width={active.width} height={active.height} />
         </div>
         <div className={styles.caption}>
           <button type="button" aria-label="Coupe précédente" onClick={() => navigate(-1)}><ChevronLeft /></button>

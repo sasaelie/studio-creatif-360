@@ -6,15 +6,21 @@
   align-items: start;
   max-width: 68rem;
 }
-.spread figure:nth-child(even) { margin-top: 21%; }
-.spread figure:nth-child(2), .spread figure:nth-child(3) { width: 90%; }
-.spread figure:nth-child(3) { justify-self: end; }
+.spread figure:nth-child(2), .spread figure:nth-child(3) { margin-top: 21%; }
+.spread figure:nth-child(2) .frame { background: #e6ebe2; }
+.spread figure:nth-child(3) .frame { background: #eae5df; }
+.spread figure:nth-child(4) .frame { background: #e4ecf1; }
 .spread figcaption {
   font: italic 375 clamp(1.3rem, 2.8vw, 2.45rem)/1.1 var(--serif);
   letter-spacing: -.037em;
   margin-top: .55em;
 }
-.frame { position: relative; }
+.frame {
+  position: relative;
+  padding: 8% 5% max(10%, 3rem);
+  background: #f2e0d4;
+}
+.frame img { filter: drop-shadow(.2rem .55rem .5rem #44211b29); }
 .frame button {
   position: absolute;
   inset: 0;
@@ -26,15 +32,15 @@
   touch-action: manipulation;
 }
 .frame svg {
-  background: #26171abf;
-  color: white;
+  background: #fffcf8df;
+  color: var(--rouge);
   padding: .65rem;
   width: 2.45rem;
   height: 2.45rem;
   margin: .5rem;
   border-radius: 50%;
 }
-.frame button:is(:hover, :focus-visible) svg { background: var(--rouge); }
+.frame button:is(:hover, :focus-visible) svg { background: var(--rouge); color: white; }
 .frame button:active svg { scale: .88; }
 .viewer {
   position: fixed;
@@ -80,12 +86,11 @@
 .photo {
   min-width: 0;
   height: 100%;
-  max-width: 100%;
-  aspect-ratio: 2/3;
+  width: min(100%, 56rem);
   min-height: 0;
-  background: #f4e3da;
+  padding: min(4vw, 1.6rem);
 }
-.viewer .photo img { height: 100%; }
+.viewer .photo img { height: 100%; object-fit: contain; filter: var(--relief); }
 @media (orientation: landscape) and (max-height: 32rem) {
   .viewer[open] { grid-template: auto 1fr / 42% minmax(0, 1fr); }
   .photo { grid-area: 1 / 1 / 3; }
