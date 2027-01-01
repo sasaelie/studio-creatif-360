@@ -1,0 +1,27 @@
+.profile {
+  margin-block: .75rem .25rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: var(--pine);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  min-height: 2.8rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+  accent-color: var(--pine);
+}

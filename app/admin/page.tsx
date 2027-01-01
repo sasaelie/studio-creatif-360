@@ -99,6 +99,7 @@ export default async function AdminPage({ searchParams }: {
             <nav aria-label="Administration de l’atelier" className={styles.intro + ' ' + buttons.group}>
               <Link href="/admin/seances" prefetch={false} className={styles.primary}>Gérer les séances</Link>
               <Link href="/admin/virements" prefetch={false} className={styles.primary}>Virements</Link>
+              <Link href="/admin/paypal" prefetch={false} className={styles.primary}>PayPal</Link>
             </nav>
             <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />
           </>

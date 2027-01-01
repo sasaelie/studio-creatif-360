@@ -60,6 +60,7 @@ export default async function WorkshopsPage({ searchParams }: {
         <nav className={styles.links} aria-label="Administration de l’atelier">
           <Link href="/admin" prefetch={false}>Coordonnées</Link>
           <Link href="/admin/virements" prefetch={false}>Virements</Link>
+          <Link href="/admin/paypal" prefetch={false}>PayPal</Link>
           <form action="/admin/seances" method="get">
             {selected && <input type="hidden" name="jour" value={selected} />}
             <button type="submit">Actualiser</button>

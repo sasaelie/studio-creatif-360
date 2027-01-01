@@ -2,7 +2,17 @@
 
 import { studioScope } from '@/lib/studio-scope'
 import { studioClient } from '@/lib/studio-supabase'
+import { paypalForRequest } from '@/lib/paypal-store'
 import { validRequest, validTicket, type Ticket } from '@/lib/ticket'
+
+export async function readPaypalPayment(request: string) {
+  try {
+    return await paypalForRequest(request)
+  } catch (error) {
+    console.warn('[actions.ts > readPaypalPayment] Profil indisponible, type reçu', typeof error)
+    return null
+  }
+}
 
 export async function readTicket(id: string): Promise<Ticket | 'missing' | 'unavailable'> {
   if (!validRequest(id)) return 'missing'

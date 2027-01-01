@@ -54,7 +54,7 @@ async function submitTransfer(page: Page, first: string) {
   await page.locator('[name=last]').fill('Exemple')
   await page.locator('[name=email]').fill(first.toLowerCase() + '@example.test')
   await page.locator('[name=privacy]').check()
-  await page.getByRole('button', { name: 'Confirmer ma place' }).tap()
+  await page.getByRole('button', { name: 'Passer au paiement' }).tap()
 }
 
 if (process.env.STUDIO_E2E === '1') {

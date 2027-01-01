@@ -1,0 +1,100 @@
+.panel {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+  color: #302939;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.panel p { font-size: .94rem; line-height: 1.5; }
+.choose {
+  composes: action from '../ui/ActionLink.module.css';
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: #edf6f3;
+}
+.choose input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.choose:focus-within, .preview canvas:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 3px;
+}
+.preview {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: .8rem auto 0;
+  box-shadow: 0 0 0 1px #69445333;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.preview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 75svh;
+  height: auto;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.preview span {
+  display: none;
+  position: absolute;
+  inset-inline: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  border: 2px dashed var(--wine);
+  background: #edc9d473;
+}
+.preview canvas:focus-visible + span { display: block; }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .75rem;
+}
+.actions button {
+  min-height: 2.8rem;
+  margin-top: 0;
+  font-weight: 600;
+  font-size: .92rem;
+  text-align: left;
+  color: var(--pine);
+}
+.actions button:disabled { opacity: .5; }
+.actions button:last-child, .error { color: var(--wine); }
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  min-height: 2.8rem;
+  margin-block: .6rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.check input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--pine);
+}
+.show {
+  composes: action from '../ui/ActionLink.module.css';
+  width: 100%;
+  background-color: #e2f4ee;
+}
+@media (hover: none) {
+  .keys {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

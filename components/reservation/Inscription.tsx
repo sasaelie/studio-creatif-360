@@ -7,7 +7,6 @@ import { confirmed, type DemoAct, type DemoHistory } from '@/lib/demo-payment'
 import PaiementEssai from './PaiementEssai'
 import CoordonneesVirement from './CoordonneesVirement'
 import Billet from './Billet'
-import type { PaymentContact } from '@/lib/ticket'
 import { bookingMessages, formatSession, paymentLabels, type BookingStatus, type Payment, type Workshop } from '@/lib/workshop-types'
 import buttons from '../ui/ActionLink.module.css'
 import styles from './Seances.module.css'
@@ -24,7 +23,6 @@ export type DemoCheckout = {
 type Options = {
   session: Workshop
   request: string
-  contact: PaymentContact
   direct?: boolean
   demo?: DemoCheckout
 }
@@ -35,7 +33,7 @@ export default function Inscription({ request, ...options }: Options) {
     another={Boolean(nextRequest)} onAnother={() => startAnother(crypto.randomUUID())} />
 }
 
-function Formulaire({ session, request, contact, direct, demo, another, onAnother }: Options & {
+function Formulaire({ session, request, direct, demo, another, onAnother }: Options & {
   another: boolean; onAnother: () => void
 }) {
   const modes: Payment[] = session.payments ?? ['sur_place']
@@ -43,7 +41,7 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
   const onReceipt = demo?.receipt
   const [expanded, setExpanded] = useState(false)
   const [payment, setPayment] = useState<Payment>(retry?.payment && modes.includes(retry.payment) ? retry.payment : modes[0])
-  const online = Boolean(demo && session.price_cents > 0 && payment !== 'sur_place')
+  const online = session.price_cents > 0 && payment !== 'sur_place'
   const [status, submit, pending] = useActionState(async (previous: ReservationResult | null, form: FormData) => {
     if (demo) {
       const result = demo.book(session, payment, form)
@@ -78,7 +76,7 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
     }
     return <>
       <Billet ticket={{ ...session, payment: person?.payment ?? payment, paid: Boolean(person?.paid) }}
-        request={requestId} contact={contact} demo={Boolean(demo)} />
+        request={requestId} demo={Boolean(demo)} />
       {status === 'booked-email' && <p role="status">Un e-mail avec votre lien personnel est en route. Pensez à vérifier vos courriers indésirables.</p>}
       {status === 'booked-manual' && <p role="alert">Votre demande est enregistrée. L’envoi de l’e-mail n’a pas pu être confirmé. Conservez le lien personnel ci-dessus, sans refaire votre inscription.</p>}
       {child && session.remaining > 0 &&
@@ -99,7 +97,7 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
         {child && <label className={styles.wide}>Nom complet du responsable légal<input name="guardian" defaultValue={demo ? retry?.guardian ?? 'Dominique Exemple' : ''} minLength={2} maxLength={200} required autoComplete="name" /></label>}
         <label className={styles.wide}>Adresse e-mail<input name="email" defaultValue={demo ? retry?.email ?? 'participant@example.test' : ''} type="email" required autoComplete={demo ? 'off' : 'email'} maxLength={254} /></label>
       </div>
-      {demo && <div className={styles.total}><span>Total pour une place</span><strong>{formatSession(session).price}</strong></div>}
+      <div className={styles.total}><span>Total pour une place</span><strong>{formatSession(session).price}</strong></div>
       <fieldset className={styles.payments} disabled={pending}>
         <legend>Règlement{demo ? ' fictif' : ''}</legend>
         {modes.map(mode => <label key={mode}>
@@ -107,6 +105,8 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
           {paymentLabels[mode]}
         </label>)}
       </fieldset>
+      {online && !demo && <p role="status">Nous retenons votre place pendant le règlement.
+        Vous recevrez le QR code par e-mail après vérification par l’équipe.</p>}
       {!demo && (direct || expanded) && session.price_cents > 0 && payment === 'virement' && modes.includes(payment) &&
         <CoordonneesVirement workshop={session.id} />}
       {child && <label className={styles.check}><input name="parental" value="yes" type="checkbox" required />Je suis responsable légal de cet enfant et j’autorise sa participation à cette séance.</label>}

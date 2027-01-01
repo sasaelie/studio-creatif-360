@@ -1,6 +1,7 @@
--- Uniquement dans une base locale jetable, après les trois migrations du Studio.
+-- Uniquement dans une base locale jetable, après les migrations du Studio.
 -- Même administrateur fictif et même planning vide que dans tests/workshops.sql.
 begin;
+update studio_private.paypal_settings set handle = 'AtelierTest' where scope = 'preview';
 set local plpgsql.check_asserts = on;
 set local time zone 'UTC';
 set local role authenticated;

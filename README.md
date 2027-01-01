@@ -79,7 +79,7 @@ regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
 puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`,
-`supabase/suppression.sql`, `supabase/gestion.sql` et `supabase/bank-settings.sql` dans cet ordre avant d’ouvrir les
+`supabase/suppression.sql`, `supabase/gestion.sql`, `supabase/bank-settings.sql`, `supabase/paypal-settings.sql` et `supabase/live-proof.sql` dans cet ordre avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -117,11 +117,9 @@ inscriptions fictives jusqu’au rechargement de la page. Ouvrir
   L’annulation libère la place, invalide ce lien et signale les paiements à
   examiner dans l’historique. Aucun remboursement automatique.
 
-Il n’existe aucun dépôt de justificatif sur le serveur. Les contrôles d’image
-restent locaux à la simulation. Avant une ouverture réelle, le serveur devra
-refaire ces contrôles, limiter la taille et la fréquence des requêtes, vérifier
-les droits sur chaque réservation et gérer le stockage privé et la suppression.
-Une image recevable ne prouve jamais le crédit bancaire.
+La simulation de dépôt est réservée aux images fictives. Pour les réservations réelles,
+la présentation facultative en direct décrite ci-dessous remplace le dépôt de fichier.
+Une capture ne prouve jamais le crédit bancaire.
 
 Cet essai ne donne aucun droit dans `/admin`. Utiliser des données fictives.
 Utiliser `STUDIO_DEMO=1` en local pour l’essai, ou `STUDIO_DEMO=0` sur un aperçu
@@ -172,14 +170,42 @@ Le calendrier de `/reservation` est dédié aux cours collectifs.
 
 ### Règlements et réservations
 
-Le règlement sur place confirme immédiatement la réservation. L’administrateur
-configure les virements dans `/admin/virements`. PayPal.Me utilise
-`STUDIO_PAYPAL_ME` (identifiant seul). Tester les coordonnées avant publication.
-Le virement et PayPal.Me réservent
-la place en attente d’une vérification manuelle. L’organisateur contrôle la
-réception, rapproche la référence et enregistre le règlement ou libère la place.
-Il n’y a pas d’expiration automatique. Le numéro WhatsApp configuré dans
-`/admin` permet au participant de joindre lui-même une preuve de virement.
+Les ateliers gratuits et le règlement sur place donnent accès au QR dès l’inscription.
+Pour un virement ou PayPal, la place reste retenue sans expiration automatique.
+L’équipe rapproche le montant et la référence avant de confirmer ou de libérer la place.
+Le site ne prélève aucun paiement et ne rembourse pas automatiquement.
+
+#### PayPal.Me
+
+1. Depuis le compte professionnel de l’ASBL, créer ou retrouver son [profil PayPal.Me](https://www.paypal.com/paypalme/).
+2. Dans `/admin/paypal`, coller le lien du profil sans montant. Vérifier le nom de l’ASBL sur
+   la page PayPal avant de confirmer le réglage. Ne jamais saisir de mot de passe PayPal sur le site.
+3. Dans `/admin/seances`, choisir PayPal pour les séances voulues. Le profil de chaque demande payante
+   reste figé jusqu’à validation ou retrait. La désactivation concerne les nouvelles demandes.
+   Conserver un autre mode de paiement sur les séances publiées.
+4. Le lien du participant propose le montant en euros. Contrôler dans l’activité PayPal de l’ASBL
+   la référence, la devise et le montant reçu avec le statut « Terminé ». Confirmer dans l’agenda.
+   Le clic et le retour depuis PayPal ne valident rien. Les aperçus ne proposent pas de paiement réel.
+   La variable `STUDIO_PAYPAL_ME` sert uniquement aux demandes antérieures à la migration.
+
+#### Virement et justificatif facultatif
+
+Le participant règle depuis sa banque avec les coordonnées de l’ASBL renseignées
+dans `/admin/virements`. Le site ne lui demande ni IBAN ni accès bancaire.
+Pour voir une preuve sans la conserver, convenir d’un moment avec l’équipe. L’organisateur ouvre
+« Voir une preuve en direct » dans la fiche de l’inscrit. Le participant ouvre « Montrer mon virement
+en direct » depuis son lien privé. Il masque les données inutiles puis confirme la présentation.
+Ne jamais demander d’envoi de pièce jointe par messagerie ni recopier une capture.
+
+L’accès est réservé au porteur du billet et à l’administration pour une demande de virement impayée.
+Le canal Supabase Realtime utilise la clé publique `sb_publishable_` et des messages éphémères
+sur WebSocket, sans table ni bucket d’images. L’original est vérifié localement (PNG/JPEG, 3 Mo,
+25 Mpx maximum). L’aperçu réencodé et masqué est limité à 168 000 octets, chiffré par Web Crypto
+(AES-GCM), puis vérifié avant affichage. Attente maximale de 3 minutes, affichage maximal de
+45 secondes, effacement à la fermeture ou quand l’organisateur masque la page.
+La capture d’écran externe ne peut pas être empêchée. Une coupure laisse la demande en attente.
+La consultation seule ne confirme rien. Si l’équipe accepte la preuve avant réception, elle doit
+ensuite vérifier le crédit sur le compte de l’ASBL. Le statut validé représente sa décision.
 
 Le participant doit conserver le lien privé de suivi. Il affiche la réservation
 et son QR après confirmation, sans compte ni coordonnées du participant.
@@ -317,12 +343,12 @@ export STUDIO_SUPABASE_PUBLISHABLE_KEY=studio-local-publishable
 ```
 
 Dans le premier, lancer `node tests/fixtures/studio-api.mjs`.
-Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/bank.spec.ts tests/reservation.spec.ts`.
+Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/bank.spec.ts tests/reservation.spec.ts tests/paypal.spec.ts tests/preuve-directe.spec.ts`.
 Les deux contextes de navigation représentent l’administration et la famille.
 Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
 
 `tests/workshops.sql`, `tests/series.sql`, `tests/planning.sql`, `tests/suppression.sql`,
-`tests/gestion.sql` et `tests/bank-settings.sql`
+`tests/gestion.sql`, `tests/bank-settings.sql` et `tests/live-proof.sql`
 contrôlent les règles de réservation dans une base locale jetable
 contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
 une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.

@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { getEmailHref } from '@/data/site'
+import { getPublicContact } from '@/lib/contact-store'
 import Seances from '@/components/reservation/Seances'
 import Calendrier from '@/components/atelier/Calendrier'
 import { pageMetadata } from '@/lib/page-metadata'
@@ -17,7 +19,7 @@ export const metadata = pageMetadata({
 export default async function ReservationPage({ searchParams }: {
   searchParams: Promise<{ vue?: string | string[] }>
 }) {
-  const params = await searchParams
+  const [params, { email }] = await Promise.all([searchParams, getPublicContact()])
   return <section className={`${sheet.page} ${styles.page}`}>
     <div className={`${sheet.sheet} ${styles.reservation}`}>
       <AnciennesDemandes />
@@ -37,6 +39,7 @@ export default async function ReservationPage({ searchParams }: {
       <section className={styles.visit}>
         <h2>Avant de venir</h2>
         <p>Retrouvez <Link href="/localisation">l’adresse et l’itinéraire vers l’atelier</Link>. Pour une première séance, demandez-nous ce qu’il faut apporter avant d’acheter du matériel.</p>
+        <p>Un empêchement ? Pour annuler, reporter une séance ou demander un remboursement, <a href={getEmailHref(email, 'Ma réservation au Studio')}>écrivez à l’atelier</a> avec la date et la référence de votre réservation. Gardez votre QR code et vos coordonnées bancaires pour vous.</p>
         <p>Consultez notre <Link href="/rgpd">politique de confidentialité</Link> avant de nous transmettre des informations personnelles.</p>
       </section>
       <Link href="/#programme" className={sheet.back}>Retour aux ateliers</Link>

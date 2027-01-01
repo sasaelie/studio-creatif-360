@@ -23,6 +23,8 @@ const contact = {
 let workshops = []
 let signedIn = false
 let bank = emptyBank()
+let paypal = { handle: null, revision: crypto.randomUUID() }
+const paypalProfiles = new WeakMap()
 // Les coordonnées mémorisées ne font jamais partie des listes de séances ou d’inscrits.
 const bookingAccounts = new WeakMap()
 
@@ -186,6 +188,10 @@ function reserve(params) {
     payment: params.p_payment, paid: false, reference: 'SC-' + params.p_request.slice(0, 8).toUpperCase(),
   }
   if (booking.payment === 'virement' && workshop.price_cents > 0) bookingAccounts.set(booking, currentAccount())
+  if (booking.payment === 'paypal' && workshop.price_cents > 0) {
+    if (!paypal.handle) return 'invalid'
+    paypalProfiles.set(booking, { handle: paypal.handle })
+  }
   workshop.bookings.set(params.p_request, booking)
   return 'booked'
 }
@@ -219,6 +225,7 @@ function markPaid(params) {
   const person = [...workshop.bookings.values()].find(person => person.id === params.p_booking)
   if (!person) return 'invalid'
   person.paid = true
+  paypalProfiles.delete(person)
   return 'updated'
 }
 
@@ -234,6 +241,7 @@ async function serve(request, response) {
     workshops = []
     signedIn = false
     bank = emptyBank()
+    paypal = { handle: null, revision: crypto.randomUUID() }
     return reply({ fixture: 'studio-reservation' })
   }
   if (request.headers.apikey !== env.STUDIO_SUPABASE_PUBLISHABLE_KEY) return denied()
@@ -257,6 +265,11 @@ async function serve(request, response) {
   if (params.p_scope !== 'preview') return denied()
   if (pathname === '/rest/v1/rpc/studio_bank_enabled') return reply(Boolean(bank.iban))
   if (pathname === '/rest/v1/rpc/studio_bank_details') return reply(bankDetails(params))
+  if (pathname === '/rest/v1/rpc/studio_paypal_enabled') return reply(Boolean(paypal.handle))
+  if (pathname === '/rest/v1/rpc/studio_paypal_details') {
+    const booking = workshops.find(slot => slot.bookings.has(params.p_request))?.bookings.get(params.p_request)
+    return reply(paypalProfiles.get(booking) ?? null)
+  }
   if (pathname === '/rest/v1/rpc/studio_workshops') {
     return reply(workshops.filter(slot => !slot.closed && Date.parse(slot.starts_at) > Date.now())
       .map(({ closed, draft, bookings, ...slot }) => ({ ...slot, remaining: slot.capacity - bookings.size })))
@@ -264,6 +277,20 @@ async function serve(request, response) {
   if (pathname === '/rest/v1/rpc/studio_reserve_with_payment') return reply(reserve(params))
   if (pathname === '/rest/v1/rpc/studio_ticket') return reply(ticket(params))
   if (!admin) return denied()
+  if (pathname === '/rest/v1/rpc/studio_admin_live_proof') {
+    const slot = findWorkshop(params.p_id)
+    if (!slot?.price_cents) return reply(null)
+    const entry = [...slot.bookings].find(([, person]) =>
+      person.id === params.p_booking && person.payment === 'virement' && !person.paid)
+    return reply(entry ? createHash('sha256').update('studio-proof/preview/' + entry[0]).digest('hex') : null)
+  }
+  if (pathname === '/rest/v1/rpc/studio_admin_paypal') return reply(paypal)
+  if (pathname === '/rest/v1/rpc/studio_save_paypal') {
+    if (params.p_revision !== paypal.revision) return reply(false)
+    if (params.p_handle !== null && !/^[a-z0-9]{1,20}$/i.test(params.p_handle)) return denied()
+    paypal = { handle: params.p_handle, revision: crypto.randomUUID() }
+    return reply(true)
+  }
   if (pathname === '/rest/v1/rpc/studio_admin_bank') return reply(bank)
   if (pathname === '/rest/v1/rpc/studio_save_bank') {
     if (params.p_revision !== bank.revision) return reply(false)

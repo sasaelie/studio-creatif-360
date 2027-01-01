@@ -24,8 +24,7 @@ export default async function Seances({ compact = false, organiser = false, paym
       <Link href="/reservation" className={buttons.action}>Essayer le calendrier des ateliers</Link>
     </div> : <CalendrierInteractif><DemoAteliers today={today} organiser={organiser} paymentExample={paymentExample} /></CalendrierInteractif>}
   </div>
-  const [rows, contact, { available, paypal }] = await Promise.all([listWorkshops(), getPublicContact(), paymentOptions()])
-  const details = { whatsapp: contact.whatsapp, paypal }
+  const [rows, contact, { available }] = await Promise.all([listWorkshops(), getPublicContact(), paymentOptions()])
   const sessions = rows?.map(row => ({ ...row, payments: row.payments?.filter(method => available.includes(method)) }))
   const action = getWorkshopContact(contact)
   return <div data-seances="" className={styles.list}>
@@ -35,7 +34,7 @@ export default async function Seances({ compact = false, organiser = false, paym
       {!compact && <a className={buttons.action} href={action.href} aria-label={action.label}>Poser une question</a>}
     </div> : <>
       {studioScope() === 'preview' && <p className={styles.preview}>Aperçu de démonstration. Utilisez des coordonnées fictives. Aucune inscription réelle.</p>}
-      {!compact ? <CalendrierInteractif><Planning today={today} sessions={sessions} contact={details} /></CalendrierInteractif> : sessions.slice(0, 3).map(session => {
+      {!compact ? <CalendrierInteractif><Planning today={today} sessions={sessions} /></CalendrierInteractif> : sessions.slice(0, 3).map(session => {
         const { day, start, end, price } = formatSession(session)
         return <article className={styles.session} key={session.id}>
           <div className={styles.overview}>
@@ -46,7 +45,7 @@ export default async function Seances({ compact = false, organiser = false, paym
             </div>
             {session.remaining > 0 && <span className={styles.count}>{session.remaining === 1 ? 'Dernière place' : session.remaining + ' places libres'}</span>}
           </div>
-          <Inscription session={session} request={randomUUID()} contact={details} />
+          <Inscription session={session} request={randomUUID()} />
         </article>
       })}
       {compact && sessions.length > 3 && <Link href="/reservation" className={buttons.action}>Toutes les dates</Link>}

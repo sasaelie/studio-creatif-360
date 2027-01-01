@@ -1,5 +1,6 @@
--- Base locale jetable uniquement, après planning.sql. Même configuration que tests/series.sql.
+-- Base locale jetable uniquement, après les migrations du Studio. Même configuration que tests/series.sql.
 begin;
+update studio_private.paypal_settings set handle = 'AtelierTest' where scope = 'preview';
 set local plpgsql.check_asserts = on;
 set local time zone 'UTC';
 set local role authenticated;

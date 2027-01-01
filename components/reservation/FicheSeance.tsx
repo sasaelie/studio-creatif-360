@@ -1,12 +1,13 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { ChevronDown, Users } from 'lucide-react'
 import { getEmailHref } from '@/data/site'
 import { canApproveTransfer, confirmed } from '@/lib/demo-payment'
 import { brusselsDate } from '@/lib/calendar-dates'
 import { needsReview, submitted, type AdminWorkshop, type BookingActions, type Participant, type SeriesActions } from '@/lib/organiser'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
+import PreuveDirecte from './PreuveDirecte'
 import PartageBillet from './PartageBillet'
 import VirementOrganisateur from './VirementOrganisateur'
 import SupprimerAtelier from './SupprimerAtelier'
@@ -14,9 +15,10 @@ import styles from './FicheSeance.module.css'
 
 type Props = BookingActions & { session: AdminWorkshop }
 
-function Commande({ session, manage, operation, label, person }: Pick<Props, 'manage' | 'session'> & {
+function Commande({ session, manage, operation, label, person, viewed }: Pick<Props, 'manage' | 'session'> & {
   operation: 'paid' | 'release' | 'open' | 'close'
   label: string
+  viewed?: boolean
   person?: Participant
 }) {
   const [, run, pending] = useActionState(async (_: void, data: FormData) => manage(data), undefined)
@@ -28,7 +30,7 @@ function Commande({ session, manage, operation, label, person }: Pick<Props, 'ma
     {person && <>
       <input type="hidden" name="booking" value={person.id} />
       <label><input type="checkbox" name="confirm" value="yes" required />
-        {removal ? 'Je confirme le retrait de cette inscription' : 'J’ai vérifié la réception du paiement.'}
+        {removal ? 'Je confirme le retrait de cette inscription' : viewed ? 'J’ai vérifié le virement ou la preuve présentée et je confirme cette place.' : 'J’ai vérifié la réception du paiement.'}
       </label>
     </>}
     <button className={person && !removal ? styles.main : styles.subtle} disabled={pending}>
@@ -49,7 +51,7 @@ function EtatPaiement({ person, price }: { person: Participant; price: number })
   const stage = person.stage
   const awaiting = needsReview(person, price)
   const method = paymentLabels[person.payment ?? 'sur_place']
-  const payment = !price ? 'Gratuit' : person.paid ? method + ' · Payé' : awaiting ? method + ' · À vérifier' :
+  const payment = !price ? 'Gratuit' : person.paid ? method + (person.payment === 'virement' && !person.stage ? ' · Validé' : ' · Payé') : awaiting ? method + ' · À vérifier' :
     stage === 'confirmed' ? 'À régler sur place' : stage ? method : method + ' · À régler'
 
   return <>
@@ -63,15 +65,19 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
 }) {
   const awaiting = needsReview(person, session.price_cents)
   const transfer = person.payment === 'virement'
+  const [viewed, setViewed] = useState(false)
   const { price } = formatSession(session)
   const ready = confirmed(person, session.price_cents)
   const canRecord = !demoAct || canApproveTransfer(person) || person.payment === 'sur_place'
   const record = canRecord && person.payment && !person.paid && session.price_cents > 0 &&
     <details className={styles.validation}>
-      <summary>{transfer ? 'Confirmer le virement' : 'Enregistrer le règlement'}</summary>
+      <summary>{transfer ? 'Confirmer le virement' : person.payment === 'paypal' ? 'Confirmer le paiement PayPal' : 'Enregistrer le règlement'}</summary>
       <p>Montant attendu pour {person.first_name} · {price}</p>
-      {transfer && <p>Vérifiez que le montant est arrivé sur le compte de l’ASBL. Si le virement est en cours, la place reste retenue.</p>}
-      <Commande person={person} session={session} manage={manage} operation="paid" label="Confirmer le paiement" />
+      {person.payment === 'paypal' && <p>Dans l’activité PayPal de l’ASBL, vérifiez la référence, le montant en euros et le statut « Terminé ». Si le paiement est en attente, attendez sa confirmation.</p>}
+      {transfer && <p>{viewed
+        ? 'Une capture ne garantit pas la réception du virement. Si vous acceptez la preuve, la place sera confirmée et le QR code envoyé. Vérifiez ensuite le crédit auprès de la banque.'
+        : 'Vérifiez que le montant est arrivé sur le compte de l’ASBL. Si le virement est en cours, la place reste retenue.'}</p>}
+      <Commande viewed={viewed} person={person} session={session} manage={manage} operation="paid" label="Confirmer le paiement" />
     </details>
   return <li className={styles.person} data-registration={person.id}>
     <strong>{person.first_name} {person.last_name}</strong>
@@ -80,6 +86,8 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
     {person.phone && <a href={'tel:' + person.phone.replace(/[^+0-9]/g, '')}>{person.phone}</a>}
     <EtatPaiement person={person} price={session.price_cents} />
     {person.reference && <p>Référence · {person.reference}{person.stage && <> · {price}</>}</p>}
+    {!demoAct && !simulateDelivery && transfer && awaiting && !person.stage &&
+      <PreuveDirecte workshop={session.id} booking={person.id} onViewed={() => setViewed(true)} />}
     {demoAct && transfer && (awaiting || person.stage === 'requested')
       ? <VirementOrganisateur key={person.stage} workshop={session.id} person={person} price={price} act={demoAct}>
         {record}

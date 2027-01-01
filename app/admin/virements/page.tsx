@@ -58,6 +58,7 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
         <nav className={styles.nav} aria-label="Administration de l’atelier">
           <Link href="/admin" prefetch={false}>Coordonnées</Link>
           <Link href="/admin/seances" prefetch={false}>Séances</Link>
+          <Link href="/admin/paypal" prefetch={false}>PayPal</Link>
           <form action={logoutAction}><button type="submit">Se déconnecter</button></form>
         </nav>
       </header>
