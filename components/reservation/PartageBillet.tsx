@@ -5,13 +5,15 @@ import { QRCodeCanvas } from 'qrcode.react'
 import { getEmailHref } from '@/data/site'
 import type { AdminWorkshop, BookingActions, Participant } from '@/lib/organiser'
 import { confirmed } from '@/lib/demo-payment'
-import { sampleHash, validRequest } from '@/lib/ticket'
+import { useTicketPath } from './demo-tickets'
+import { validRequest } from '@/lib/ticket'
 import { formatSession } from '@/lib/workshop-types'
 import styles from './FicheSeance.module.css'
 
 type Props = Omit<BookingActions, 'manage'> & { session: AdminWorkshop; person: Participant }
 
 export default function PartageBillet({ session, person, loadTicket, simulateDelivery }: Props) {
+  const ticketPath = useTicketPath()
   const [link, setLink] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -34,10 +36,10 @@ export default function PartageBillet({ session, person, loadTicket, simulateDel
     setError('')
     try {
       // Ne récupérer le lien privé que pour la personne choisie, après contrôle du règlement.
-      const id = simulateDelivery ? sampleHash(person.ticketId ?? person.id)
+      const id = simulateDelivery ? (person.ticketId ?? person.id)
         : await loadTicket?.(session.id, person.id)
-      if (!id || (!simulateDelivery && !validRequest(id))) return failed('prepare', id)
-      setLink(location.origin + '/reservation/billet#' + id)
+      if (!id || !validRequest(id)) return failed('prepare', id)
+      setLink(location.origin + ticketPath(id, Boolean(simulateDelivery)))
     } catch (reason) {
       failed('prepare', reason)
     } finally {

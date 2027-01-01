@@ -1,6 +1,6 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
-import { readAdminWorkshops, workshopRpc, type workshopAdmin } from './admin-workshops'
+import { workshopRpc, type workshopAdmin } from './admin-workshops'
 import { bookingEmail, type BookingMailKind } from './booking-email'
 import { notificationAddress } from './contact-store'
 import { validEmail } from './registration-input'
@@ -80,20 +80,18 @@ export async function notifyBooking(request: string, email: string): Promise<Del
 export async function notifyPayment(client: AdminClient, id: string, booking: string): Promise<Delivery> {
   if (!live()) return 'skipped'
   try {
-    // Relire le destinataire et le lien depuis les données privées de la même
-    // inscription. Le formulaire de l’organisateur ne fournit aucune adresse.
-    const [rows, request, contact] = await Promise.all([
-      readAdminWorkshops(client),
-      workshopRpc(client, 'studio_admin_ticket', { p_id: id, p_booking: booking }),
+    // Une séance ancienne peut quitter le planning au moment de la validation.
+    // Lire le billet et son destinataire ensemble, sans adresse fournie par le navigateur.
+    const [confirmation, contact] = await Promise.all([
+      workshopRpc(client, 'studio_admin_confirmation', { p_id: id, p_booking: booking }),
       notificationAddress(),
     ])
-    const slot = rows?.find(row => row.id === id)
-    const person = slot?.bookings.find(row => row.id === booking)
-    if (!slot || !person?.paid || !person.payment || typeof request !== 'string' || !validRequest(request)) return 'manual'
-    if (person.payment === 'sur_place' || slot.price_cents === 0) return 'skipped'
-    const { title, audience, starts_at, price_cents, minutes } = slot
-    const ticket = { title, audience, starts_at, price_cents, minutes, paid: true, payment: person.payment }
-    return await send('confirmed', request, ticket, person.email, contact)
+    if (!confirmation || typeof confirmation !== 'object') return 'manual'
+    const { request, email, ticket } = confirmation as Partial<{ request: string; email: string; ticket: Ticket }>
+    if (typeof request !== 'string' || !validRequest(request) || typeof email !== 'string' ||
+      !ticket || !validTicket(ticket) || !ticket.paid) return 'manual'
+    if (ticket.payment === 'sur_place' || ticket.price_cents === 0) return 'skipped'
+    return await send('confirmed', request, ticket, email, contact)
   } catch {
     console.warn('[booking-notifications.ts > notifyPayment] Envoi indisponible après règlement')
     return 'manual'

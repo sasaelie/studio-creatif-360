@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { confirmed, type DemoAct, type DemoHistory } from '@/lib/demo-payment'
 import type { DemoSession } from '@/lib/demo-sessions'
-import { sampleHash } from '@/lib/ticket'
+import { useTicketPath } from './demo-tickets'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
 import buttons from '../ui/ActionLink.module.css'
 import PaiementEssai from './PaiementEssai'
@@ -19,6 +19,7 @@ type Props = {
 }
 
 export default function ReservationsEssai({ sessions, receipt, cancel, review, act, history }: Props) {
+  const ticketPath = useTicketPath()
   const [confirming, setConfirming] = useState<string>()
   const reservations = sessions.flatMap(slot => slot.bookings
     .filter(person => person.simulated || person.sent)
@@ -60,7 +61,7 @@ export default function ReservationsEssai({ sessions, receipt, cancel, review, a
               {person.paid && ' L’organisateur devra examiner le remboursement.'}</p>}
             <div className={styles.actions}>
               {!asking && receipt !== person.id && <a className={buttons.action} target="_blank" rel="noopener noreferrer"
-                href={'/reservation/billet#' + sampleHash(person.ticketId ?? person.id)}>
+                href={ticketPath(person.ticketId ?? person.id, true)}>
                 Ouvrir ma réservation<span className="sr-only"> (nouvel onglet)</span>
               </a>}
               <button type="button" className={buttons.action} aria-expanded={asking}

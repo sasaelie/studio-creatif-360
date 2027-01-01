@@ -6,7 +6,7 @@ import { confirmed } from '@/lib/demo-payment'
 import { brusselsDate } from '@/lib/calendar-dates'
 import { needsReview, submitted, type AdminWorkshop, type BookingActions, type DemoHistory, type Participant, type ManageSeries, type SeriesActions } from '@/lib/organiser'
 import { formatSession, paymentLabels, type Payment, type Workshop } from '@/lib/workshop-types'
-import { Inscrit } from './FicheSeance'
+import { Inscrit, pendingCount } from './FicheSeance'
 import ModifierAtelier, { type Edition } from './ModifierAtelier'
 import SupprimerAtelier from './SupprimerAtelier'
 import styles from './MesAteliers.module.css'
@@ -29,7 +29,6 @@ function searchCourse(slot: Pick<Workshop, 'title' | 'audience' | 'starts_at' | 
 
 const ordered = (a: AdminWorkshop, b: AdminWorkshop) => Date.parse(a.starts_at) - Date.parse(b.starts_at)
 const upcoming = (slot: AdminWorkshop) => Date.parse(slot.starts_at) > Date.now()
-const pendingCount = (slot: AdminWorkshop) => slot.bookings.filter(person => person.stage && person.stage !== 'confirmed').length
 
 export function seriesIndex(sessions: AdminWorkshop[]) {
   // Deux créations du même intitulé restent deux ateliers indépendants.
@@ -86,13 +85,14 @@ function Atelier({ group, today, available, manageSeries, loadSeries, deleteSeri
     <ul className={styles.dates}>
       {(allDates ? orderedSlots : orderedSlots.slice(0, 5)).map(slot => {
         const { day, start, end, price } = formatSession(slot)
+        const pending = pendingCount(slot)
         const state = !upcoming(slot) ? 'Passée' : slot.draft ? 'Brouillon' : slot.closed ? 'Fermée' :
           slot.bookings.length === slot.capacity ? 'Complète' : 'Ouverte'
         return <li key={slot.id}>
           <div className={styles.date}>
             <strong>{day} · <span className={styles.range}>{start} – {end}</span></strong>
             <span>{state} · {slot.bookings.length}/{slot.capacity} {slot.capacity === 1 ? 'place' : 'places'}
-              {pendingCount(slot) > 0 && ' dont ' + pendingCount(slot) + ' en attente'} · {price}</span>
+              {pending > 0 && ' dont ' + pending + ' en attente'} · {price}</span>
           </div>
           {!edit && <div className={styles.links}>
             <button type="button" onClick={() => showDay(brusselsDate(slot.starts_at), slot.id)}>
@@ -150,7 +150,7 @@ export default function MesAteliers({ groups, ...actions }: Props & { groups: Gr
           <strong>{anchor.title}</strong>
           <span>{day} · <span className={styles.range}>{start} – {end}</span></span>
           {!!future.length && <span className={styles.totals}>
-            {future.length} séance{future.length > 1 ? 's' : ''} à venir · {ready} réservation{ready > 1 ? 's' : ''}
+            {future.length} séance{future.length > 1 ? 's' : ''} à venir · {ready} {ready > 1 ? 'réservations confirmées' : 'réservation confirmée'}
             {pending > 0 && ' · ' + pending + ' en attente'}
           </span>}
           <ChevronDown size={20} aria-hidden="true" />
@@ -184,15 +184,14 @@ function Historique({ entry }: { entry: DemoHistory }) {
   </article>
 }
 
-type Filter = 'Toutes' | 'Règlements à vérifier' | 'En attente' | 'Confirmées' | 'Virements à vérifier' | 'Historique' | 'Remboursements'
-const demoFilters: Filter[] = ['Toutes', 'En attente', 'Confirmées', 'Virements à vérifier', 'Historique']
-const filters: Filter[] = ['Toutes', 'Règlements à vérifier']
+type Filter = 'Toutes' | 'En attente' | 'Confirmées' | 'Virements à vérifier' | 'Historique' | 'Remboursements'
+const filters: Filter[] = ['Toutes', 'En attente', 'Confirmées', 'Virements à vérifier']
+const demoFilters: Filter[] = [...filters, 'Historique']
 
 function matchesStatus(person: Participant, price: number, filter: Filter) {
   const review = needsReview(person, price)
   switch (filter) {
     case 'Toutes': return true
-    case 'Règlements à vérifier': return review
     case 'Virements à vérifier': return person.payment === 'virement' && review
     case 'Confirmées': return confirmed(person, price)
     case 'En attente': return !confirmed(person, price)
@@ -240,7 +239,8 @@ export function ReservationsOrganisateur({ sessions, history = [], ...actions }:
       </button>}
     </div>
     {!count && <p role="status">{past ? 'Aucune demande dans cet historique.' :
-      filter === 'Règlements à vérifier' ? 'Aucun règlement à vérifier.' :
+      filter === 'En attente' ? 'Aucune demande en attente.' :
+        filter === 'Confirmées' ? 'Aucune réservation confirmée.' :
         filter === 'Virements à vérifier' ? 'Aucun virement à vérifier.' : 'Aucune réservation trouvée.'}</p>}
     {past && entries.slice(0, limit).map(entry => <Historique key={entry.person.id} entry={entry} />)}
     {matches.slice(0, limit).map(({ session, people }) => {

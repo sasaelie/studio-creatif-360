@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation'
+import { studioScope } from '@/lib/studio-scope'
 import Hero from '@/components/Hero'
 import Mission from '@/components/Mission'
 import Programs from '@/components/Programs'
@@ -13,6 +15,8 @@ export const metadata = {
 }
 
 export default function FabricPreview() {
+  // L’ancienne maquette ne doit jamais proposer d’inscriptions réelles.
+  if (studioScope() === 'production') redirect('/')
   return (
     <div className="studio-home">
       <div className={styles.opening}>

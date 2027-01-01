@@ -106,7 +106,7 @@ function Formulaire({ session, request, direct, demo, another, onAnother }: Opti
         </label>)}
       </fieldset>
       {online && !demo && <p role="status">Nous retenons votre place pendant le règlement.
-        Vous recevrez le QR code par e-mail après vérification par l’équipe.</p>}
+        Après vérification par l’équipe, vous recevrez un e-mail avec le lien vers votre QR code.</p>}
       {!demo && (direct || expanded) && session.price_cents > 0 && payment === 'virement' && modes.includes(payment) &&
         <CoordonneesVirement workshop={session.id} />}
       {child && <label className={styles.check}><input name="parental" value="yes" type="checkbox" required />Je suis responsable légal de cet enfant et j’autorise sa participation à cette séance.</label>}

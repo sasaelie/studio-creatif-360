@@ -62,7 +62,7 @@ async function captureFictive(page: Page) {
   return { name: 'releve-' + ibanFictif.replaceAll(' ', '') + '.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
 }
 
-async function deposer(page: Page, date: string) {
+async function demanderVirement(page: Page, date: string) {
   await page.goto('/reservation')
   await page.locator('[data-date="' + date + '"]').tap()
   await page.locator('[name=first]').fill('Lucie')
@@ -71,6 +71,12 @@ async function deposer(page: Page, date: string) {
   await page.locator('[name=privacy]').check()
   const identifiant = await page.locator('[name=request]').inputValue()
   await page.getByRole('button', { name: 'Passer au paiement' }).tap()
+  await expect(page.getByRole('link', { name: 'Suivre ma réservation' })).toBeVisible()
+  return identifiant
+}
+
+async function deposer(page: Page, date: string) {
+  const identifiant = await demanderVirement(page, date)
   await page.getByRole('link', { name: 'Suivre ma réservation' }).tap()
   await expect(page).toHaveURL(site + '/reservation/billet#' + identifiant)
   const joindre = page.getByRole('button', { name: 'Joindre un justificatif' })
@@ -118,7 +124,58 @@ if (process.env.STUDIO_E2E === '1' && process.env.STUDIO_BANK_IBAN === ibanStudi
     expect(await reset.json()).toEqual({ fixture: 'studio-reservation' })
   })
 
-  for (const issue of ['validation du virement', 'retrait sans validation']) {
+  test('le suivi garde la capture en préparation et les deux vues se mettent à jour au retour de la banque', async ({
+    page, browser, baseURL, viewport,
+  }) => {
+    const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
+    await limiterAuSite(page)
+    await publierEtDeconnecter(page, date)
+    const mobile = { baseURL, viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' as const }
+    const formulaire = await browser.newPage(mobile)
+    const suivi = await browser.newPage(mobile)
+    try {
+      await limiterAuSite(formulaire)
+      await limiterAuSite(suivi)
+      const identifiant = await demanderVirement(formulaire, date)
+      await suivi.goto('/reservation/billet#' + identifiant)
+      await suivi.getByRole('button', { name: 'Joindre un justificatif' }).tap()
+      await suivi.getByLabel('Choisir ma capture').setInputFiles(await captureFictive(suivi))
+      const masque = suivi.locator('canvas[aria-label="Masquer une ligne"]')
+      await masque.tap()
+      const accord = suivi.getByRole('checkbox', { name: /J’ai masqué mon IBAN/ })
+      await accord.check()
+      await suivi.getByRole('button', { name: 'Vérifier mon règlement' }).tap()
+      await expect(suivi.getByText('L’équipe n’a pas encore validé le règlement.')).toBeVisible()
+      await expect(accord).toBeChecked()
+      await expect(masque).toBeVisible()
+      await expect(suivi.getByRole('button', { name: 'Annuler le dernier masque' })).toBeEnabled()
+
+      // L’équipe constate le crédit sur son compte alors que le participant
+      // n’a pas encore envoyé sa pièce. Les deux onglets restent ouverts.
+      await ouvrirPlanning(page)
+      await page.getByRole('button', { name: '1 règlement à vérifier', exact: true }).click()
+      const personne = page.locator('[data-registration]').filter({ hasText: email })
+      await personne.getByText('Confirmer le virement', { exact: true }).click()
+      await personne.getByLabel('J’ai vérifié la réception du paiement.').check()
+      await personne.getByRole('button', { name: 'Confirmer le paiement' }).click()
+      await expect(page).toHaveURL(/status=paid/)
+      for (const onglet of [formulaire, suivi]) {
+        await onglet.bringToFront()
+        await onglet.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+        const fiche = onglet.getByRole('article', { name: 'Détails de la réservation' })
+        await expect(fiche).toContainText('Règlement validé')
+        await expect(fiche.getByRole('img', { name: /QR code/ })).toBeVisible()
+        await expect(fiche.getByRole('region', { name: 'Coordonnées de virement' })).toHaveCount(0)
+        await expect(fiche.getByText('Envoyer le justificatif')).toHaveCount(0)
+      }
+      await expect(masque).toHaveCount(0)
+    } finally {
+      await formulaire.close()
+      await suivi.close()
+    }
+  })
+
+  for (const issue of ['validation du virement', 'retrait sans validation', 'retrait après la séance']) {
     test('justificatif différé, lecture privée et suppression après ' + issue, async ({
       page, browser, baseURL, viewport, request,
     }) => {
@@ -136,6 +193,8 @@ if (process.env.STUDIO_E2E === '1' && process.env.STUDIO_BANK_IBAN === ibanStudi
       expect(await (await statut()).json()).toBe('received')
 
       // Le téléphone du participant est fermé avant la nouvelle connexion de l’équipe.
+      const passed = issue === 'retrait après la séance'
+      if (passed) await page.clock.setFixedTime(new Date(date + 'T20:00:00Z'))
       await ouvrirPlanning(page)
       await page.getByRole('button', { name: '1 règlement à vérifier', exact: true }).click()
       const personne = page.locator('[data-registration]').filter({ hasText: email })
@@ -180,7 +239,7 @@ if (process.env.STUDIO_E2E === '1' && process.env.STUDIO_BANK_IBAN === ibanStudi
         await expect(page).toHaveURL(/status=paid/)
         await expect(personne).toContainText('Virement bancaire · Validé')
       } else {
-        await personne.getByText('Libérer la place', { exact: true }).click()
+        await personne.getByText(passed ? 'Retirer la demande sans valider le paiement' : 'Libérer la place', { exact: true }).click()
         await personne.getByLabel('Je confirme le retrait de cette inscription').check()
         await personne.getByRole('button', { name: 'Confirmer le retrait' }).click()
         await expect(page).toHaveURL(/status=released/)

@@ -24,13 +24,10 @@ export default async function ReservationPage({ searchParams }: {
     <div className={`${sheet.sheet} ${styles.reservation}`}>
       <AnciennesDemandes />
       <header className={styles.intro}>
-        <div>
-          <h1>
-            <span className={styles.participant}>Réserver <em>un atelier</em></span>
-            <span className={styles.organiser}>Planning <em>des ateliers</em></span>
-          </h1>
-          <p>Choisissez votre groupe, puis une date.</p>
-        </div>
+        <h1>
+          <span className={styles.participant}>Réserver <em>un atelier</em></span>
+          <span className={styles.organiser}>Planning <em>des ateliers</em></span>
+        </h1>
         <Calendrier />
       </header>
       <section id="collectifs" className={styles.schedule} aria-label="Calendrier des cours collectifs">
@@ -42,7 +39,7 @@ export default async function ReservationPage({ searchParams }: {
         <p>Un empêchement ? Pour annuler, reporter une séance ou demander un remboursement, <a href={getEmailHref(email, 'Ma réservation au Studio')}>écrivez à l’atelier</a> avec la date et la référence de votre réservation. Gardez votre QR code et vos coordonnées bancaires pour vous.</p>
         <p>Consultez notre <Link href="/rgpd">politique de confidentialité</Link> avant de nous transmettre des informations personnelles.</p>
       </section>
-      <Link href="/#programme" className={sheet.back}>Retour aux ateliers</Link>
+      <Link href="/ateliers" className={sheet.back}>Retour aux ateliers</Link>
     </div>
   </section>
 }

@@ -398,7 +398,7 @@ if (process.env.STUDIO_E2E === '1') {
     }
   })
 
-  test('une simulation depuis la gestion préserve le planning et les places du site', async ({ page }) => {
+  test('une simulation depuis la gestion préserve le planning et les places du site', async ({ page, request }) => {
     await page.goto('/admin')
     await openSchedule(page)
     await page.getByRole('button', { name: 'Créer un atelier' }).click()
@@ -418,6 +418,18 @@ if (process.env.STUDIO_E2E === '1') {
     await demo.locator('[name=privacy]').check()
     await demo.getByRole('button', { name: 'Confirmer ma place' }).click()
     await expect(demo.locator('[data-inbox]')).toContainText('Camille Exemple')
+    const link = demo.getByRole('link', { name: /Ouvrir ma réservation/ }).first()
+    await expect(link).toHaveAttribute('href', /\/admin\/seances\/billet#essai=/)
+    const [copy] = await Promise.all([page.waitForEvent('popup'), link.click()])
+    try {
+      await expect(copy.getByRole('img', { name: /QR code/ })).toBeVisible()
+      await expect(copy.locator('main')).toContainText('Exemple sans valeur')
+      await expect(copy.locator('meta[name=robots]').first()).toHaveAttribute('content', /noindex/)
+      const guest = await request.get('/admin/seances/billet')
+      expect(new URL(guest.url()).pathname).toBe('/admin')
+    } finally {
+      await copy.close()
+    }
     await demo.getByRole('button', { name: 'Organisateur fictif' }).click()
     await expect(demo.locator('[data-workshop]')).toContainText('1 inscrit sur 1')
     await demo.getByRole('button', { name: 'Terminer la simulation' }).click()
@@ -473,12 +485,29 @@ if (process.env.STUDIO_E2E === '1') {
         await expect(qr).toHaveCount(0)
 
         await page.reload()
+        const agenda = page.locator('[data-agenda]')
+        const series = agenda.locator('[data-series-toggle]')
+        const person = agenda.locator('[data-registration]').filter({ hasText: participant })
+        const filters = agenda.getByRole('group', { name: 'Filtrer les réservations' })
+        const checkStatus = async (confirmed: boolean) => {
+          await agenda.getByRole('button', { name: 'Mes ateliers', exact: true }).click()
+          await expect(series).toContainText(confirmed ? '1 réservation confirmée' : '0 réservation confirmée · 1 en attente')
+          if (confirmed) await expect(series).not.toContainText('en attente')
+          await agenda.getByRole('button', { name: 'Réservations', exact: true }).click()
+          for (const label of ['En attente', 'Virements à vérifier', 'Confirmées']) {
+            await filters.getByRole('button', { name: label, exact: true }).click()
+            await expect(person).toHaveCount((label === 'Confirmées') === confirmed ? 1 : 0)
+          }
+          await agenda.getByRole('button', { name: 'Calendrier', exact: true }).click()
+        }
+        await checkStatus(false)
+        await expect(agenda.locator('[data-workshop]')).toContainText('1 place sur 5, dont 1 en attente')
         await page.getByRole('button', { name: '1 règlement à vérifier', exact: true }).click()
-        const person = page.locator('[data-registration]').filter({ hasText: participant })
         await expect(person).toBeVisible()
         await expect(person).toContainText('Lucie Exemple')
         await expect(person).toContainText(reference)
         await expect(person).toContainText('Virement bancaire · À vérifier')
+        await expect(person).toContainText('Aucun justificatif envoyé.')
         const send = person.getByRole('button', { name: 'Envoyer la réservation' })
         await expect(send).toHaveCount(0)
         await person.getByText('Confirmer le virement', { exact: true }).click()
@@ -486,6 +515,9 @@ if (process.env.STUDIO_E2E === '1') {
         await person.getByLabel('J’ai vérifié la réception du paiement.').check()
         await person.getByRole('button', { name: 'Confirmer le paiement' }).click()
         await expect(page).toHaveURL(/status=paid/)
+        await checkStatus(true)
+        await expect(agenda.locator('[data-workshop]')).toContainText('1 inscrit sur 5')
+        await agenda.getByText('Voir les inscrits (1)', { exact: true }).click()
         await expect(person).toContainText('Virement bancaire · Validé')
         await send.click()
         await expect(person.getByRole('img', { name: 'QR code de la réservation' })).toBeVisible()

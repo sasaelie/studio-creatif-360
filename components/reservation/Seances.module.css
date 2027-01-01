@@ -1,7 +1,9 @@
 .list { max-width: 47rem; margin-inline: auto; color: #302939; text-align: left; }
 .empty { text-align: center; padding-bottom: .85rem; font-size: 1.1rem; text-wrap: balance; }
-.empty a, .form button { margin-top: 1.3rem; }
+.options { display: flex; justify-content: center; flex-wrap: wrap; gap: .8rem; }
+.empty > a, .options, .form button { margin-top: 1.3rem; }
 .list p { margin: 0; color: #514955; line-height: 1.55; }
+.list .guide { margin: 0 .5rem .85rem; }
 .preview { background: #fff3e8; padding: 1rem; border-radius: 1rem; }
 .session { border-top: 1px solid #e8dbe0; padding-block: 1.5rem; }
 .overview { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; align-items: center; }

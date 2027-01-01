@@ -1,12 +1,23 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { confirmed } from '@/lib/demo-payment'
 import type { DemoSession } from '@/lib/demo-sessions'
-import { validRequest, validTicket, type Ticket } from '@/lib/ticket'
+import { sampleHash, validRequest, validTicket, type Ticket } from '@/lib/ticket'
 
 type DemoTicket = Ticket & { demoReference: string }
 const channelName = 'studio-essai-reservations'
+
+// Les liens réels restent accessibles sans compte, même quand l’équipe les prépare.
+export function useTicketPath() {
+  const admin = usePathname().startsWith('/admin/')
+  return (id: string, demo = false) => {
+    if (!demo) return '/reservation/billet#' + id
+    const base = admin ? '/admin/seances/billet' : '/reservation/billet'
+    return base + '#' + sampleHash(id)
+  }
+}
 
 // La page d’essai reste la source de vérité, même dans un autre onglet.
 // Seuls les détails publics du cours et la référence passent entre les onglets.

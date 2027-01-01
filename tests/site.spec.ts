@@ -8,11 +8,20 @@ async function checkStudioSchedule(page: Page) {
   expect(await page.locator('script[src]').evaluateAll(scripts =>
     scripts.every(script => new URL((script as HTMLScriptElement).src).origin === location.origin)
   )).toBe(true)
-  if (!process.env.STUDIO_SUPABASE_URL || !process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY) {
+  if (await schedule.locator('[data-demo], a:has-text("Essayer le calendrier")').count()) return
+  const missingConfig = !process.env.STUDIO_SUPABASE_URL || !process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY
+  if (missingConfig || !await schedule.locator('[data-calendar], time').count()) {
     const home = new URL(page.url()).pathname === '/'
-    await expect(schedule.getByRole('status')).toHaveText(home
-      ? /^(Les disponibilités sont momentanément indisponibles|Les prochaines dates seront annoncées ici)\.$/
-      : /^(Les disponibilités sont momentanément indisponibles|Aucune séance publiée pour le moment)\.$/)
+    const retry = schedule.getByRole('link', { name: 'Réessayer' })
+    if (missingConfig || await retry.count()) {
+      await expect(schedule.getByRole('status')).toHaveText('Le calendrier n’a pas pu être chargé.')
+      await expect(retry).toHaveAttribute('href', '/reservation')
+    } else {
+      await expect(schedule.getByRole('status')).toHaveText(home
+        ? 'Les prochaines dates seront annoncées ici.' : 'Les prochaines dates des ateliers en groupe seront annoncées ici.')
+      await expect(retry).toHaveCount(0)
+    }
+    await expect(page.getByRole('main')).not.toContainText('Choisissez votre groupe, puis une date.')
     await expect(schedule.locator('time, form')).toHaveCount(0)
     const contact = home ? page.getByRole('banner').getByRole('link', { name: /^Contact/ })
       : schedule.getByRole('link', { name: /Poser une question/i })
@@ -143,8 +152,8 @@ test('les tarifs, le contact et les destinations du bento sont disponibles sans 
     await expect(page).toHaveURL(/\/reservation$/)
     await checkStudioSchedule(page)
     await main.getByRole('link', { name: /Retour aux ateliers/i }).click()
-    await expect(page).toHaveURL(/\/#programme$/)
-    await checkStudioSchedule(page)
+    await expect(page).toHaveURL(/\/ateliers$/)
+    await expect(main.locator('#prive')).toBeVisible()
   } finally {
     await page.close()
   }
@@ -315,7 +324,29 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   await expect(page.locator('main')).not.toContainText('vendredi-enfants')
 })
 
-test('le bento ouvre les séances du studio et revient aux disponibilités sans service tiers', async ({ page, baseURL }) => {
+if (process.env.STUDIO_E2E === '1') {
+  test('un planning vide reste distinct d’une panne et mène au catalogue', async ({ page, request, baseURL }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Le planning fictif est partagé.')
+    const api = 'http://127.0.0.1:37391'
+    if (baseURL !== 'http://127.0.0.1:3120' || process.env.STUDIO_SUPABASE_URL !== api ||
+        process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY !== 'studio-local-publishable' || process.env.VERCEL_ENV === 'production') {
+      throw new Error('[site.spec.ts > planning vide] Simulation locale requise.')
+    }
+    const reset = await request.post(api + '/reset', { headers: { 'x-studio-test': 'reservation' }, maxRedirects: 0 })
+    expect(await reset.json()).toEqual({ fixture: 'studio-reservation' })
+    for (const path of ['/', '/reservation']) {
+      await page.goto(path)
+      await checkStudioSchedule(page)
+      const schedule = page.locator('main [data-seances]')
+      await expect(schedule.getByRole('status')).toContainText('seront annoncées ici.')
+      await expect(schedule.getByRole('link', { name: 'Réessayer' })).toHaveCount(0)
+    }
+    await page.getByRole('link', { name: 'Retour aux ateliers' }).click()
+    await expect(page).toHaveURL(/\/ateliers$/)
+  })
+}
+
+test('le bento ouvre les séances du studio et revient au catalogue sans service tiers', async ({ page, baseURL }) => {
   const external: string[] = []
   page.on('request', request => {
     const url = new URL(request.url())
@@ -326,8 +357,8 @@ test('le bento ouvre les séances du studio et revient aux disponibilités sans 
   await expect(page).toHaveURL(/\/reservation$/)
   await checkStudioSchedule(page)
   await page.getByRole('link', { name: /Retour aux ateliers/ }).click()
-  await expect(page).toHaveURL(/\/#programme$/)
-  await checkStudioSchedule(page)
+  await expect(page).toHaveURL(/\/ateliers$/)
+  await expect(page.locator('#anniversaire')).toBeVisible()
   await page.goto('/essai-tissu')
   const rail = page.getByRole('region', { name: 'Explorer l’atelier' })
   const previous = rail.getByRole('button', { name: 'Fiche précédente' })
@@ -337,8 +368,8 @@ test('le bento ouvre les séances du studio et revient aux disponibilités sans 
   await expect(page).toHaveURL(/\/reservation$/)
   await checkStudioSchedule(page)
   await page.getByRole('link', { name: /Retour aux ateliers/ }).click()
-  await expect(page).toHaveURL(/\/#programme$/)
-  await checkStudioSchedule(page)
+  await expect(page).toHaveURL(/\/ateliers$/)
+  await expect(page.locator('#prive')).toBeVisible()
   expect(external).toEqual([])
 })
 

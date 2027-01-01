@@ -1,6 +1,7 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { ChevronDown, Users } from 'lucide-react'
 import { getEmailHref } from '@/data/site'
 import { canApproveTransfer, confirmed } from '@/lib/demo-payment'
@@ -14,6 +15,21 @@ import SupprimerAtelier from './SupprimerAtelier'
 import styles from './FicheSeance.module.css'
 
 type Props = BookingActions & { session: AdminWorkshop }
+
+export function pendingCount(session: AdminWorkshop) {
+  return session.bookings.filter(person => !confirmed(person, session.price_cents)).length
+}
+
+function JustificatifIndisponible() {
+  const router = useRouter()
+  const [pending, startTransition] = useTransition()
+  return <>
+    <p role="status">Impossible de vérifier si un justificatif a été envoyé. Vous pouvez vérifier le crédit sur le compte de l’ASBL.</p>
+    <button type="button" className={styles.subtle} disabled={pending} onClick={() => startTransition(() => router.refresh())}>
+      {pending ? 'Actualisation…' : 'Actualiser les justificatifs'}
+    </button>
+  </>
+}
 
 function Commande({ session, manage, operation, label, person, viewed }: Pick<Props, 'manage' | 'session'> & {
   operation: 'paid' | 'release' | 'open' | 'close'
@@ -65,6 +81,8 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
 }) {
   const awaiting = needsReview(person, session.price_cents)
   const transfer = person.payment === 'virement'
+  const pendingTransfer = !demoAct && !simulateDelivery && transfer && awaiting && !person.stage
+  const pastProof = pendingTransfer && person.hasProof && Date.parse(session.starts_at) + session.minutes * 60_000 <= Date.now()
   const [viewed, setViewed] = useState(false)
   const { price } = formatSession(session)
   const ready = confirmed(person, session.price_cents)
@@ -86,17 +104,19 @@ export function Inscrit({ session, person, upcoming, manage, simulateDelivery, l
     {person.phone && <a href={'tel:' + person.phone.replace(/[^+0-9]/g, '')}>{person.phone}</a>}
     <EtatPaiement person={person} price={session.price_cents} />
     {person.reference && <p>Référence · {person.reference}{person.stage && <> · {price}</>}</p>}
-    {!demoAct && !simulateDelivery && transfer && awaiting && !person.stage && person.hasProof &&
-      <PreuveOrganisateur workshop={session.id} booking={person.id} onViewed={() => setViewed(true)} />}
+    {pendingTransfer && (person.hasProof === undefined ? <JustificatifIndisponible /> : person.hasProof
+      ? <PreuveOrganisateur workshop={session.id} booking={person.id} onViewed={() => setViewed(true)} />
+      : <p>Aucun justificatif envoyé.</p>)}
     {demoAct && transfer && (awaiting || person.stage === 'requested')
       ? <VirementOrganisateur key={person.stage} workshop={session.id} person={person} price={price} act={demoAct}>
         {record}
       </VirementOrganisateur>
       : record}
     {ready && <PartageBillet key={person.paid ? 'paid' : 'due'} session={session} person={person} loadTicket={loadTicket} simulateDelivery={simulateDelivery} />}
-    {upcoming && (!person.stage || ready) && <details className={styles.removal}>
-      <summary>Libérer la place</summary>
-      <p>Le retrait annule cette réservation. Prévenez la personne avant de continuer.</p>
+    {((upcoming && (!person.stage || ready)) || pastProof) && <details className={styles.removal}>
+      <summary>{pastProof ? 'Retirer la demande sans valider le paiement' : 'Libérer la place'}</summary>
+      <p>{pastProof ? 'Cette séance est terminée. Le retrait supprime définitivement la demande et son justificatif sans enregistrer de paiement.' :
+        'Le retrait annule cette réservation.'} Prévenez la personne avant de continuer.</p>
       {demoAct && person.paid && session.price_cents > 0 &&
         <p>Le paiement sera signalé dans l’historique pour examiner le remboursement.</p>}
       <Commande person={person} session={session} manage={manage} operation="release" label="Confirmer le retrait" />
@@ -110,7 +130,7 @@ export default function FicheSeance(props: Props & SeriesActions) {
   const { start, end, price } = formatSession(session)
   const count = session.bookings.length
   const roster = session.bookings.filter(submitted)
-  const held = session.bookings.filter(person => person.stage && person.stage !== 'confirmed').length
+  const held = pendingCount(session)
   const pending = session.bookings.filter(person => needsReview(person, session.price_cents)).length
   const state = !upcoming ? 'Débutée' : session.draft ? 'Brouillon' : session.closed ? 'Fermée' :
     count === session.capacity ? 'Complète' : 'Ouverte'

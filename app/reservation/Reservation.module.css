@@ -2,10 +2,9 @@
 .reservation.reservation { --wash: #fbe7ec; max-width: 56rem; padding: clamp(.6rem, 3vw, 2.25rem); }
 .intro { display: grid; grid-template-columns: minmax(0,1fr) min(23%, 6.5rem); align-items: center; gap: .45rem; padding: .5rem; }
 .intro h1 { margin: 0; }
-.intro p { margin-top: .55rem; line-height: 1.4; }
 .organiser { display: none; }
 .reservation:has([data-organising=true]) .organiser { display: inline; }
-.reservation:has([data-organising=true]) :is(.participant, .intro p, .visit) { display: none; }
+.reservation:has([data-organising=true]) :is(.participant, .visit) { display: none; }
 @container studio-sheet (max-width: 20rem) {
   .intro { grid-template-columns: minmax(0,1fr); }
   .intro svg { display: none; }

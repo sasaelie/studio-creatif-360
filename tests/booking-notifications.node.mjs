@@ -17,14 +17,17 @@ let contact, ticket, authorised, responses
 globalThis.studioMailFixture = {
   ticket: () => ticket,
   contact: () => contact,
-  rows: () => [{ ...ticket, bookings: [{ id: 'inscription', paid: ticket.paid, payment: ticket.payment, email: participant }] }],
-  token: () => authorised ? request : null,
+  confirmation: (_client, name, params) => {
+    assert.equal(name, 'studio_admin_confirmation')
+    assert.deepEqual(params, { p_id: 'atelier', p_booking: 'inscription' })
+    return authorised ? { request, ticket, email: participant } : null
+  },
 }
 const mocks = new Map([
   ['server-only', ''],
   ['./studio-supabase', 'export const studioClient = () => ({rpc: () => ({data: studioMailFixture.ticket()})})'],
   ['./contact-store', 'export const notificationAddress = () => studioMailFixture.contact()'],
-  ['./admin-workshops', 'export const readAdminWorkshops = studioMailFixture.rows, workshopRpc = studioMailFixture.token'],
+  ['./admin-workshops', 'export const workshopRpc = studioMailFixture.confirmation'],
 ])
 const hooks = registerHooks({
   resolve(specifier, context, next) {
@@ -78,6 +81,15 @@ test('avis, suivi et confirmation ont des destinataires et des clés distincts',
     assert.ok(!JSON.stringify(call.headers).includes(request))
     assert.equal(call.body.from, 'StudioCreatif360 <reservations@studiocreatif360.be>')
   }
+})
+
+test('une validation après archivage utilise la fiche ciblée, sans relire le planning', async () => {
+  ticket.starts_at = '2020-06-07T10:00:00Z'
+  ticket.paid = true
+  assert.equal(await notifyPayment({}, 'atelier', 'inscription'), 'accepted')
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0].body.to, [participant])
+  assert.ok(calls[0].body.text.includes('#' + request))
 })
 
 test('pas de confirmation avant contrôle du paiement ou sans autorisation', async () => {

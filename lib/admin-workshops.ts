@@ -21,7 +21,7 @@ export async function workshopAdmin() {
 
 type AdminClient = Awaited<ReturnType<typeof workshopAdmin>>
 type WorkshopRpc = 'studio_admin_proofs' | 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
-  | 'studio_create_schedule' | 'studio_admin_ticket' | 'studio_series_summary' | 'studio_delete_series' | 'studio_manage_series'
+  | 'studio_create_schedule' | 'studio_admin_ticket' | 'studio_admin_confirmation' | 'studio_series_summary' | 'studio_delete_series' | 'studio_manage_series'
 
 export function isSeriesSummary(data: unknown): data is SeriesSummary {
   const summary = data as Partial<SeriesSummary> | null

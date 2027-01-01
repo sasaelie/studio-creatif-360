@@ -79,7 +79,8 @@ regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
 puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`,
-`supabase/suppression.sql`, `supabase/gestion.sql`, `supabase/bank-settings.sql`, `supabase/paypal-settings.sql`, `supabase/live-proof.sql` et `supabase/transfer-proofs.sql` dans cet ordre avant d’ouvrir les
+`supabase/suppression.sql`, `supabase/gestion.sql`, `supabase/bank-settings.sql`, `supabase/paypal-settings.sql`, `supabase/live-proof.sql`,
+`supabase/transfer-proofs.sql` puis `supabase/payment-confirmation.sql` dans cet ordre avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -131,7 +132,8 @@ Après activation de l’accès administrateur, ouvrir `/admin/seances`.
 Des identités fictives occupent les places déjà réservées. Les actions de
 l’organisateur fictif, dont les confirmations, restent dans le navigateur.
 « Terminer la simulation » rétablit le planning enregistré. Sur le site en
-production, les QR d’essai nécessitent une session administrateur ouverte.
+production, les QR d’essai de l’équipe ouvrent `/admin/seances/billet` dans une session administrateur active.
+Les participants ouvrent leur réservation réelle sous `/reservation/billet` sans compte.
 
 Dans « Mes ateliers », chaque création regroupe ses propres séances. Le filtre
 « Avec inscriptions » porte sur les dates à venir. « Réservations » permet de
@@ -142,7 +144,10 @@ Une séance sans inscrit peut changer de date ou d’horaire. Les changements
 communs (intitulé, groupe, capacité, tarif et règlements) exigent que toutes
 les séances à venir soient sans inscription. Le planning conserve 30 jours
 d’historique à l’écran. Pour les séances plus anciennes, seules les inscriptions
-dont un justificatif attend encore une décision restent visibles.
+dont un justificatif attend encore une décision restent visibles. Après validation,
+la confirmation par e-mail utilise la fiche ciblée de l’inscription, même si la séance
+vient de disparaître du planning. La réouverture du suivi actualise le paiement
+sans supprimer les masques d’une capture en préparation.
 
 Pour créer une série, sélectionner dans « Calendrier »
 une date et choisir « Créer un atelier ». Renseigner les heures de début et de fin.
@@ -360,6 +365,7 @@ Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire
 
 `tests/workshops.sql`, `tests/series.sql`, `tests/planning.sql`, `tests/suppression.sql`,
 `tests/gestion.sql`, `tests/bank-settings.sql`, `tests/live-proof.sql` (avant la migration des justificatifs) et `tests/transfer-proofs.sql` (après)
+et `tests/payment-confirmation.sql` (après la dernière migration)
 contrôlent les règles de réservation dans une base locale jetable
 contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
 une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.
