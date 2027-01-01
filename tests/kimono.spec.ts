@@ -41,6 +41,10 @@ test.describe('La veste kimono', () => {
     const viewer = page.getByRole('dialog', { name: /Les coupes/ })
     const title = viewer.getByRole('heading')
     await expect(title).toHaveText('Le kimono long')
+    for (const control of await viewer.locator('button, img').all()) {
+      await expect(control).toBeInViewport({ ratio: 1 })
+    }
+    expect(await viewer.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
     await viewer.getByRole('button', { name: 'Coupe précédente' }).tap()
     await expect(title).toHaveText('La veste nouée')
     await page.keyboard.press('ArrowLeft')
