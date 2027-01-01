@@ -40,6 +40,7 @@
 
 .intro, .field p { color: #595356; }
 .intro { margin-bottom: 1.25rem; }
+.return { margin-top: 1.5rem; color: var(--pine); font-weight: 600; }
 .form, .field { display: grid; min-width: 0; }
 .form { gap: 1.25rem; }
 .field { gap: .35rem; }

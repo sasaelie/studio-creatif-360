@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { validateContactValues } from '../lib/contact-values'
 
@@ -36,28 +36,78 @@ test('la page admin invite le visiteur à se connecter et reste hors du référe
   const unavailable = main.getByRole('alert').filter({ hasText: /administration est momentanément indisponible/i })
   const inactive = main.getByRole('status').filter({ hasText: 'L’accès administrateur n’est pas encore activé.' })
   await expect(password.or(unavailable).or(inactive)).toBeVisible()
-  await expect(main.locator('input[type="email"], input[type="tel"]')).toHaveCount(0)
+  if (await password.isVisible()) {
+    const loginEmail = main.getByLabel('Adresse e-mail de connexion', { exact: true })
+    await expect(loginEmail).toHaveAttribute('type', 'email')
+    await expect(loginEmail).toHaveValue('')
+  }
+  await expect(main.locator('input[type="tel"], [name="revision"], [name="iban"]')).toHaveCount(0)
   await expect(main.getByRole('button', { name: /enregistrer|s’inscrire|créer un compte/i })).toHaveCount(0)
   await expect(main.getByRole('link', { name: /s’inscrire|créer un compte/i })).toHaveCount(0)
 })
 
+async function localAdmins(request: APIRequestContext, baseURL?: string) {
+  for (const address of [baseURL, process.env.STUDIO_SUPABASE_URL]) {
+    const url = address ? new URL(address) : undefined
+    if (!url || url.hostname !== '127.0.0.1' || url.protocol !== 'http:') {
+      throw new Error('Le site et Supabase simulé doivent tous deux utiliser http://127.0.0.1.')
+    }
+  }
+  const health = await request.get(new URL('/health', process.env.STUDIO_SUPABASE_URL).href, { maxRedirects: 0 })
+  expect(health.ok()).toBe(true)
+  expect(await health.json()).toEqual({ fixture: 'studio-admin-supabase' })
+  const secret = process.env.STUDIO_TEST_ADMIN_PASSWORD
+  const emails = (process.env.STUDIO_ADMIN_EMAILS || process.env.STUDIO_ADMIN_EMAIL || '').split(',').map(value => value.trim().toLowerCase())
+  if (!secret || !emails.every(email => email.endsWith('@example.test'))) {
+    throw new Error('Le scénario nécessite le mot de passe de la fixture et des adresses @example.test.')
+  }
+  return { secret, emails }
+}
+
+async function signIn(page: Page, address: string, password: string) {
+  await page.getByLabel('Adresse e-mail de connexion', { exact: true }).fill(address)
+  await page.getByLabel('Mot de passe administrateur', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click()
+}
+
 // Les projets partagent la même ligne de contact. Un seul navigateur effectue les écritures.
 if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
+  test('deux administrateurs ont des sessions indépendantes et le compte visiteur reste exclu', async ({ browser, page, request, baseURL }, info) => {
+    test.skip(info.project.name !== 'bureau', 'Vérifier les deux sessions une seule fois.')
+    const { secret, emails } = await localAdmins(request, baseURL)
+    test.skip(emails.length === 1, 'La configuration historique ne contient qu’une seule adresse.')
+    expect(emails[1]).toBe('admin2@example.test')
+    const other = await browser.newPage({ baseURL })
+    try {
+      await page.goto('/admin')
+      const html = await page.content()
+      for (const address of emails) expect(html).not.toContain(address)
+      await signIn(page, 'visiteur@example.test', 'visiteur-local')
+      await expect(page).toHaveURL(/[?&]status=login-error\b/)
+      await expect(page.getByRole('main').getByRole('alert')).toContainText('Connexion refusée')
+      await expect(page.locator('[name="revision"]')).toHaveCount(0)
+      expect((await page.context().cookies()).some(cookie => cookie.name === 'studio360-admin')).toBe(false)
+
+      await signIn(page, emails[0], secret)
+      await expect(page.locator('input[name="revision"]')).toHaveCount(1)
+      await other.goto('/admin')
+      await signIn(other, emails[1], 'deuxieme-atelier-local')
+      const save = other.getByRole('button', { name: 'Enregistrer les coordonnées', exact: true })
+      await expect(save).toBeVisible()
+      await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click()
+      await expect(page).toHaveURL(/[?&]status=signed-out\b/)
+      await other.reload()
+      await expect(save).toBeVisible()
+      await other.getByRole('button', { name: 'Se déconnecter', exact: true }).click()
+      await expect(other).toHaveURL(/[?&]status=signed-out\b/)
+    } finally {
+      await other.close()
+    }
+  })
+
   test('un administrateur gère les coordonnées tandis que les visiteurs gardent leur accès public', async ({ browser, page, request, baseURL }, testInfo) => {
     test.skip(testInfo.project.name !== 'bureau', 'Les écritures dans Supabase simulé sont vérifiées une fois.')
-    for (const address of [baseURL, process.env.STUDIO_SUPABASE_URL]) {
-      const url = address ? new URL(address) : undefined
-      if (!url || url.hostname !== '127.0.0.1' || url.protocol !== 'http:') {
-        throw new Error('Le site et Supabase simulé doivent tous deux utiliser http://127.0.0.1.')
-      }
-    }
-    const health = await request.get(new URL('/health', process.env.STUDIO_SUPABASE_URL).href, { maxRedirects: 0 })
-    expect(health.ok()).toBe(true)
-    expect(await health.json()).toEqual({ fixture: 'studio-admin-supabase' })
-    const secret = process.env.STUDIO_TEST_ADMIN_PASSWORD
-    if (!secret || !process.env.STUDIO_ADMIN_EMAIL?.endsWith('@example.test')) {
-      throw new Error('Le scénario nécessite le mot de passe de la fixture et une adresse @example.test.')
-    }
+    const { secret, emails } = await localAdmins(request, baseURL)
 
     const visitor = await browser.newPage({ baseURL })
     const secondTab = await page.context().newPage()
@@ -65,13 +115,10 @@ if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
       await page.goto('/admin')
       const password = page.getByLabel('Mot de passe administrateur', { exact: true })
       await expect(password).toHaveAttribute('type', 'password')
-      const login = page.getByRole('button', { name: 'Se connecter', exact: true })
-      await password.fill(randomUUID())
-      await login.click()
+      await signIn(page, emails[0], randomUUID())
       await expect(page).toHaveURL(/[?&]status=login-error\b/)
       await expect(page.getByRole('main').getByRole('alert')).toContainText('Connexion refusée')
-      await password.fill(secret)
-      await login.click()
+      await signIn(page, emails[0], secret)
 
       const email = page.locator('input[name="email"]')
       const whatsapp = page.locator('input[name="whatsapp"]')
@@ -141,5 +188,41 @@ if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
       await secondTab.close()
       await visitor.close()
     }
+  })
+
+  test('une invitation exige deux saisies identiques et ne sert qu’une fois', async ({ page, request, baseURL }, info) => {
+    test.skip(info.project.name !== 'bureau', 'Une seule activation par simulateur.')
+    const { emails } = await localAdmins(request, baseURL)
+    test.skip(emails[1] !== 'admin2@example.test', 'Le second compte local est nécessaire.')
+    const invitation = 'invitation-fictive-' + '0'.repeat(32)
+    const path = '/admin/activer#invitation=' + invitation
+    const password = randomUUID()
+    const alert = page.getByRole('main').getByRole('alert')
+    async function activate(confirm: string, value = password as string) {
+      await page.getByLabel('Nouveau mot de passe').fill(value)
+      await page.getByLabel('Confirmez votre mot de passe').fill(confirm)
+      await page.getByRole('button', { name: 'Activer mon accès' }).click()
+    }
+    await page.goto('/admin/activer')
+    await expect(alert).toContainText('lien personnel')
+    await page.goto(path)
+    await expect(page).toHaveURL(/\/admin\/activer$/)
+    expect(await page.content()).not.toContain(invitation)
+    await activate(randomUUID())
+    await expect(alert).toContainText('identiques')
+    await activate('refus-du-simulateur', 'refus-du-simulateur')
+    await expect(alert).toContainText('non enregistré')
+    expect((await page.context().cookies()).some(cookie => cookie.name === 'studio360-admin')).toBe(false)
+    await activate(password)
+    await expect(page).toHaveURL(/\/admin$/)
+    expect((await page.context().cookies()).some(cookie => cookie.name === 'studio360-activation')).toBe(false)
+    await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click()
+    await expect(page).toHaveURL(/[?&]status=signed-out\b/)
+    await page.goto(path)
+    await activate(password)
+    await expect(alert).toContainText('déjà servi')
+    await page.goto('/admin')
+    await signIn(page, emails[1], password)
+    await expect(page.locator('input[name="revision"]')).toHaveCount(1)
   })
 }

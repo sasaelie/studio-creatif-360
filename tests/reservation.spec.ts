@@ -1,9 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const api = 'http://127.0.0.1:37391'
 const course = 'Petit sac à fleurs'
 const email = 'parent-inscription@example.test'
 const testIban = 'BE68539007547034'
+
+async function openSchedule(page: Page) {
+  await page.getByLabel('Adresse e-mail de connexion', { exact: true }).fill('admin@example.test')
+  await page.getByLabel('Mot de passe administrateur', { exact: true }).fill('atelier-local-essai')
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click()
+  await page.getByRole('link', { name: 'Gérer les séances' }).click()
+}
 
 // Une seule simulation en mémoire par lancement. Les autres projets Playwright sont en lecture seule.
 if (process.env.STUDIO_E2E === '1') {
@@ -12,7 +19,8 @@ if (process.env.STUDIO_E2E === '1') {
     test.setTimeout(90_000)
     if (baseURL !== 'http://127.0.0.1:3120' || process.env.STUDIO_SUPABASE_URL !== api ||
         process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY !== 'studio-local-publishable' ||
-        process.env.STUDIO_ADMIN_EMAIL !== 'admin@example.test' || process.env.VERCEL_ENV === 'production') {
+        (process.env.STUDIO_ADMIN_EMAILS || process.env.STUDIO_ADMIN_EMAIL)?.split(',')[0].trim() !== 'admin@example.test' ||
+        process.env.VERCEL_ENV === 'production') {
       throw new Error('[reservation.spec.ts > configuration] Le site et les données de test doivent être locaux.')
     }
     const reset = await request.post(api + '/reset', { headers: { 'x-studio-test': 'reservation' }, maxRedirects: 0 })
@@ -28,9 +36,7 @@ if (process.env.STUDIO_E2E === '1') {
     try {
       await page.goto('/admin')
       await expect(page.getByRole('contentinfo')).toContainText('contact-ateliers@example.test')
-      await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
-      await page.getByRole('button', { name: 'Se connecter' }).click()
-      await page.getByRole('link', { name: 'Gérer les séances' }).click()
+      await openSchedule(page)
       await expect(page.locator('main')).toContainText('Aucune séance pour le moment')
       await page.getByRole('button', { name: 'Créer un atelier' }).click()
       const form = page.locator('#nouvelle')
@@ -233,9 +239,7 @@ if (process.env.STUDIO_E2E === '1') {
     const calendar = visitor.locator('[data-calendar]')
     try {
       await page.goto('/admin')
-      await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
-      await page.getByRole('button', { name: 'Se connecter' }).click()
-      await page.getByRole('link', { name: 'Gérer les séances' }).click()
+      await openSchedule(page)
 
       // Même intitulé, même public et même lundi, mais deux créations distinctes.
       for (const series of [false, true]) {
@@ -325,9 +329,7 @@ if (process.env.STUDIO_E2E === '1') {
     const other = 'Pochette à rabat'
     try {
       await page.goto('/admin')
-      await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
-      await page.getByRole('button', { name: 'Se connecter' }).click()
-      await page.getByRole('link', { name: 'Gérer les séances' }).click()
+      await openSchedule(page)
       for (const title of [other, course]) {
         await page.getByRole('button', { name: 'Créer un atelier' }).click()
         await form.locator('[name=title]').fill(title)
@@ -398,9 +400,7 @@ if (process.env.STUDIO_E2E === '1') {
 
   test('une simulation depuis la gestion préserve le planning et les places du site', async ({ page }) => {
     await page.goto('/admin')
-    await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
-    await page.getByRole('button', { name: 'Se connecter' }).click()
-    await page.getByRole('link', { name: 'Gérer les séances' }).click()
+    await openSchedule(page)
     await page.getByRole('button', { name: 'Créer un atelier' }).click()
     const form = page.locator('#nouvelle')
     const date = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10)
@@ -436,9 +436,7 @@ if (process.env.STUDIO_E2E === '1') {
       const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
       try {
         await page.goto('/admin')
-        await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
-        await page.getByRole('button', { name: 'Se connecter' }).click()
-        await page.getByRole('link', { name: 'Gérer les séances' }).click()
+        await openSchedule(page)
         await page.getByRole('button', { name: 'Créer un atelier' }).click()
         const form = page.locator('#nouvelle')
         await form.getByRole('button', { name: 'Adultes' }).click()

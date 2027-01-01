@@ -225,20 +225,27 @@ virement et laisse les autres modes de paiement configurés accessibles.
 
 ### Contact public et accès
 
-L’administrateur ouvre `/admin`, saisit son mot de passe Supabase Auth et peut
+L’administrateur ouvre `/admin`, saisit son e-mail et son mot de passe Supabase Auth et peut
 enregistrer l’e-mail public, un numéro WhatsApp au format international et une
 précision de contact. Laisser WhatsApp vide propose l’e-mail aux visiteurs.
 Une session dure au maximum 30 minutes. Les élèves peuvent consulter les cours
 et réserver une place sans compte sur ce site.
 
-Pour activer l’accès, vérifier la référence du projet dédié au Studio. Dans Supabase Auth,
-préparer le compte administrateur avec une adresse vérifiée, puis inscrire son
-identifiant utilisateur (UUID) dans `studio_private.contact_admins.user_id`.
-La base limite les modifications à cette liste. Le formulaire ne crée pas de comptes.
+Pour inviter un administrateur, vérifier la référence du projet dédié au Studio.
+Dans un environnement serveur de confiance, créer une invitation Supabase Auth
+avec `auth.admin.generateLink` de type `invite`. Vérifier l’adresse retournée et
+inscrire uniquement son identifiant (UUID) dans `studio_private.contact_admins.user_id`.
+Envoyer individuellement le lien `/admin/activer#invitation=<hashed_token>` sur le
+domaine du Studio. Le lien est confidentiel et à usage unique. Ne jamais le journaliser.
+Après validation du mot de passe, Supabase vérifie l’adresse grâce à l’invitation.
+La base exige un identifiant autorisé et une adresse confirmée. Pour retirer l’accès,
+supprimer l’identifiant de la table privée et retirer l’adresse de la configuration.
 
 Configurer les variables serveur `STUDIO_SUPABASE_URL`,
-`STUDIO_SUPABASE_PUBLISHABLE_KEY` et `STUDIO_ADMIN_EMAIL` sur Vercel pour
-l’environnement concerné, puis redéployer. L’adresse de connexion est distincte
+`STUDIO_SUPABASE_PUBLISHABLE_KEY` et `STUDIO_ADMIN_EMAILS` sur Vercel pour
+l’environnement concerné, puis redéployer avant l’envoi. Séparer les adresses par
+des virgules. L’ancienne variable `STUDIO_ADMIN_EMAIL` reste compatible si la liste
+est absente. L’adresse de connexion est distincte
 de l’e-mail public. Les coordonnées de prévisualisation et de production ont
 chacune leur fiche. Un enregistrement met à jour les pages publiques de son
 environnement. En cas de conflit entre deux onglets, relire la fiche affichée.
@@ -253,7 +260,7 @@ racine du dépôt un fichier `.env.studio-qa` avec ces valeurs fictives. Git ign
 STUDIO_TEST_ADMIN_LOCAL=1
 STUDIO_SUPABASE_URL=http://127.0.0.1:3388
 STUDIO_SUPABASE_PUBLISHABLE_KEY=sb_publishable_studio_qa_local
-STUDIO_ADMIN_EMAIL=admin@example.test
+STUDIO_ADMIN_EMAILS=admin@example.test,admin2@example.test
 STUDIO_TEST_ADMIN_PASSWORD=mot-de-passe-du-simulateur
 CI=1
 ```

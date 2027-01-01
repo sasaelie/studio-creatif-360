@@ -35,11 +35,12 @@ function readField(data: FormData, name: string, limit: number): string | null {
 
 export async function loginAction(data: FormData): Promise<void> {
   if (!adminConfigured()) finish('unavailable')
+  const email = readField(data, 'email', 254)
   const password = readField(data, 'password', 512)
-  if (!password) finish('login-error')
+  if (!email || !password) finish('login-error')
   let accepted: boolean
   try {
-    accepted = await loginAdmin(password)
+    accepted = await loginAdmin(email, password)
   } catch (error) {
     console.error('[actions.ts > loginAction] Ouverture de session impossible ; type reçu :', error instanceof Error ? error.name : typeof error)
     finish('unavailable')

@@ -7,25 +7,37 @@ const host = '127.0.0.1'
 const port = 3388
 const origin = 'http://' + host + ':' + port
 const config = process.env
+const adminEmails = (config.STUDIO_ADMIN_EMAILS || config.STUDIO_ADMIN_EMAIL || '').split(',').map(value => value.trim().toLowerCase())
 if (config.STUDIO_TEST_ADMIN_LOCAL !== '1' || config.STUDIO_SUPABASE_URL !== origin ||
     config.STUDIO_SUPABASE_PUBLISHABLE_KEY !== 'sb_publishable_studio_qa_local' ||
-    !config.STUDIO_ADMIN_EMAIL?.endsWith('@example.test') || !config.STUDIO_TEST_ADMIN_PASSWORD) {
+    !adminEmails.every(email => email.endsWith('@example.test')) || !config.STUDIO_TEST_ADMIN_PASSWORD) {
   throw new Error('Une configuration Supabase factice et locale est nécessaire.')
 }
 
 const signingKey = randomBytes(32)
 const sessions = new Map()
+let inviteUsed = false
 const records = new Map()
 for (const scope of ['production', 'preview']) {
   records.set(scope, { email: 'contact@example.test', whatsapp: '', note: '', revision: randomUUID() })
 }
-const user = {
-  id: randomUUID(), role: 'authenticated', aud: 'authenticated', email: config.STUDIO_ADMIN_EMAIL,
-  email_confirmed_at: new Date().toISOString(), app_metadata: { provider: 'email', providers: ['email'] },
-  user_metadata: {}, identities: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+function identity(email) {
+  return {
+    id: randomUUID(), role: 'authenticated', aud: 'authenticated', email,
+    email_confirmed_at: new Date().toISOString(), app_metadata: { provider: 'email', providers: ['email'] },
+    user_metadata: {}, identities: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  }
 }
 
-function openSession() {
+// Une identité vérifiée chez le fournisseur n’accorde pas à elle seule les droits du Studio.
+const accounts = [
+  { user: identity(adminEmails[0]), password: config.STUDIO_TEST_ADMIN_PASSWORD, admin: true },
+  { user: identity('admin2@example.test'), password: 'deuxieme-atelier-local', admin: true },
+  { user: identity('visiteur@example.test'), password: 'visiteur-local', admin: false },
+]
+
+function openSession(account) {
+  const { user } = account
   const iat = Math.floor(Date.now() / 1000)
   const exp = iat + 3600
   const encode = object => Buffer.from(JSON.stringify(object)).toString('base64url')
@@ -34,7 +46,7 @@ function openSession() {
     session_id: randomUUID(), iat, exp, iss: origin + '/auth/v1',
   })
   const token = unsigned + '.' + createHmac('sha256', signingKey).update(unsigned).digest('base64url')
-  sessions.set(token, exp)
+  sessions.set(token, { account, exp })
   return { access_token: token, token_type: 'bearer', refresh_token: randomUUID(), expires_in: 3600, expires_at: exp, user }
 }
 
@@ -60,19 +72,36 @@ async function serve(request, response) {
     return json(response, 401, { message: 'Clé locale requise.' })
   }
   const token = (request.headers.authorization || '').replace(/^Bearer /, '')
-  const admin = (sessions.get(token) || 0) > Date.now() / 1000
+  const session = sessions.get(token)
+  const current = session && session.exp > Date.now() / 1000 ? session.account : undefined
+  const admin = current?.admin === true
+  if (path === '/auth/v1/verify' && request.method === 'POST') {
+    const form = await body(request)
+    if (inviteUsed || form.type !== 'invite' || form.token_hash !== 'invitation-fictive-' + '0'.repeat(32)) {
+      return json(response, 403, { code: 'otp_expired', message: 'Lien invalide.' })
+    }
+    inviteUsed = true
+    return json(response, 200, openSession(accounts[1]))
+  }
+  if (path === '/auth/v1/user' && request.method === 'PUT' && admin) {
+    const { password } = await body(request)
+    if (password === 'refus-du-simulateur') return json(response, 422, { message: 'Mot de passe refusé.' })
+    current.password = password
+    return json(response, 200, current.user)
+  }
   if (path === '/auth/v1/token' && request.method === 'POST' && url.searchParams.get('grant_type') === 'password') {
     const form = await body(request)
-    if (form.email !== user.email || form.password !== config.STUDIO_TEST_ADMIN_PASSWORD) {
+    const account = accounts.find(item => item.user.email === form.email && item.password === form.password)
+    if (!account) {
       return json(response, 400, { code: 'invalid_credentials', message: 'Invalid login credentials' })
     }
-    return json(response, 200, openSession())
+    return json(response, 200, openSession(account))
   }
   if (path === '/auth/v1/user' && request.method === 'GET') {
-    return json(response, admin ? 200 : 401, admin ? user : { message: 'Session absente.' })
+    return json(response, current ? 200 : 401, current ? current.user : { message: 'Session absente.' })
   }
   if (path === '/auth/v1/logout' && request.method === 'POST') {
-    if (!admin) return json(response, 401, { message: 'Session absente.' })
+    if (!current) return json(response, 401, { message: 'Session absente.' })
     sessions.delete(token)
     return json(response, 204)
   }

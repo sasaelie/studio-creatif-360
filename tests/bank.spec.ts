@@ -18,6 +18,7 @@ test('les coordonnées de virement sont normalisées et une erreur de saisie est
 
 async function openSettings(page: Page) {
   await page.goto('/admin')
+  await page.getByLabel('Adresse e-mail de connexion', { exact: true }).fill('admin@example.test')
   await page.getByLabel('Mot de passe administrateur').fill('atelier-local-essai')
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await page.getByRole('link', { name: 'Virements', exact: true }).click()
@@ -62,7 +63,8 @@ if (process.env.STUDIO_E2E === '1') {
     test.setTimeout(90_000)
     if (baseURL !== 'http://127.0.0.1:3120' || process.env.STUDIO_SUPABASE_URL !== api ||
         process.env.STUDIO_SUPABASE_PUBLISHABLE_KEY !== 'studio-local-publishable' ||
-        process.env.STUDIO_ADMIN_EMAIL !== 'admin@example.test' || process.env.VERCEL_ENV === 'production') {
+        (process.env.STUDIO_ADMIN_EMAILS || process.env.STUDIO_ADMIN_EMAIL)?.split(',')[0].trim() !== 'admin@example.test' ||
+        process.env.VERCEL_ENV === 'production') {
       throw new Error('[bank.spec.ts > configuration] Le site et les données de test doivent être locaux.')
     }
     const reset = await request.post(api + '/reset', { headers: { 'x-studio-test': 'reservation' }, maxRedirects: 0 })

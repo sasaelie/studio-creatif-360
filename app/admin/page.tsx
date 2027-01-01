@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 const notices: Record<AdminStatus, string> = {
-  'login-error': 'Connexion refusée. Vérifiez le mot de passe et réessayez.',
+  'login-error': 'Connexion refusée. Vérifiez votre adresse e-mail et votre mot de passe.',
   'session-expired': 'Votre session a expiré. Reconnectez-vous pour modifier les coordonnées.',
   unavailable: 'L’administration est momentanément indisponible. Réessayez plus tard.',
   invalid: 'Vérifiez l’adresse e-mail, le format international du numéro WhatsApp et la limite de 160 caractères de la précision.',
@@ -106,6 +106,10 @@ export default async function AdminPage({ searchParams }: {
           <>
             <Notice status={status === 'login-error' || status === 'session-expired' || status === 'signed-out' || status === 'unavailable' || status === 'logout-error' ? status : undefined} />
             <form action={loginAction} className={styles.form}>
+              <div className={styles.field}>
+                <label htmlFor="admin-email">Adresse e-mail de connexion</label>
+                <input id="admin-email" type="email" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required />
+              </div>
               <div className={styles.field}>
                 <label htmlFor="admin-password">Mot de passe administrateur</label>
                 <input id="admin-password" type="password" name="password" autoComplete="current-password" maxLength={512} required />

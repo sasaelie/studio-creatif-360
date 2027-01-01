@@ -3,16 +3,17 @@ import { createHash } from 'node:crypto'
 
 const origin = 'http://127.0.0.1:37391'
 const env = process.env
+const adminEmail = (env.STUDIO_ADMIN_EMAILS || env.STUDIO_ADMIN_EMAIL)?.split(',')[0].trim()
 if (env.STUDIO_E2E !== '1' || env.STUDIO_SUPABASE_URL !== origin ||
     env.STUDIO_SUPABASE_PUBLISHABLE_KEY !== 'studio-local-publishable' ||
-    env.STUDIO_ADMIN_EMAIL !== 'admin@example.test' || env.VERCEL_ENV === 'production') {
+    adminEmail !== 'admin@example.test' || env.VERCEL_ENV === 'production') {
   throw new Error('[studio-api.mjs > démarrage] Configuration locale fictive requise.')
 }
 
 // La saisie administrateur correspond à l’heure de Bruxelles, quel que soit le fuseau de la machine.
 process.env.TZ = 'Europe/Brussels'
 const user = {
-  id: '00000000-0000-4000-8000-000000000001', email: env.STUDIO_ADMIN_EMAIL,
+  id: '00000000-0000-4000-8000-000000000001', email: adminEmail,
   email_confirmed_at: new Date().toISOString(), is_anonymous: false,
 }
 const contact = {
