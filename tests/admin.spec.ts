@@ -169,8 +169,13 @@ if (process.env.STUDIO_TEST_ADMIN_LOCAL === '1') {
       await expect(footer.getByText('Une question sur votre premier atelier ?', { exact: true })).toBeVisible()
       await expect(footer.getByRole('link', { name: testEmail, exact: true })).toHaveAttribute('href', `mailto:${testEmail}`)
 
+      // L’URL affiche déjà « saved » depuis le premier enregistrement.
+      // Seule la nouvelle révision confirme que le retrait a été traité.
+      const revision = page.locator('input[name="revision"]')
+      const previous = await revision.inputValue()
       await whatsapp.fill('')
       await save.click()
+      await expect(revision).not.toHaveValue(previous)
       await expect(page).toHaveURL(/[?&]status=saved\b/)
       await visitor.reload()
       await expect(header.locator('a[href^="https://wa.me/"]')).toHaveCount(0)
