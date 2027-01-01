@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
+import PasswordField from '@/components/ui/PasswordField'
 import { claimBooking, finishAccess, identify, updateProfile } from './actions'
 import styles from './Space.module.css'
 
@@ -29,7 +30,7 @@ function Identify({ mode }: { mode: Access }) {
     <input type="hidden" name="mode" value={mode} />
     <input hidden tabIndex={-1} aria-hidden="true" name="website" autoComplete="off" />
     <label>Adresse e-mail<input name="email" type="email" maxLength={254} autoCapitalize="none" autoComplete="username" required /></label>
-    {mode === 'login' && <label>Mot de passe<input name="password" type="password" maxLength={512} autoComplete="current-password" required /></label>}
+    {mode === 'login' && <PasswordField id="member-password" label="Mot de passe" autoComplete="current-password" />}
     {message && <p className={styles.notice} role="status">{message}</p>}
     <button className={styles.button} disabled={pending}>{pending ? 'Un instant…' : mode === 'login' ? 'Se connecter' : 'Recevoir mon lien'}</button>
   </form>
@@ -53,11 +54,13 @@ export function AccessForm({ initial }: { initial: Access }) {
 
 export function Activate() {
   const secret = useRef('')
+  const fields = useRef<HTMLFormElement>(null)
   const [mode,setMode] = useState<'invite'|'recovery'|'missing'>()
   const [message, submit, pending] = useActionState(finishAccess, '')
   useEffect(() => {
     function read() {
       if (!location.hash && secret.current) return
+      fields.current?.reset()
       const hash = new URLSearchParams(location.hash.slice(1))
       const type = hash.has('invite') ? 'invite' : 'recovery'
       secret.current = hash.get(type) ?? ''
@@ -71,15 +74,15 @@ export function Activate() {
   if (!mode) return <p role="status">Ouverture de votre lien…</p>
   return <>
     {mode === 'missing' ? <p>Ouvrez le dernier lien reçu par e-mail pour continuer.</p> :
-      <form className={styles.form} action={form => {
+      <form ref={fields} className={styles.form} action={form => {
         form.set('token',secret.current)
         form.set('type',mode)
         submit(form)
       }}>
         {mode === 'invite' && <NameFields />}
-        <label>Nouveau mot de passe<input type="password" required minLength={12} maxLength={72} name="password" autoComplete="new-password" />
-          <small>Au moins 12 caractères. Essayez une phrase que vous seul connaissez.</small></label>
-        <label>Confirmez votre mot de passe<input type="password" name="confirmation" autoComplete="new-password" minLength={12} maxLength={72} required /></label>
+        <PasswordField id="member-password" label="Nouveau mot de passe" autoComplete="new-password"
+          hint="Au moins 12 caractères. Essayez une phrase que vous seul connaissez." />
+        <PasswordField id="member-confirmation" name="confirmation" label="Confirmez votre mot de passe" autoComplete="new-password" />
         {mode === 'invite' && <Consent />}
         {message && <p role="alert" className={styles.notice}>{message}</p>}
         <button className={styles.button} disabled={pending}>{pending ? 'Un instant…' : mode === 'invite' ? 'Créer mon espace' : 'Enregistrer mon mot de passe'}</button>

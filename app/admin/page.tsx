@@ -1,6 +1,7 @@
 import { unreadMessages } from '@/lib/member-messages'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import PasswordField from '@/components/ui/PasswordField'
 import { adminConfigured, isAdmin } from '@/lib/admin-session'
 import { contactStoreConfigured, readContactRecord } from '@/lib/contact-store'
 import type { ContactRecord } from '@/lib/contact-values'
@@ -115,10 +116,7 @@ export default async function AdminPage({ searchParams }: {
                 <label htmlFor="admin-email">Adresse e-mail de connexion</label>
                 <input id="admin-email" type="email" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required />
               </div>
-              <div className={styles.field}>
-                <label htmlFor="admin-password">Mot de passe administrateur</label>
-                <input id="admin-password" type="password" name="password" autoComplete="current-password" maxLength={512} required />
-              </div>
+              <PasswordField id="admin-password" label="Mot de passe administrateur" autoComplete="current-password" />
               <button className={styles.primary} type="submit">Se connecter</button>
             </form>
           </>
