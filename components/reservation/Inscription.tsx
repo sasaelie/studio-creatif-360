@@ -1,7 +1,7 @@
 'use client'
 
 import { useActionState, useEffect, useState } from 'react'
-import { reserveSeat } from '@/app/reservation/actions'
+import { reserveSeat, type ReservationResult } from '@/app/reservation/actions'
 import type { DemoSession } from '@/lib/demo-sessions'
 import { confirmed, type DemoAct, type DemoHistory } from '@/lib/demo-payment'
 import PaiementEssai from './PaiementEssai'
@@ -44,7 +44,7 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
   const [expanded, setExpanded] = useState(false)
   const [payment, setPayment] = useState<Payment>(retry?.payment && modes.includes(retry.payment) ? retry.payment : modes[0])
   const online = Boolean(demo && session.price_cents > 0 && payment !== 'sur_place')
-  const [status, submit, pending] = useActionState(async (previous: BookingStatus | null, form: FormData) => {
+  const [status, submit, pending] = useActionState(async (previous: ReservationResult | null, form: FormData) => {
     if (demo) {
       const result = demo.book(session, payment, form)
       // Masquer le doublon dans le récapitulatif dès la création de la demande.
@@ -67,7 +67,7 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
     return () => onReceipt(undefined)
   }, [requestId, status, onReceipt])
   const child = session.audience === 'enfants'
-  if (status === 'booked') {
+  if (status === 'booked' || status === 'booked-email' || status === 'booked-manual') {
     const slot = demo?.sessions.find(item => item.id === session.id)
     const person = slot?.bookings.find(item => item.id === requestId)
     if (demo) {
@@ -79,6 +79,8 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
     return <>
       <Billet ticket={{ ...session, payment: person?.payment ?? payment, paid: Boolean(person?.paid) }}
         request={requestId} contact={contact} demo={Boolean(demo)} />
+      {status === 'booked-email' && <p role="status">Un e-mail avec votre lien personnel est en route. Pensez à vérifier vos courriers indésirables.</p>}
+      {status === 'booked-manual' && <p role="alert">Votre demande est enregistrée. L’envoi de l’e-mail n’a pas pu être confirmé. Conservez le lien personnel ci-dessus, sans refaire votre inscription.</p>}
       {child && session.remaining > 0 &&
         <button className={buttons.action} type="button" onClick={onAnother}>Inscrire un autre enfant</button>}
     </>

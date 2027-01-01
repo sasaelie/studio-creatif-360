@@ -21,6 +21,8 @@ const notices: Record<WorkshopStatus, string> = {
   created: 'Publication réussie. Les créneaux sont visibles dans le calendrier.',
   draft: 'Brouillon enregistré. Retrouvez-le dans « Mes ateliers ».',
   paid: 'Règlement enregistré. Vous pouvez envoyer la réservation.',
+  'paid-email': 'Règlement enregistré. L’e-mail de confirmation avec le lien vers le QR code est en route.',
+  'paid-manual': 'Règlement enregistré. L’envoi de la confirmation est incertain. Utilisez « Envoyer la réservation » pour la partager manuellement si nécessaire.',
   deleted: 'Atelier supprimé. Toutes ses dates ont été retirées du calendrier.',
   closed: 'Inscriptions fermées. Les places déjà réservées sont conservées.',
   opened: 'Inscriptions rouvertes pour les places restantes.',
@@ -32,7 +34,7 @@ const notices: Record<WorkshopStatus, string> = {
 
 function Notice({ status }: { status?: string | string[] }) {
   if (typeof status !== 'string' || !Object.hasOwn(notices, status)) return null
-  const error = status === 'conflict' || status === 'invalid' || status === 'error'
+  const error = status === 'conflict' || status === 'invalid' || status === 'error' || status === 'paid-manual'
   return <p role={error ? 'alert' : 'status'} className={error ? admin.alert : admin.success}>
     {notices[status as WorkshopStatus]}
   </p>

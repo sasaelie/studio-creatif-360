@@ -13,7 +13,8 @@ function name(data: FormData, key: string, limit: number) {
   return field(data, key, limit).trim().replace(/\s+/g, ' ')
 }
 
-function validEmail(address: string) {
+export function validEmail(address: string) {
+  if (address.length > 254 || !address.length) return false
   const [local, domain, extra] = address.split('@')
   if (!domain || extra !== undefined || local.length > 64 || local.startsWith('.') ||
       local.endsWith('.') || local.includes('..') || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local)) return false

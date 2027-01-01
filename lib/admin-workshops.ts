@@ -58,8 +58,8 @@ function isWorkshop(row: AdminWorkshop): boolean {
       (person.guardian === null || typeof person.guardian === 'string')))
 }
 
-export async function readAdminWorkshops(): Promise<AdminWorkshop[] | null> {
-  const rows = await workshopRpc(await workshopAdmin(), 'studio_admin_workshops')
+export async function readAdminWorkshops(client?: AdminClient): Promise<AdminWorkshop[] | null> {
+  const rows = await workshopRpc(client ?? await workshopAdmin(), 'studio_admin_workshops')
   if (Array.isArray(rows) && rows.every(isWorkshop)) return rows
   console.error('[admin-workshops.ts > readAdminWorkshops] Planning illisible, résultat reçu', Array.isArray(rows) ? rows.length : typeof rows)
   return null

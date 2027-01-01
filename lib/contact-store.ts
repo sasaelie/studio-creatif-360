@@ -55,6 +55,16 @@ export async function readContactRecord(): Promise<ContactRecord> {
   return readRecord(await adminClient(), activeScope())
 }
 
+// Une adresse publique de secours ou en cache ne doit jamais recevoir une alerte interne.
+export async function notificationAddress(): Promise<string | null> {
+  try {
+    return (await readRecord(studioClient(), activeScope())).email
+  } catch {
+    console.warn('[contact-store.ts > notificationAddress] Adresse de notification indisponible')
+    return null
+  }
+}
+
 const readCachedValues = unstable_cache(async (scope: ContactScope): Promise<ContactValues> => {
   const { email, whatsapp, note } = await readRecord(studioClient(), scope)
   return { email, whatsapp, note }

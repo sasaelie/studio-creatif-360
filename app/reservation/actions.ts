@@ -7,6 +7,9 @@ import { isWorkshopId } from '@/lib/workshops'
 import { bookingMessages, isPayment, type BookingStatus } from '@/lib/workshop-types'
 import { paymentOptions } from '@/lib/payment-options'
 import { readRegistrationInput } from '@/lib/registration-input'
+import { notifyBooking } from '@/lib/booking-notifications'
+
+export type ReservationResult = BookingStatus | 'booked-email' | 'booked-manual'
 
 function field(data: FormData, key: string, limit: number) {
   const values = data.getAll(key)
@@ -14,7 +17,7 @@ function field(data: FormData, key: string, limit: number) {
   return values[0].trim()
 }
 
-export async function reserveSeat(_previous: BookingStatus | null, form: FormData): Promise<BookingStatus> {
+export async function reserveSeat(_previous: ReservationResult | null, form: FormData): Promise<ReservationResult> {
   if (!studioConfigured()) {
     console.error('[actions.ts > reserveSeat] Configuration de réservation reçue', 'absente')
     return 'unavailable'
@@ -46,6 +49,12 @@ export async function reserveSeat(_previous: BookingStatus | null, form: FormDat
     if (data === 'booked' || data === 'full' || data === 'closed') {
       revalidatePath('/')
       revalidatePath('/reservation')
+    }
+    if (data === 'booked') {
+      // Cette réponse confirme également la correspondance entre l’adresse et la demande.
+      const delivery = await notifyBooking(request, email)
+      if (delivery === 'accepted') return 'booked-email'
+      if (delivery === 'manual') return 'booked-manual'
     }
     return data as BookingStatus
   } catch (error) {

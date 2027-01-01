@@ -5,10 +5,11 @@ import { redirect } from 'next/navigation'
 import { paymentOptions } from '@/lib/payment-options'
 import { addDays, readChange, readSchedule } from '@/lib/series'
 import { validRequest } from '@/lib/ticket'
+import { notifyPayment } from '@/lib/booking-notifications'
 import { isSeriesSummary, workshopAdmin, workshopDates, workshopRpc } from '@/lib/admin-workshops'
 import type { SeriesResult, SeriesSummary } from '@/lib/organiser'
 
-export type WorkshopStatus = 'created' | 'closed' | 'opened' | 'released' | 'invalid' | 'conflict' | 'error' | 'draft' | 'paid' | 'deleted'
+export type WorkshopStatus = 'created' | 'closed' | 'opened' | 'released' | 'invalid' | 'conflict' | 'error' | 'draft' | 'paid' | 'paid-email' | 'paid-manual' | 'deleted'
 
 function finish(status: WorkshopStatus, day?: string): never {
   if (!['invalid', 'conflict', 'error'].includes(status)) {
@@ -126,7 +127,12 @@ export async function manageWorkshop(data: FormData): Promise<void> {
   const result = await workshopRpc(client, action === 'paid' ? 'studio_mark_paid' : 'studio_manage_workshop', {
     p_id: id, ...(action !== 'paid' && { p_action: action }), p_booking: booking,
   })
-  if (result === 'updated' && action === 'paid') finish('paid', day)
+  if (result === 'updated' && action === 'paid' && booking) {
+    const delivery = await notifyPayment(client, id, booking)
+    if (delivery === 'accepted') finish('paid-email', day)
+    if (delivery === 'manual') finish('paid-manual', day)
+    finish('paid', day)
+  }
   if (result === 'updated') finish(action === 'release' ? 'released' : action === 'open' ? 'opened' : 'closed', day)
   if (result === 'invalid') invalid('opération refusée')
   if (result === 'conflict') {

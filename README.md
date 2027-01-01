@@ -21,6 +21,7 @@ Ouvrir http://localhost:3000. Sans configuration Supabase, la vitrine fonctionne
 
 ```sh
 npm run check
+node tests/booking-notifications.node.mjs
 npm audit
 npx playwright install chromium
 npm run test:e2e
@@ -185,14 +186,29 @@ et son QR après confirmation, sans compte ni coordonnées du participant.
 Dans l’agenda, sélectionner la date, puis « Voir les inscrits ». Pour un virement,
 rapprocher le montant et la référence du crédit sur le compte de l’ASBL. Choisir
 « Confirmer le virement », cocher la vérification et confirmer le paiement.
-Avec « Envoyer la réservation », le serveur vérifie les droits et la réservation avant
+En production, le Studio adresse au participant un lien personnel dès l’inscription.
+Le règlement sur place ou la gratuité donnent accès au QR code immédiatement.
+Pour un virement ou PayPal à vérifier, le premier e-mail permet de suivre la demande.
+Enregistrer le règlement dans l’agenda déclenche la confirmation avec accès au QR code.
+L’adresse publique configurée dans l’administration reçoit les réponses et un avis
+séparé à chaque inscription, sans le lien personnel du participant.
+
+L’expéditeur est `reservations@studiocreatif360.be`. Configurer `RESEND_API_KEY`
+uniquement sur le serveur de production avec le droit d’envoi limité au domaine
+vérifié. Garder le suivi des ouvertures et des clics désactivé. Les aperçus et les
+simulations ne déclenchent aucun envoi. Chaque type de message a une clé
+d’idempotence par demande. Resend la conserve 24 h. Le serveur tente un nouvel
+envoi en cas de panne temporaire. Une réponse positive indique que Resend a
+accepté le message. Consulter le suivi Resend pour vérifier sa livraison.
+
+En cas d’échec, la demande ou le règlement reste enregistré. La transmission manuelle
+reste disponible. Avec « Envoyer la réservation », le serveur vérifie les droits et la réservation avant
 de délivrer le lien. « Préparer l’e-mail » ouvre un brouillon adressé au contact
 de l’inscription. L’organisateur valide l’envoi dans sa messagerie. Le partage
 natif, si disponible, propose l’image PNG du QR ou le lien. Le téléchargement
 du PNG reste accessible sur ordinateur. Ne pas diffuser le lien personnel.
 Le retrait de l’inscription invalide le lien de la réservation réelle. Le QR de démonstration
-reste lié à la page d’essai et n’atteste aucune réservation réelle. Aucun e-mail automatique
-ni encaissement intégré n’est activé.
+reste lié à la page d’essai et n’atteste aucune réservation réelle. L’encaissement reste externe.
 
 ## Modifier les coordonnées depuis son téléphone
 
