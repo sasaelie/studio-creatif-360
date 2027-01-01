@@ -3,6 +3,14 @@ import { articles } from '../data/articles'
 import { courses } from '../data/courses'
 import { site } from '../data/site'
 
+test('robots.txt annonce le plan du site sur le domaine public du Studio', async ({ request }) => {
+  expect(site.origin).toBe('https://www.studiocreatif360.be')
+  const robots = await request.get('/robots.txt')
+  expect(robots.status()).toBe(200)
+  const sitemaps = (await robots.text()).split(/\r?\n/).filter(line => /^Sitemap:/i.test(line))
+  expect(sitemaps).toEqual([`Sitemap: ${site.origin}/sitemap.xml`])
+})
+
 test('les pages publiques restent lisibles et partageables sans JavaScript', async ({ browser, baseURL, request }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
   try {

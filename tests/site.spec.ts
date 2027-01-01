@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { site } from '../data/site'
 
 async function checkStudioSchedule(page: Page) {
   const schedule = page.locator('main [data-seances]')
@@ -394,12 +395,16 @@ test('les pages dédiées ont leurs métadonnées et une localisation structuré
     descriptions.push(description)
     const canonical = page.locator('link[rel="canonical"]')
     await expect(canonical).toHaveCount(1)
-    expect(new URL((await canonical.getAttribute('href'))!).href).toBe(new URL(path, 'https://studio-creatif-360.vercel.app').href)
-    expect(sitemap).toContain('https://studio-creatif-360.vercel.app' + path)
+    const publicUrl = new URL(path, site.origin).href
+    expect(new URL((await canonical.getAttribute('href'))!).href).toBe(publicUrl)
+    expect(sitemap).toContain(`<loc>${publicUrl}</loc>`)
     const scripts = await page.locator('script[type="application/ld+json"]').allTextContents()
     const organizations = scripts.map(value => JSON.parse(value)).filter(item => item['@type'] === 'Organization')
     expect(organizations, path).toHaveLength(1)
     const [organization] = organizations
+    expect(organization.url).toBe(site.origin)
+    expect(organization['@id']).toBe(site.origin + '/#association')
+    expect(new URL(organization.logo).origin).toBe(site.origin)
     expect(organization.name).toBe('StudioCreatif360 ASBL')
     expect(organization.address.streetAddress).toBe('Rue Sous les Vignes 8, boîte 1')
     expect(organization.address.postalCode).toBe('4100')
