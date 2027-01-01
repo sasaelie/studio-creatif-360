@@ -7,7 +7,7 @@ import styles from '../Ateliers.module.css'
 export const metadata = pageMetadata({
   path: '/ateliers/couture',
   title: 'Cours de couture pour débutants · Programme et réservation',
-  description: `Apprenez à coudre près de Liège dans un groupe de ${site.groupCapacity} personnes maximum. Enfants ${site.workshopFee.child} € et adultes ${site.workshopFee.adult} € par séance. Dates et cours privés.`,
+  description: `Apprenez à coudre près de Liège dans un groupe de ${site.groupCapacity} personnes maximum. Enfants ${site.workshopFee.child} € et adultes ${site.workshopFee.adult} € par séance. Créneaux collectifs et futurs ateliers privés.`,
 })
 
 const groups = [
@@ -44,11 +44,11 @@ export default function SewingWorkshopPage() {
       </dl>
       <div className={styles.actions}>
         <Link href="/reservation" className={styles.action}>Réserver une séance</Link>
-        <Link href="/ateliers#prive" className={styles.action}>Demander un atelier privé</Link>
+        <Link href="/ateliers#prive" className={styles.action}>Découvrir les ateliers privés</Link>
       </div>
       <section className={styles.begin}>
         <h2>Pour la première séance</h2>
-        <p>Avant d’acheter du matériel, consultez notre <Link href="/blog/materiel">guide pour débuter</Link>. Pour une séance à deux avec votre enfant, demandez un atelier privé.</p>
+        <p>Avant d’acheter du matériel, consultez notre <Link href="/blog/materiel">guide pour débuter</Link>. Vous aimeriez coudre avec votre enfant ? Les ateliers privés se préparent.</p>
       </section>
     </div>
   </section>

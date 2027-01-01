@@ -3,8 +3,7 @@ import { CalendarDays } from 'lucide-react'
 import buttons from '@/components/ui/ActionLink.module.css'
 import ContentPage from '@/components/ui/ContentPage'
 import { about } from '@/data/about'
-import { getWorkshopContact, site } from '@/data/site'
-import { getPublicContact } from '@/lib/contact-store'
+import { site } from '@/data/site'
 import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata({
@@ -14,8 +13,7 @@ export const metadata = pageMetadata({
   description: 'Découvrez l’histoire de StudioCreatif360, ses cours de couture et son futur atelier de dessin et de flocage.',
 })
 
-export default async function MissionPage() {
-  const contact = getWorkshopContact(await getPublicContact())
+export default function MissionPage() {
   return <ContentPage title={<>Notre <em>ASBL</em></>} description={about.introduction}
     visual={<div data-famille="" role="img" aria-label="Trois générations de femmes autour d’une même création" />}>
     <h2>Qui anime les cours de couture ?</h2>
@@ -27,9 +25,9 @@ export default async function MissionPage() {
     <p>{about.children}</p>
     <h3>Adultes</h3>
     <p>{about.adults}</p>
-    <h3>Un cours particulier parent-enfant</h3>
+    <h3>Un atelier privé, en solo ou à plusieurs</h3>
     <p>{about.privateLesson}</p>
-    <a className={buttons.action} href={contact.href}>Demander un cours particulier</a>
+    <Link className={buttons.action} href="/ateliers#prive">Découvrir les ateliers privés</Link>
     <h2>Et après <em>le fil ?</em></h2>
     <p>{about.future}</p>
     <p>En attendant les <Link href="/cours">cours en ligne</Link>, vous pouvez transformer une chute de coton en chouchou avec notre <Link href="/patron-gratuit">patron gratuit</Link>.</p>

@@ -13,6 +13,6 @@ export const about = {
       'Aujourd’hui, elle vit de la couture. Elle montre ses créations sur les réseaux sociaux. À l’atelier, elle s’assied à côté de vous pour vous apprendre à réaliser les vôtres.',
     ],
   },
-  privateLesson: 'Vous aimeriez coudre à deux, avec votre enfant ? Vous pouvez réserver un cours particulier pour partager ce moment. Écrivez-nous pour choisir votre projet et convenir d’une date et du tarif.',
+  privateLesson: 'Vous aimeriez coudre en solo, avec votre enfant ou entre amis ? Pour un cours particulier, vous choisirez l’un des projets de confection du Studio et l’un des créneaux proposés. Les réservations ouvriront prochainement.',
   future: 'Nous préparons un atelier de dessin et de flocage. Le motif que vous dessinerez sur le papier prendra sa place sur un T-shirt. Les inscriptions à cet atelier ne sont pas encore ouvertes. Nous pensons aussi à des stages de mode.',
 } as const

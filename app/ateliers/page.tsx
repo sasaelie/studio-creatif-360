@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BookOpen, CalendarDays } from 'lucide-react'
 import Machine from '@/components/atelier/Machine'
+import AteliersPrives from './AteliersPrives'
 import DessinFlocage from './DessinFlocage'
 import { getEmailHref, getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
@@ -12,34 +13,15 @@ export const dynamic = 'force-dynamic'
 export const metadata = pageMetadata({
   path: '/ateliers',
   title: 'Nos ateliers à Liège · Couture, dessin et flocage',
-  description: 'Découvrez nos cours de couture, choisissez votre groupe et réservez une séance. Un atelier mêlant dessin et flocage se prépare au Studio.',
+  description: 'Réservez un cours de couture en groupe à Liège et découvrez les projets de confection du Studio pour les futurs ateliers privés.',
   image: { src: '/atelier/table-creative.webp', alt: 'Une fleur prend forme sur le papier et le tissu à l’atelier' },
 })
 
-const requests = [
-  {
-    id: 'prive',
-    title: 'Cours particuliers et ateliers privés',
-    description: 'Envie de coudre à deux avec votre enfant ? Dites-nous ce que vous aimeriez créer, le nombre de participants et vos disponibilités.',
-    subject: 'Cours particulier ou atelier privé',
-    message: 'Bonjour, j’aimerais organiser un atelier privé. Pourriez-vous me renseigner sur les dates et les tarifs ?',
-    action: 'Demander un atelier privé',
-  },
-  {
-    id: 'anniversaire',
-    title: 'Anniversaires en groupe',
-    description: 'Pour souffler les bougies autour d’une création commune, indiquez-nous la date souhaitée, l’âge et le nombre de participants.',
-    subject: 'Anniversaire créatif en groupe',
-    message: 'Bonjour, j’aimerais organiser un anniversaire en groupe. Pourriez-vous me renseigner sur les dates et les tarifs ?',
-    action: 'Préparer un anniversaire',
-  },
-] as const
-
-function requestHref(contact: Parameters<typeof getWorkshopContact>[0], request: typeof requests[number]) {
-  const message = encodeURIComponent(request.message)
+function birthdayHref(contact: Parameters<typeof getWorkshopContact>[0]) {
+  const message = encodeURIComponent('Bonjour, j’aimerais organiser un anniversaire créatif. Pourriez-vous me renseigner sur les dates et les tarifs ?')
   return contact.whatsapp
     ? `${getWorkshopContact(contact).href}?text=${message}`
-    : `${getEmailHref(contact.email, request.subject)}&body=${message}`
+    : `${getEmailHref(contact.email, 'Anniversaire créatif')}&body=${message}`
 }
 
 export default async function WorkshopsPage() {
@@ -77,14 +59,14 @@ export default async function WorkshopsPage() {
         </li>
         <DessinFlocage />
       </ul>
-      <div className={styles.requests}>
-        {requests.map(request => <section key={request.id} id={request.id}>
-          <h2>{request.title}</h2>
-          <p>{request.description}</p>
-          <a className={styles.action} href={requestHref(contact, request)}>{request.action}</a>
-        </section>)}
-      </div>
-      <p className={styles.notice}>Nous convenons ensemble de la date et du tarif avant de confirmer votre réservation.</p>
+      <AteliersPrives />
+      <section id="anniversaire" className={styles.birthday}>
+        <div>
+          <h2>Anniversaires en groupe</h2>
+          <p>Pour souffler les bougies autour d’une création commune, indiquez-nous la date souhaitée, l’âge et le nombre de participants. Nous conviendrons ensemble de la date et du tarif.</p>
+        </div>
+        <a className={styles.action} href={birthdayHref(contact)}>Préparer un anniversaire</a>
+      </section>
       <Link href="/#activites" className={styles.back}>Retour au Studio</Link>
     </div>
   </section>

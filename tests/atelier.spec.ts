@@ -155,31 +155,96 @@ test('le dessin et le flocage sont les deux étapes du même atelier en prépara
   await expect(page.locator('main')).toContainText('Les inscriptions à cet atelier ne sont pas encore ouvertes.')
 })
 
-test('la demande privée et l’anniversaire restent séparés du calendrier des cours collectifs', async ({ page }) => {
-  await page.goto('/ateliers/couture')
+test('les projets privés et l’anniversaire restent séparés du calendrier des cours collectifs', async ({ page }) => {
   const main = page.getByRole('main')
-  const request = main.getByRole('link', { name: /Demander un atelier privé/i })
-  await expect(request).toHaveAttribute('href', '/ateliers#prive')
-  await request.click()
-  await expect(page).toHaveURL(/\/ateliers#prive$/)
-  await expect(main.locator('#prive')).toBeInViewport()
-  await expect(main.locator('[data-seances]')).toHaveCount(0)
-  for (const [id, topic] of [['prive', 'atelier privé'], ['anniversaire', 'anniversaire']]) {
-    const section = main.locator('#' + id)
-    await expect(section).toBeVisible()
-    const contact = section.locator('a[href^="mailto:"], a[href^="https://wa.me/"]')
-    await expect(contact).toHaveCount(1)
-    const url = new URL((await contact.getAttribute('href'))!)
-    expect(url.searchParams.get(url.protocol === 'mailto:' ? 'body' : 'text')).toContain(topic)
-    await expect(section.locator('form, [data-seances]')).toHaveCount(0)
+  for (const path of ['/ateliers/couture', '/notre-mission']) {
+    await page.goto(path)
+    const projects = main.getByRole('link', { name: 'Découvrir les ateliers privés' })
+    await expect(projects).toHaveAttribute('href', '/ateliers#prive')
+    await projects.click()
+    await expect(page).toHaveURL(/\/ateliers#prive$/)
+    await expect(main.locator('#prive')).toBeInViewport()
   }
+  await expect(main.locator('[data-seances]')).toHaveCount(0)
+  const section = main.locator('#prive')
+  await expect(section.getByText('Réservations à venir')).toBeVisible()
+  await expect(section.locator('a, form, input[type=date], input[type=time]')).toHaveCount(0)
+  const contact = main.locator('#anniversaire a')
+  await expect(contact).toHaveCount(1)
+  const url = new URL((await contact.getAttribute('href'))!)
+  expect(url.searchParams.get(url.protocol === 'mailto:' ? 'body' : 'text')).toContain('anniversaire')
   for (const path of ['/reservation', '/reservation?vue=organiser']) {
     await page.goto(path)
     await expect(main.locator('#collectifs [data-seances]')).toHaveCount(1)
     await expect(main.locator('#prive, #anniversaire')).toHaveCount(0)
     await expect(main.getByRole('link', { name: /Demander un atelier privé|Préparer un anniversaire/i })).toHaveCount(0)
   }
-  await page.goto('/reservation#anniversaire')
-  await expect(page).toHaveURL(/\/ateliers#anniversaire$/)
-  await expect(main.locator('#anniversaire')).toBeInViewport()
+  for (const id of ['prive', 'anniversaire']) {
+    await page.goto('/reservation#' + id)
+    await expect(page).toHaveURL(new RegExp('/ateliers#' + id + '$'))
+    await expect(main.locator('#' + id)).toBeInViewport()
+  }
+})
+
+test.describe('Ateliers privés', () => {
+  test.use({ hasTouch: true })
+
+  test('quatre projets à découvrir dans le menu en croix, sans réservation ni envoi', async ({ page }) => {
+    const sent: string[] = []
+    page.on('request', request => { if (request.method() === 'POST') sent.push(request.url()) })
+    await page.goto('/ateliers#prive')
+    const group = page.getByRole('group', { name: 'Choisir un projet de confection' })
+    const items = group.getByRole('radio')
+    await expect(items).toHaveCount(4)
+    await expect(group.getByText('À venir', { exact: true })).toHaveCount(2)
+    const separators = await group.locator(':scope > div').evaluateAll(cells => cells.map(cell => {
+      const tile = cell.querySelector('label') ?? cell
+      return {
+        right: getComputedStyle(tile, '::after').content !== 'none',
+        bottom: getComputedStyle(tile, '::before').content !== 'none',
+      }
+    }))
+    expect(separators.map(line => line.right)).toEqual([true, false, true, false, true, false])
+    expect(separators.map(line => line.bottom)).toEqual([true, true, true, true, false, false])
+    const kimono = group.getByRole('radio', { name: 'Kimono', exact: true })
+    await expect(kimono).toBeChecked()
+    await kimono.press('ArrowRight')
+    const training = group.getByRole('radio', { name: 'Training large stylisé' })
+    await expect(training).toBeChecked()
+    await expect(training).toBeFocused()
+    await expect(group.locator('#detail-training')).toBeVisible()
+    await expect(group.locator('#detail-kimono')).not.toBeVisible()
+    for (const [name, id] of [['Corset', 'corset'], ['Djellaba', 'djellaba'], ['Kimono', 'kimono']]) {
+      const current = group.getByRole('radio', { name, exact: true })
+      await current.tap()
+      await expect(current).toBeChecked()
+      await expect(group.locator('#detail-' + id)).toBeVisible()
+      await expect(group.locator('p:visible')).toHaveCount(1)
+    }
+    await expect(page).toHaveURL(/\/ateliers#prive$/)
+    expect(sent).toEqual([])
+  })
+
+  test('le menu conserve deux colonnes sur petit écran et reste utilisable sans script', async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, javaScriptEnabled: false, reducedMotion: 'reduce' })
+    try {
+      await page.goto('/ateliers#prive')
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        const cells = page.locator('#prive label')
+        const boxes = await cells.evaluateAll(nodes => nodes.map(node => {
+          const { left, right, top, height } = node.getBoundingClientRect()
+          return { left, right, top, height, fits: node.scrollWidth <= node.clientWidth + 1 }
+        }))
+        expect(boxes).toHaveLength(4)
+        expect(boxes[0].top).toBe(boxes[1].top)
+        expect(boxes[0].right).toBeLessThanOrEqual(boxes[1].left + 1)
+        expect(boxes[2].top).toBeGreaterThan(boxes[0].top)
+        expect(boxes[2].left).toBe(boxes[0].left)
+        expect(boxes.every(box => box.height >= 44 && box.fits && box.left >= 0 && box.right <= width)).toBe(true)
+      }
+      await page.getByRole('radio', { name: 'Corset', exact: true }).click()
+      await expect(page.locator('#detail-corset')).toBeVisible()
+    } finally { await page.close() }
+  })
 })
