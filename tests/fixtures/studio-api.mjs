@@ -21,6 +21,29 @@ const contact = {
 }
 let workshops = []
 let signedIn = false
+let bank = emptyBank()
+// Les coordonnées mémorisées ne font jamais partie des listes de séances ou d’inscrits.
+const bookingAccounts = new WeakMap()
+
+function emptyBank() {
+  return { iban: null, beneficiary: null, revision: crypto.randomUUID() }
+}
+
+function currentAccount() {
+  return { iban: bank.iban, beneficiary: bank.beneficiary }
+}
+
+function bankDetails({ p_workshop, p_request }) {
+  if (p_request && !p_workshop) {
+    const booking = workshops.find(slot => slot.bookings.has(p_request))?.bookings.get(p_request)
+    if (!booking || booking.paid) return null
+    return bookingAccounts.get(booking) ?? null
+  }
+  const slot = findWorkshop(p_workshop)
+  if (p_request || !slot || slot.closed || slot.price_cents <= 0 || !slot.payments.includes('virement') ||
+      Date.parse(slot.starts_at) <= Date.now() || slot.bookings.size >= slot.capacity) return null
+  return currentAccount()
+}
 
 function findWorkshop(id) {
   return workshops.find(slot => slot.id === id)
@@ -155,12 +178,14 @@ function reserve(params) {
       (minor ? params.p_parental !== true || !params.p_guardian : params.p_guardian !== null) ||
       !params.p_first || !params.p_last ||
       !params.p_email || params.p_phone !== '' || !workshop.payments.includes(params.p_payment)) return 'invalid'
-  workshop.bookings.set(params.p_request, {
+  const booking = {
     id: crypto.randomUUID(),
     first_name: params.p_first, last_name: params.p_last,
     email: params.p_email, phone: params.p_phone, guardian: params.p_guardian,
     payment: params.p_payment, paid: false, reference: 'SC-' + params.p_request.slice(0, 8).toUpperCase(),
-  })
+  }
+  if (booking.payment === 'virement' && workshop.price_cents > 0) bookingAccounts.set(booking, currentAccount())
+  workshop.bookings.set(params.p_request, booking)
   return 'booked'
 }
 
@@ -207,6 +232,7 @@ async function serve(request, response) {
   if (pathname === '/reset' && post && request.headers['x-studio-test'] === 'reservation') {
     workshops = []
     signedIn = false
+    bank = emptyBank()
     return reply({ fixture: 'studio-reservation' })
   }
   if (request.headers.apikey !== env.STUDIO_SUPABASE_PUBLISHABLE_KEY) return denied()
@@ -228,6 +254,8 @@ async function serve(request, response) {
   }
   if (pathname === '/rest/v1/rpc/studio_is_contact_admin') return reply(admin)
   if (params.p_scope !== 'preview') return denied()
+  if (pathname === '/rest/v1/rpc/studio_bank_enabled') return reply(Boolean(bank.iban))
+  if (pathname === '/rest/v1/rpc/studio_bank_details') return reply(bankDetails(params))
   if (pathname === '/rest/v1/rpc/studio_workshops') {
     return reply(workshops.filter(slot => !slot.closed && Date.parse(slot.starts_at) > Date.now())
       .map(({ closed, draft, bookings, ...slot }) => ({ ...slot, remaining: slot.capacity - bookings.size })))
@@ -235,6 +263,12 @@ async function serve(request, response) {
   if (pathname === '/rest/v1/rpc/studio_reserve_with_payment') return reply(reserve(params))
   if (pathname === '/rest/v1/rpc/studio_ticket') return reply(ticket(params))
   if (!admin) return denied()
+  if (pathname === '/rest/v1/rpc/studio_admin_bank') return reply(bank)
+  if (pathname === '/rest/v1/rpc/studio_save_bank') {
+    if (params.p_revision !== bank.revision) return reply(false)
+    bank = { beneficiary: params.p_beneficiary, iban: params.p_iban, revision: crypto.randomUUID() }
+    return reply(true)
+  }
   if (pathname === '/rest/v1/rpc/studio_series_summary') return reply(seriesSummary(params.p_id))
   if (pathname === '/rest/v1/rpc/studio_manage_series') return reply(manageSeries(params))
   if (pathname === '/rest/v1/rpc/studio_delete_series') return reply(deleteSeries(params))

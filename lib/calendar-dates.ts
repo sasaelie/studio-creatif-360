@@ -36,7 +36,8 @@ export function calendarPeriod(cursor: string, view: CalendarView) {
   return {
     first, last, next,
     previous: monthly ? shift(first, 0, -1) : shift(first, -7),
-    title: monthly ? month.format(new Date(first)) : week.formatRange(new Date(first), new Date(last)),
+    // Les versions d’Intl de Node et du navigateur diffèrent sur les espaces fines entre deux années.
+    title: monthly ? month.format(new Date(first)) : week.formatRange(new Date(first), new Date(last)).replace(/\s+/g, ' '),
     offset: mondayIndex(first),
     dates: Array.from({ length }, (_, index) => shift(first, index)),
   }

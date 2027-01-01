@@ -5,6 +5,7 @@ import { reserveSeat } from '@/app/reservation/actions'
 import type { DemoSession } from '@/lib/demo-sessions'
 import { confirmed, type DemoAct, type DemoHistory } from '@/lib/demo-payment'
 import PaiementEssai from './PaiementEssai'
+import CoordonneesVirement from './CoordonneesVirement'
 import Billet from './Billet'
 import type { PaymentContact } from '@/lib/ticket'
 import { bookingMessages, formatSession, paymentLabels, type BookingStatus, type Payment, type Workshop } from '@/lib/workshop-types'
@@ -40,6 +41,7 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
   const modes: Payment[] = session.payments ?? ['sur_place']
   const retry = !another && demo?.retry?.slot.id === session.id ? demo.retry.person : undefined
   const onReceipt = demo?.receipt
+  const [expanded, setExpanded] = useState(false)
   const [payment, setPayment] = useState<Payment>(retry?.payment && modes.includes(retry.payment) ? retry.payment : modes[0])
   const online = Boolean(demo && session.price_cents > 0 && payment !== 'sur_place')
   const [status, submit, pending] = useActionState(async (previous: BookingStatus | null, form: FormData) => {
@@ -103,6 +105,8 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
           {paymentLabels[mode]}
         </label>)}
       </fieldset>
+      {!demo && (direct || expanded) && session.price_cents > 0 && payment === 'virement' && modes.includes(payment) &&
+        <CoordonneesVirement workshop={session.id} />}
       {child && <label className={styles.check}><input name="parental" value="yes" type="checkbox" required />Je suis responsable légal de cet enfant et j’autorise sa participation à cette séance.</label>}
       <label className={styles.check}><input name="privacy" value="yes" type="checkbox" required />
         <span>J’ai lu les <a href="/rgpd" target="_blank" rel="noopener noreferrer">informations sur mes données<span className="sr-only"> (nouvel onglet)</span></a> et j’accepte leur utilisation pour cette inscription.</span>
@@ -110,7 +114,8 @@ function Formulaire({ session, request, contact, direct, demo, another, onAnothe
       {status && <p role="alert">{bookingMessages[status]}</p>}
       <button type="submit" className={buttons.action} disabled={pending}>{pending ? 'En cours…' : online ? 'Passer au paiement' : 'Confirmer ma place'}</button>
     </form>
-  return direct ? form : <details className={styles.booking} open={status || another ? true : undefined}>
+  return direct ? form : <details className={styles.booking} open={status || another ? true : undefined}
+    onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary className={buttons.action}>Réserver une place<span className="sr-only"> pour {session.title}</span></summary>
     {form}
   </details>

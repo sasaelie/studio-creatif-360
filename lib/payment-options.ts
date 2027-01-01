@@ -1,14 +1,18 @@
 import 'server-only'
+import { bankEnabled } from './bank-store'
 import type { Payment } from './workshop-types'
 
-// Seules les coordonnées destinées aux participants peuvent quitter le serveur.
-export function paymentOptions() {
-  const iban = process.env.STUDIO_BANK_IBAN?.replace(/\s/g, '').toUpperCase() ?? ''
+export function paypalAccount() {
   const paypal = process.env.STUDIO_PAYPAL_ME ?? ''
+  if (/^[a-zA-Z0-9]{1,20}$/.test(paypal)) return paypal
+  if (paypal) console.error('[payment-options.ts > paypalAccount] Identifiant PayPal.Me invalide, longueur reçue', paypal.length)
+  return ''
+}
+
+export async function paymentOptions() {
+  const paypal = paypalAccount()
   const available: Payment[] = ['sur_place']
-  if (/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) available.push('virement')
-  else if (iban) console.error('[payment-options.ts > paymentOptions] IBAN invalide, longueur reçue', iban.length)
-  if (/^[a-zA-Z0-9]{1,20}$/.test(paypal)) available.push('paypal')
-  else if (paypal) console.error('[payment-options.ts > paymentOptions] Identifiant PayPal.Me invalide, longueur reçue', paypal.length)
-  return { available, iban: available.includes('virement') ? iban : '', paypal: available.includes('paypal') ? paypal : '' }
+  if (await bankEnabled()) available.push('virement')
+  if (paypal) available.push('paypal')
+  return { available, paypal }
 }

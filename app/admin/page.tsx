@@ -4,6 +4,7 @@ import { adminConfigured, isAdmin } from '@/lib/admin-session'
 import { contactStoreConfigured, readContactRecord } from '@/lib/contact-store'
 import type { ContactRecord } from '@/lib/contact-values'
 import { loginAction, logoutAction, saveContactAction, type AdminStatus } from './actions'
+import buttons from '@/components/ui/ActionLink.module.css'
 import styles from './Admin.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -95,9 +96,10 @@ export default async function AdminPage({ searchParams }: {
         {!configured ? <p role="status" className={styles.intro}>L’accès administrateur n’est pas encore activé.</p> :
           !available ? <Notice status="unavailable" /> : authenticated ? (
           <>
-            <p className={styles.intro}>
+            <nav aria-label="Administration de l’atelier" className={styles.intro + ' ' + buttons.group}>
               <Link href="/admin/seances" prefetch={false} className={styles.primary}>Gérer les séances</Link>
-            </p>
+              <Link href="/admin/virements" prefetch={false} className={styles.primary}>Virements</Link>
+            </nav>
             <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />
           </>
         ) : (

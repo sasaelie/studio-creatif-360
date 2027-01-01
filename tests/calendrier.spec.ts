@@ -1,6 +1,10 @@
 import { test, expect, type Page } from '@playwright/test'
 import { addDays } from '../lib/series'
-import { brusselsDate, calendarDay } from '../lib/calendar-dates'
+import { brusselsDate, calendarDay, calendarPeriod } from '../lib/calendar-dates'
+
+test('la semaine du Nouvel An a un titre stable entre le serveur et le navigateur', () => {
+  expect(calendarPeriod('2027-01-01', 'week').title).toBe('28 décembre 2026 – 3 janvier 2027')
+})
 
 async function openDemo(page: Page) {
   await page.goto('/reservation')

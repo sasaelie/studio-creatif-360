@@ -28,7 +28,7 @@ export async function reserveSeat(_previous: BookingStatus | null, form: FormDat
   const id = field(form, 'workshop', 36)
   const payment = field(form, 'payment', 16)
 
-  if (!isWorkshopId(id) || !isPayment(payment) || !paymentOptions().available.includes(payment)) {
+  if (!isWorkshopId(id) || !isPayment(payment) || !(await paymentOptions()).available.includes(payment)) {
     // Ne jamais consigner l’identité ou les coordonnées d’un élève.
     console.warn('[actions.ts > reserveSeat] Saisie ou autorisation invalide, public reçu', minor ? 'enfants' : 'adultes')
     return 'invalid'

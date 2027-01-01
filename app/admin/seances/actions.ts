@@ -35,7 +35,7 @@ function invalid(reason: string): never {
 
 export async function publishWorkshop(data: FormData): Promise<void> {
   const client = await workshopAdmin()
-  const series = readSchedule(data, workshopDates(), paymentOptions().available)
+  const series = readSchedule(data, workshopDates(), (await paymentOptions()).available)
   if (!series?.length) invalid('paramètres de l’atelier')
   const { title, audience, date, time, minutes, capacity, priceCents, count, payments, closed } = series[0]
   const common = { p_title: title, p_audience: audience, p_capacity: capacity, p_price_cents: priceCents }
@@ -76,7 +76,7 @@ export async function loadSeries(id: string): Promise<SeriesSummary | null> {
 export async function manageSeries(id: string, version: string, data: FormData): Promise<SeriesResult> {
   const client = await workshopAdmin()
   if (typeof id !== 'string' || !uuid.test(id) || typeof version !== 'string' || !/^[a-f0-9]{64}$/.test(version)) return 'invalid'
-  const change = readChange(data, workshopDates(), paymentOptions().available)
+  const change = readChange(data, workshopDates(), (await paymentOptions()).available)
   if (!change) return 'invalid'
   const result = await workshopRpc(client, 'studio_manage_series', {
     p_id: id, p_version: version, p_action: change.action, p_changes: change.changes,

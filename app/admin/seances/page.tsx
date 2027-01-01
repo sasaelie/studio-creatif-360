@@ -47,7 +47,7 @@ export default async function WorkshopsPage({ searchParams }: {
     Number.isFinite(Date.parse(jour)) && new Date(jour).toISOString().slice(0, 10) === jour ? jour : undefined
   const workshops = await readAdminWorkshops()
   const today = workshopDates().minimum
-  const { available } = paymentOptions()
+  const { available } = await paymentOptions()
   return <div className={admin.section}>
     <div className={styles.content}>
       <header className={admin.heading}>
@@ -57,6 +57,7 @@ export default async function WorkshopsPage({ searchParams }: {
         </div>
         <nav className={styles.links} aria-label="Administration de l’atelier">
           <Link href="/admin" prefetch={false}>Coordonnées</Link>
+          <Link href="/admin/virements" prefetch={false}>Virements</Link>
           <form action="/admin/seances" method="get">
             {selected && <input type="hidden" name="jour" value={selected} />}
             <button type="submit">Actualiser</button>

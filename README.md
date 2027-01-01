@@ -78,7 +78,7 @@ regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
 puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`,
-`supabase/suppression.sql` et `supabase/gestion.sql` dans cet ordre avant d’ouvrir les
+`supabase/suppression.sql`, `supabase/gestion.sql` et `supabase/bank-settings.sql` dans cet ordre avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -171,10 +171,10 @@ Le calendrier de `/reservation` est dédié aux cours collectifs.
 
 ### Règlements et réservations
 
-Le règlement sur place confirme immédiatement la réservation. Les deux options
-complémentaires sont proposées après configuration des coordonnées publiques
-de l’association dans `STUDIO_BANK_IBAN` et `STUDIO_PAYPAL_ME` (identifiant seul).
-Tester les coordonnées avant publication. Le virement et PayPal.Me réservent
+Le règlement sur place confirme immédiatement la réservation. L’administrateur
+configure les virements dans `/admin/virements`. PayPal.Me utilise
+`STUDIO_PAYPAL_ME` (identifiant seul). Tester les coordonnées avant publication.
+Le virement et PayPal.Me réservent
 la place en attente d’une vérification manuelle. L’organisateur contrôle la
 réception, rapproche la référence et enregistre le règlement ou libère la place.
 Il n’y a pas d’expiration automatique. Le numéro WhatsApp configuré dans
@@ -195,6 +195,35 @@ reste lié à la page d’essai et n’atteste aucune réservation réelle. Aucu
 ni encaissement intégré n’est activé.
 
 ## Modifier les coordonnées depuis son téléphone
+
+### Virements
+
+1. Après connexion, ouvrir « Virements » depuis `/admin` ou l’agenda.
+2. Saisir le bénéficiaire exact et l’IBAN. Relire les valeurs puis choisir
+   « Confirmer et enregistrer ». Le contrôle de la clé IBAN détecte des fautes
+   de frappe. Seule la banque peut confirmer la correspondance avec le titulaire.
+3. Dans les règlements de l’atelier, cocher « Virement bancaire » pour le proposer.
+   Une modification du compte s’applique aux nouvelles demandes sans redéploiement.
+
+Le formulaire et les modifications sont réservés aux administrateurs de l’ASBL.
+Deux onglets ne peuvent pas écraser leurs modifications respectives. Les comptes
+des environnements d’aperçu et de production sont séparés. Aucune coordonnée de
+paiement réelle ne doit être saisie dans l’aperçu. La démo en mémoire reste fictive.
+
+Les coordonnées de destination sont visibles sans compte participant pour une séance
+ouverte proposant le virement. Le navigateur les demande lorsque le participant
+sélectionne ce mode de paiement. Attendre la référence de réservation avant de payer.
+Pour une demande en attente, la base conserve le compte indiqué lors de l’inscription
+jusqu’au paiement ou au retrait. Le calendrier et les listes publiques n’incluent
+aucune coordonnée bancaire.
+
+Sur une installation existante, un IBAN valide fourni par `STUDIO_BANK_IBAN`
+sert uniquement en l’absence de compte enregistré, ou pour les anciens virements
+créés avec ce réglage. Garder la variable inchangée jusqu’au traitement de ces demandes.
+Si les fonctions bancaires de Supabase sont indisponibles, le site suspend le
+virement et laisse les autres modes de paiement configurés accessibles.
+
+### Contact public et accès
 
 L’administrateur ouvre `/admin`, saisit son mot de passe Supabase Auth et peut
 enregistrer l’e-mail public, un numéro WhatsApp au format international et une
@@ -259,17 +288,18 @@ Dans chacun, définir uniquement les valeurs de simulation ci-dessous (shell POS
 
 ```sh
 export STUDIO_E2E=1 CI=1 VERCEL_ENV=preview STUDIO_ADMIN_EMAIL=admin@example.test
-export STUDIO_BANK_IBAN=BE00000000000000 # IBAN fictif pour le test local du virement
+export STUDIO_BANK_IBAN=BE68539007547034 # Exemple de test local, ne jamais faire de virement
 export STUDIO_SUPABASE_URL=http://127.0.0.1:37391
 export STUDIO_SUPABASE_PUBLISHABLE_KEY=studio-local-publishable
 ```
 
 Dans le premier, lancer `node tests/fixtures/studio-api.mjs`.
-Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/reservation.spec.ts`.
+Dans le second, lancer `npm run test:e2e -- --project=mobile --workers=1 tests/bank.spec.ts tests/reservation.spec.ts`.
 Les deux contextes de navigation représentent l’administration et la famille.
 Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
 
-`tests/workshops.sql`, `tests/series.sql`, `tests/planning.sql` et `tests/suppression.sql`
+`tests/workshops.sql`, `tests/series.sql`, `tests/planning.sql`, `tests/suppression.sql`,
+`tests/gestion.sql` et `tests/bank-settings.sql`
 contrôlent les règles de réservation dans une base locale jetable
 contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
 une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.

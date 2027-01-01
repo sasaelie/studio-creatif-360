@@ -1,0 +1,28 @@
+.nav, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  align-items: center;
+}
+.nav a, .nav button {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  color: var(--pine);
+  font-weight: 600;
+}
+.nav a:hover, .nav button:hover { color: var(--wine); }
+.review {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: 1.35rem;
+  background: #e6f4f1;
+}
+.review h2 {
+  font: 440 clamp(1.5rem, 3vw, 2rem)/1.15 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.035em;
+  color: var(--pine);
+}
+.review dt { margin-top: 1rem; color: #475854; }
+.review dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.actions { gap: 1rem; }
+.actions button[type=submit] { background-color: #e6f4f1; }

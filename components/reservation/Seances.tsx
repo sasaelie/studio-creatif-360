@@ -24,9 +24,8 @@ export default async function Seances({ compact = false, organiser = false, paym
       <Link href="/reservation" className={buttons.action}>Essayer le calendrier des ateliers</Link>
     </div> : <CalendrierInteractif><DemoAteliers today={today} organiser={organiser} paymentExample={paymentExample} /></CalendrierInteractif>}
   </div>
-  const [rows, contact] = await Promise.all([listWorkshops(), getPublicContact()])
-  const { available, iban, paypal } = paymentOptions()
-  const details = { whatsapp: contact.whatsapp, iban, paypal }
+  const [rows, contact, { available, paypal }] = await Promise.all([listWorkshops(), getPublicContact(), paymentOptions()])
+  const details = { whatsapp: contact.whatsapp, paypal }
   const sessions = rows?.map(row => ({ ...row, payments: row.payments?.filter(method => available.includes(method)) }))
   const action = getWorkshopContact(contact)
   return <div data-seances="" className={styles.list}>

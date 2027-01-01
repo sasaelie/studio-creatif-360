@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Check, Clock3, Copy, Landmark, Mail, MessageCircle, Wallet } from 'lucide-react'
+import { Clock3, Landmark, Mail, MessageCircle, Wallet } from 'lucide-react'
 import { site } from '@/data/site'
 import type { DemoAct } from '@/lib/demo-payment'
 import type { DemoSession } from '@/lib/demo-sessions'
 import type { Participant } from '@/lib/organiser'
 import { reference } from '@/lib/ticket'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
+import { CopyField } from './CoordonneesVirement'
 import JustificatifEssai from './JustificatifEssai'
 import styles from './PaiementEssai.module.css'
 
@@ -33,35 +34,6 @@ function Delai({ expiresAt }: { expiresAt: number }) {
 }
 
 const exampleIban = 'BE00 0000 0000 0000'
-
-function CopyField({ label, value, copyLabel, plain = value }: {
-  label: string; value: string; copyLabel: string; plain?: string
-}) {
-  const [copied, setCopied] = useState<'done' | 'manual'>()
-  useEffect(() => {
-    if (copied !== 'done') return
-    const timeout = window.setTimeout(() => setCopied(undefined), 2200)
-    return () => window.clearTimeout(timeout)
-  }, [copied])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(plain)
-      setCopied('done')
-    } catch (error) {
-      console.warn('[PaiementEssai.tsx > copy] Copie indisponible, type reçu', typeof error)
-      setCopied('manual')
-    }
-  }
-  return <div className={styles.copyField}>
-    <div><span>{label}</span><strong>{value}</strong></div>
-    <button type="button" aria-label={copyLabel} title={copyLabel} onClick={copy} data-copied={copied === 'done'}>
-      {copied === 'done' ? <Check size={18} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
-    </button>
-    <span role="status" className={copied === 'manual' ? undefined : 'sr-only'}>
-      {copied === 'done' ? label + ' · Copié' : copied === 'manual' ? 'Sélectionnez le texte pour le copier.' : ''}
-    </span>
-  </div>
-}
 
 function VirementExterne({ slot, person, act }: Pick<Props, 'slot' | 'person' | 'act'>) {
   const code = person.reference ?? reference(person.id)

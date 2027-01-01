@@ -214,7 +214,7 @@ export default function DemoAteliers({ today, organiser, simulation, paymentExam
       {!receipt && inbox}
       <Planning today={today} sessions={sessions.filter(slot => slot.state === 'open' && Date.parse(slot.starts_at) > Date.now())}
         preferredId={preferredId} cancelled={cancelled}
-        demo={{ sessions, book, review, act, receipt: setReceipt, retry }} contact={{ iban: '', paypal: '', whatsapp: '' }} />
+        demo={{ sessions, book, review, act, receipt: setReceipt, retry }} contact={{ paypal: '', whatsapp: '' }} />
       {receipt && inbox}
     </>}
   </div>

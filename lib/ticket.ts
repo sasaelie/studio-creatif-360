@@ -4,7 +4,7 @@ export type Ticket = Pick<Workshop, 'title' | 'starts_at' | 'audience' | 'minute
   payment: Payment
   paid: boolean
 }
-export type PaymentContact = { whatsapp: string; iban: string; paypal: string }
+export type PaymentContact = { whatsapp: string; paypal: string }
 
 export function validRequest(id: string) {
   return typeof id === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)

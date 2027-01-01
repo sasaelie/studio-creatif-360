@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 const api = 'http://127.0.0.1:37391'
 const course = 'Petit sac à fleurs'
 const email = 'parent-inscription@example.test'
-const testIban = 'BE00000000000000'
+const testIban = 'BE68539007547034'
 
 // Une seule simulation en mémoire par lancement. Les autres projets Playwright sont en lecture seule.
 if (process.env.STUDIO_E2E === '1') {
@@ -466,7 +466,7 @@ if (process.env.STUDIO_E2E === '1') {
         const ticket = visitor.getByRole('article', { name: 'Détails de la réservation' })
         const qr = ticket.getByRole('img', { name: 'QR code pour consulter cette réservation' })
         await expect(ticket).toContainText('En attente de règlement')
-        await expect(ticket).toContainText(testIban)
+        await expect(ticket).toContainText('BE68 5390 0754 7034')
         await expect(ticket).toContainText('Communication · ' + reference)
         await expect(qr).toHaveCount(0)
         await ticket.getByRole('link', { name: 'Suivre ma réservation' }).tap()
@@ -498,6 +498,7 @@ if (process.env.STUDIO_E2E === '1') {
 
         await visitor.getByRole('button', { name: 'Vérifier mon règlement' }).tap()
         await expect(ticket).toContainText('Règlement reçu')
+        await expect(ticket).not.toContainText('BE68 5390 0754 7034')
         await expect(ticket).toContainText(reference)
         await expect(ticket).toContainText(/15[:h]00.*17[:h]00/)
         await expect(qr).toBeVisible()

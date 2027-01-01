@@ -1,0 +1,21 @@
+.account {
+  min-width: 0;
+  width: 100%;
+  margin-block: .35rem;
+  padding: .85rem clamp(.75rem, 3vw, 1.15rem) .5rem;
+  border-radius: 1.15rem;
+  background: #edf6f3;
+  color: var(--pine);
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.account > p {
+  margin-block: 0 .4rem;
+  color: var(--pine);
+  font-size: .95rem;
+  line-height: 1.45;
+}
+.account .inline strong { display: inline-block; }
+.account button { margin: 0; }
+.account .retry { min-height: 2.8rem; color: var(--wine); font-weight: 630; }

@@ -6,6 +6,7 @@ import { readTicket } from '@/app/reservation/billet/actions'
 import { site } from '@/data/site'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
 import { observeDemoTicket } from './demo-tickets'
+import CoordonneesVirement from './CoordonneesVirement'
 import { reference, sampleHash, type PaymentContact, type Ticket } from '@/lib/ticket'
 import buttons from '../ui/ActionLink.module.css'
 import styles from './Billet.module.css'
@@ -18,7 +19,8 @@ type Props = {
   viewing?: boolean
 }
 
-function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: PaymentContact; code: string }) {
+function Reglement({ ticket, contact, request }: Pick<Props, 'ticket' | 'contact' | 'request'>) {
+  const code = reference(request)
   if (ticket.payment === 'paypal' && contact.paypal) return <>
     <a className={buttons.action} target="_blank" rel="noopener noreferrer"
       href={'https://www.paypal.me/' + contact.paypal + '/' + (ticket.price_cents / 100).toFixed(2) + 'EUR'}>
@@ -26,8 +28,8 @@ function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: Payment
     </a>
     <p>Indiquez {code} dans votre message.</p>
   </>
-  if (ticket.payment === 'virement' && contact.iban) return <>
-    <p>Virement à {site.legalName}<br /><strong>{contact.iban}</strong><br />Communication · {code}</p>
+  if (ticket.payment === 'virement') return <>
+    <CoordonneesVirement request={request} />
     {contact.whatsapp && <>
       <p>Si vous le souhaitez, joignez une capture du virement en masquant le solde et les autres opérations.</p>
       <a className={buttons.action} target="_blank" rel="noopener noreferrer"
@@ -68,7 +70,7 @@ export default function Billet({ ticket, request, contact, demo, viewing }: Prop
         <p>{demo ? 'Envoi simulé. Le QR code reste valable dans ce navigateur tant que la simulation est ouverte.' : 'Gardez ce lien privé pour retrouver votre réservation sans compte.'}</p>
       </> : <>
         <p>La place est retenue. L’atelier doit vérifier le règlement avant de délivrer le QR code.</p>
-        {!demo && <Reglement ticket={ticket} contact={contact} code={code} />}
+        {!demo && <Reglement ticket={ticket} contact={contact} request={request} />}
       </>}
       {!viewing && origin && (confirmed || !demo) && <a className={buttons.action} href={link}
         target={demo ? '_blank' : undefined} rel={demo ? 'noopener noreferrer' : undefined}>
