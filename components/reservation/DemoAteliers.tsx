@@ -1,13 +1,13 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { changeDemoSeries, collision, demoPayments, demoSeries, demoSessions, demoSummary, type DemoSession } from '@/lib/demo-sessions'
 import type { ManageSeries, SeriesActions } from '@/lib/organiser'
 import { brusselsDate } from '@/lib/calendar-dates'
-import { demoParticipant, sameParticipant, updateBooking, withBookings } from '@/lib/demo-bookings'
+import usePaiementsEssai from './usePaiementsEssai'
 import ReservationsEssai from './ReservationsEssai'
 import { readChange, readSchedule, seriesDates } from '@/lib/series'
-import type { BookingStatus, Payment, Workshop } from '@/lib/workshop-types'
+import type { Payment } from '@/lib/workshop-types'
 import GestionAteliers from './GestionAteliers'
 import Planning from './Planning'
 import styles from './DemoAteliers.module.css'
@@ -17,6 +17,7 @@ const conflict = 'Ce créneau est déjà occupé. Choisissez un autre horaire.'
 type Props = {
   today: string
   organiser: boolean
+  paymentExample?: boolean
   simulation?: {
     sessions: DemoSession[]
     available: Payment[]
@@ -25,15 +26,14 @@ type Props = {
   }
 }
 
-export default function DemoAteliers({ today, organiser, simulation }: Props) {
+export default function DemoAteliers({ today, organiser, simulation, paymentExample }: Props) {
   const available = simulation?.available ?? demoPayments
   const [organising, setOrganising] = useState(organiser)
   const [sessions, setSessions] = useState(() => simulation?.sessions ?? demoSessions(today))
-  const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
+  const [notice, setNotice] = useState<{ text: string; error?: boolean; payment?: boolean }>()
+  const paymentResult = useRef<HTMLParagraphElement>(null)
   const [selectedDate, setSelectedDate] = useState(simulation?.selectedDate)
   const [revision, setRevision] = useState<string>()
-  const [receipt, setReceipt] = useState<string>()
-  const [cancelled, setCancelled] = useState<string>()
   const [preferredId, setPreferredId] = useState(() => selectedDate
     ? sessions.find(slot => brusselsDate(slot.starts_at) === selectedDate)?.id : undefined)
   const dates = seriesDates(today)
@@ -45,35 +45,32 @@ export default function DemoAteliers({ today, organiser, simulation }: Props) {
     setSessions(next)
   }
 
-  function book(session: Workshop, payment: Payment, form: FormData): BookingStatus {
-    const slot = current.current.find(item => item.id === session.id)
-    if (!slot || slot.state !== 'open' || Date.parse(slot.starts_at) <= Date.now()) return 'closed'
-    if (!slot.payments?.includes(payment)) return 'invalid'
-    const person = demoParticipant(form, payment)
-    if (!person) return 'invalid'
-    const prior = slot.bookings.find(entry => entry.id === person.id)
-    if (prior) return sameParticipant(prior, person) && prior.payment === payment ? 'booked' : 'invalid'
-    if (!slot.remaining) return 'full'
-    if (slot.bookings.some(entry => sameParticipant(entry, person))) return 'duplicate'
-    update(current.current.map(item => item === slot ? withBookings(slot, [person, ...slot.bookings]) : item))
-    setSelectedDate(brusselsDate(slot.starts_at))
-    setPreferredId(slot.id)
-    setNotice(undefined)
-    return 'booked'
-  }
+  const payments = usePaiementsEssai({ current, sessions, replace,
+    message: text => setNotice(text ? { text, payment: true } : undefined) })
+  const { act, book, history, receipt, setReceipt, cancelled, retry, limits, setLimits } = payments
 
-  function cancel(workshop: string, registration: string) {
-    const slot = current.current.find(item => item.id === workshop)
-    const person = slot?.bookings.find(entry => entry.id === registration)
-    const next = slot && (person?.simulated || person?.sent) && updateBooking(slot, registration, 'release')
-    if (!next) {
-      setNotice({ text: 'Cette réservation est introuvable.', error: true })
-      return
-    }
-    replace(next)
-    if (registration === receipt) setCancelled(registration)
-    setNotice({ text: 'Réservation annulée. La place a été libérée.' })
-  }
+  useEffect(() => {
+    // Quand la fiche se replie, laisser le résultat près du bouton « Participants ».
+    if (!notice?.payment || !paymentResult.current) return
+    paymentResult.current.focus({ preventScroll: true })
+    paymentResult.current.scrollIntoView({ block: 'center' })
+  }, [notice])
+
+  const started = useRef(false)
+  useEffect(() => {
+    // Le lien direct ne vise que les exemples en mémoire de l’aperçu.
+    if (!paymentExample || simulation || started.current) return
+    const slot = current.current.find(item => item.remaining === 1 && item.audience === 'adultes')
+    if (!slot) return
+    started.current = true
+    const example = new FormData()
+    example.set('first', 'Camille')
+    example.set('last', 'Exemple')
+    example.set('email', 'camille@example.test')
+    example.set('request', crypto.randomUUID())
+    example.set('privacy', 'yes')
+    book(slot, 'virement', example)
+  }, [paymentExample, simulation])
 
   function review(registration: string) {
     const slot = current.current.find(item => item.bookings.some(person => person.id === registration))
@@ -142,6 +139,7 @@ export default function DemoAteliers({ today, organiser, simulation }: Props) {
     if (!slot || !confirmed) return 'error'
     if (demoSummary(current.current, id)?.version !== version) return 'changed'
     const remaining = current.current.filter(item => item.series_id !== slot.series_id)
+    payments.dropSeries(current.current.filter(item => item.series_id === slot.series_id))
     update(remaining)
     setSelectedDate(brusselsDate(slot.starts_at))
     setRevision(crypto.randomUUID())
@@ -162,29 +160,16 @@ export default function DemoAteliers({ today, organiser, simulation }: Props) {
       setNotice({ text: opening ? 'Séance visible dans le calendrier.' : 'Inscriptions fermées.' })
       return
     }
-    const next = slot && data.get('confirm') === 'yes' && updateBooking(slot, String(data.get('booking')), operation)
-    if (!next) {
-      console.warn('[DemoAteliers.tsx > manage] Opération impossible, action reçue', operation)
+    if (!slot || data.get('confirm') !== 'yes' || (operation !== 'paid' && operation !== 'release')) {
       setNotice({ text: 'Cette inscription est indisponible.', error: true })
       return
     }
-    replace(next)
-    setNotice({ text: operation === 'paid' ? 'Règlement confirmé. Vous pouvez envoyer la réservation.' : 'Place libérée.' })
+    act(slot.id, String(data.get('booking')), { type: operation })
   }
 
-  function deliver(workshop: string, registration: string) {
-    const slot = current.current.find(item => item.id === workshop)
-    const next = slot && updateBooking(slot, registration, 'send')
-    if (!next) {
-      console.warn('[DemoAteliers.tsx > deliver] Envoi impossible, séance trouvée', Boolean(slot))
-      setNotice({ text: 'Vérifiez le règlement de cette inscription.', error: true })
-      return
-    }
-    replace(next)
-    setNotice({ text: 'Envoi simulé. La réservation se trouve dans « Participants ».' })
-  }
-
-  const feedback = notice && <p role={notice.error ? 'alert' : 'status'} className={styles.feedback}>{notice.text}</p>
+  const inbox = <ReservationsEssai sessions={sessions} act={act} history={history}
+    cancel={(id, registration) => act(id, registration, { type: 'release' })} review={review} receipt={receipt} />
+  const feedback = notice && !notice.payment && <p role={notice.error ? 'alert' : 'status'} className={styles.feedback}>{notice.text}</p>
   return <div data-demo="" data-organising={organising} className={styles.demo}>
     <div className={styles.header} data-simulation={Boolean(simulation)}>
       {simulation ? <p role="status"><strong>Simulation en cours</strong> · Les inscrits sont fictifs.
@@ -199,16 +184,35 @@ export default function DemoAteliers({ today, organiser, simulation }: Props) {
       </div>
       {simulation && <button type="button" className={styles.exit} onClick={simulation.exit}>Terminer la simulation</button>}
     </div>
+    {notice?.payment && <p tabIndex={-1} ref={paymentResult} role="status" className={styles.feedback}>{notice.text}</p>}
+    {organising && <details className={styles.limits}>
+      <summary>Délais de la simulation</summary>
+      <div>
+        <label>Avant paiement
+          <select value={limits.holdMinutes} onChange={event => setLimits({ ...limits, holdMinutes: Number(event.target.value) })}>
+            {[1, 5, 15, 30].map(minutes => <option key={minutes} value={minutes}>{minutes} min</option>)}
+          </select>
+        </label>
+        <label>Vérification bancaire
+          <select value={limits.reviewHours} onChange={event => setLimits({ ...limits, reviewHours: Number(event.target.value) })}>
+            {[1, 24, 48, 72].map(hours => <option key={hours} value={hours}>{hours} h</option>)}
+          </select>
+        </label>
+      </div>
+      <p>Pour les prochaines demandes. Une fois le virement déclaré, la place reste retenue jusqu’à votre décision.</p>
+    </details>}
     {organising ? <GestionAteliers today={today} sessions={sessions.map(slot => ({
       ...slot, closed: slot.state !== 'open', draft: slot.state === 'draft',
     }))} initial="adultes" available={available} publish={publish} manage={manage}
       manageSeries={manageSeries} loadSeries={async id => demoSummary(current.current, id)} deleteSeries={deleteSeries}
-      simulateDelivery={deliver} selectedDate={selectedDate} revision={revision} notice={feedback} error={notice?.error} /> : <>
+      simulateDelivery={(id, registration) => act(id, registration, { type: 'send' })} demoAct={act} history={history}
+      selectedDate={selectedDate} revision={revision} notice={feedback} error={notice?.error} /> : <>
       {feedback}
+      {!receipt && inbox}
       <Planning today={today} sessions={sessions.filter(slot => slot.state === 'open' && Date.parse(slot.starts_at) > Date.now())}
-        preferredId={preferredId} onReceipt={setReceipt} cancelled={cancelled}
-        onDemo={book} onReview={review} contact={{ iban: '', paypal: '', whatsapp: '' }} />
-      <ReservationsEssai sessions={sessions} cancel={cancel} review={review} receipt={receipt} />
+        preferredId={preferredId} cancelled={cancelled}
+        demo={{ sessions, book, review, act, receipt: setReceipt, retry }} contact={{ iban: '', paypal: '', whatsapp: '' }} />
+      {receipt && inbox}
     </>}
   </div>
 }

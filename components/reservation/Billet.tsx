@@ -5,7 +5,8 @@ import { QRCodeSVG } from 'qrcode.react'
 import { readTicket } from '@/app/reservation/billet/actions'
 import { site } from '@/data/site'
 import { formatSession, paymentLabels } from '@/lib/workshop-types'
-import { reference, sampleHash, sampleTicket, type PaymentContact, type Ticket } from '@/lib/ticket'
+import { observeDemoTicket } from './demo-tickets'
+import { reference, sampleHash, type PaymentContact, type Ticket } from '@/lib/ticket'
 import buttons from '../ui/ActionLink.module.css'
 import styles from './Billet.module.css'
 
@@ -15,7 +16,6 @@ type Props = {
   contact: PaymentContact
   demo?: boolean
   viewing?: boolean
-  onReview?: (registration: string) => void
 }
 
 function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: PaymentContact; code: string }) {
@@ -39,7 +39,7 @@ function Reglement({ ticket, contact, code }: { ticket: Ticket; contact: Payment
   return <p>Contactez l’atelier avec la référence {code} pour les modalités de règlement.</p>
 }
 
-export default function Billet({ ticket, request, contact, demo, viewing, onReview }: Props) {
+export default function Billet({ ticket, request, contact, demo, viewing }: Props) {
   const [origin, setOrigin] = useState('')
   const panel = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -48,10 +48,10 @@ export default function Billet({ ticket, request, contact, demo, viewing, onRevi
   }, [viewing])
   const paid = ticket.paid
   const confirmed = ticket.payment === 'sur_place' || paid || ticket.price_cents === 0
-  const code = demo && viewing ? ticket.demoReference ?? 'ESSAI' : reference(request)
+  const code = demo && ticket.demoReference ? ticket.demoReference : reference(request)
   const { day, start, end, price } = formatSession(ticket)
   // Le fragment privé reste hors des requêtes HTTP de navigation et des liens de paiement.
-  const link = origin + '/reservation/billet#' + (demo ? sampleHash(ticket, code) : request)
+  const link = origin + '/reservation/billet#' + (demo ? sampleHash(request) : request)
   return <article className={styles.ticket} ref={panel} tabIndex={-1} aria-label="Détails de la réservation">
     <div className={styles.stub}>
       <span>{demo ? 'Exemple sans valeur' : site.name} · {code}</span>
@@ -65,13 +65,10 @@ export default function Billet({ ticket, request, contact, demo, viewing, onRevi
       {confirmed ? <>
         {origin && <QRCodeSVG value={link} marginSize={4} size={216} level="M" fgColor="#292638" role="img"
           title="QR code pour consulter cette réservation" />}
-        <p>{demo ? 'Exemple de réservation. Aucune inscription réelle.' : 'Gardez ce lien privé pour retrouver votre réservation sans compte.'}</p>
+        <p>{demo ? 'Envoi simulé. Le QR code reste valable dans ce navigateur tant que la simulation est ouverte.' : 'Gardez ce lien privé pour retrouver votre réservation sans compte.'}</p>
       </> : <>
         <p>La place est retenue. L’atelier doit vérifier le règlement avant de délivrer le QR code.</p>
-        {demo ? onReview && <button className={buttons.action} type="button" onClick={() => onReview(request)}>
-          Voir la demande côté organisateur
-        </button>
-          : <Reglement ticket={ticket} contact={contact} code={code} />}
+        {!demo && <Reglement ticket={ticket} contact={contact} code={code} />}
       </>}
       {!viewing && origin && (confirmed || !demo) && <a className={buttons.action} href={link}
         target={demo ? '_blank' : undefined} rel={demo ? 'noopener noreferrer' : undefined}>
@@ -88,13 +85,23 @@ export function Consultation({ preview, contact }: { preview: boolean; contact: 
   const [result, setResult] = useState<Result>()
   useEffect(() => {
     let version = 0
+    let close: (() => void) | undefined
     async function refresh() {
+      close?.()
       const current = ++version
       setResult(undefined)
       const request = location.hash.slice(1)
-      const demo = preview && request.startsWith('essai=')
+      const demo = request.startsWith('essai=')
       try {
-        const value = demo ? sampleTicket(request) ?? 'missing' : await readTicket(request)
+        if (demo) {
+          const id = request.slice(6)
+          if (!preview) setResult({ value: 'missing', request: id, demo })
+          else close = observeDemoTicket(id, value => {
+            if (version === current) setResult({ value, request: id, demo })
+          })
+          return
+        }
+        const value = await readTicket(request)
         if (version === current) setResult({ value, request, demo })
       } catch (error) {
         console.error('[Billet.tsx > refresh] Réservation inaccessible, type reçu', error instanceof Error ? error.name : typeof error)
@@ -103,9 +110,10 @@ export function Consultation({ preview, contact }: { preview: boolean; contact: 
     }
     refresh()
     window.addEventListener('hashchange', refresh)
-    return () => { version++; window.removeEventListener('hashchange', refresh) }
+    return () => { version++; close?.(); window.removeEventListener('hashchange', refresh) }
   }, [preview])
   if (!result) return <p role="status">Ouverture de la réservation…</p>
+  if (result.demo && result.value === 'missing') return <p role="alert">Réservation introuvable. La réservation a été annulée ou la simulation n’est plus ouverte dans ce navigateur.</p>
   if (result.value === 'missing') return <p role="alert">Réservation introuvable. Vérifiez le lien ou contactez l’atelier.</p>
   if (result.value === 'unavailable') return <p role="alert">La réservation est momentanément inaccessible. Réessayez dans quelques instants.</p>
   return <Billet key={result.request} ticket={result.value} request={result.request} demo={result.demo} viewing contact={contact} />

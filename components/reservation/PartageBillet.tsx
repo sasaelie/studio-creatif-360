@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import { getEmailHref } from '@/data/site'
 import type { AdminWorkshop, BookingActions, Participant } from '@/lib/organiser'
+import { confirmed } from '@/lib/demo-payment'
 import { sampleHash, validRequest } from '@/lib/ticket'
 import { formatSession } from '@/lib/workshop-types'
 import styles from './FicheSeance.module.css'
@@ -33,7 +34,7 @@ export default function PartageBillet({ session, person, loadTicket, simulateDel
     setError('')
     try {
       // Ne récupérer le lien privé que pour la personne choisie, après contrôle du règlement.
-      const id = simulateDelivery ? sampleHash({ ...session, payment: person.payment ?? 'sur_place', paid: Boolean(person.paid) }, person.reference)
+      const id = simulateDelivery ? sampleHash(person.ticketId ?? person.id)
         : await loadTicket?.(session.id, person.id)
       if (!id || (!simulateDelivery && !validRequest(id))) return failed('prepare', id)
       setLink(location.origin + '/reservation/billet#' + id)
@@ -66,6 +67,7 @@ export default function PartageBillet({ session, person, loadTicket, simulateDel
     anchor.click()
   }
 
+  if (simulateDelivery && !confirmed(person, session.price_cents)) return null
   return <div className={styles.share}>
     {!link ? <button className={styles.main} type="button" onClick={prepare} disabled={pending}>
       {pending ? 'Préparation…' : 'Envoyer la réservation'}

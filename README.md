@@ -88,11 +88,23 @@ le planning de production. Aucun compte n’est créé à l’installation.
 Sur Vercel Preview, la réservation propose par défaut un essai en mémoire.
 Les onglets « Organisateur » et « Participants » partagent les mêmes séances et
 inscriptions fictives jusqu’au rechargement de la page. Ouvrir
-`/reservation?vue=organiser` pour commencer par le planning. La première séance
-contient un exemple de virement à confirmer. Les réservations d’essai apparaissent
-sous le calendrier des participants. Une annulation confirmée libère la place.
-Un QR d’essai est un récapitulatif autonome, sans données personnelles.
-Un exemplaire déjà ouvert peut rester lisible après une annulation fictive.
+`/reservation?vue=organiser` pour commencer par le planning ou
+`/reservation?vue=paiement` pour simuler un virement sur la dernière place.
+
+- Le règlement sur place confirme directement la réservation. PayPal attend le
+  résultat simulé du prestataire. Un virement déclaré reste à vérifier par l’équipe.
+- L’organisateur peut régler le délai avant paiement (15 min par défaut) et le
+  délai indicatif de vérification bancaire (48 h). Un virement déclaré garde sa
+  place jusqu’à la décision de l’équipe, même si ce délai est dépassé.
+- Joindre un reçu fictif ou une image de test JPEG ou PNG de 3 Mo maximum.
+  Elle reste en mémoire dans la page jusqu’à la décision ou au remplacement.
+  WhatsApp et e-mail montrent uniquement un aperçu du message.
+- Dans « Réservations », filtrer les virements, examiner le justificatif et
+  vérifier le crédit avant de confirmer. L’envoi et le paiement sont simulés.
+  Le QR ouvre les détails dans le même navigateur tant que l’essai reste ouvert.
+  L’annulation libère la place, invalide ce lien et signale les paiements à
+  examiner dans l’historique. Aucun remboursement automatique.
+
 Cet essai ne donne aucun droit dans `/admin`. Utiliser des données fictives.
 Utiliser `STUDIO_DEMO=1` en local pour l’essai, ou `STUDIO_DEMO=0` sur un aperçu
 Vercel pour tester les données Supabase du périmètre preview après migration.
@@ -162,7 +174,7 @@ de l’inscription. L’organisateur valide l’envoi dans sa messagerie. Le par
 natif, si disponible, propose l’image PNG du QR ou le lien. Le téléchargement
 du PNG reste accessible sur ordinateur. Ne pas diffuser le lien personnel.
 Le retrait de l’inscription invalide le lien de la réservation réelle. Le QR de démonstration
-est un exemple autonome et n’atteste aucune réservation. Aucun e-mail automatique
+reste lié à la page d’essai et n’atteste aucune réservation réelle. Aucun e-mail automatique
 ni encaissement intégré n’est activé.
 
 ## Modifier les coordonnées depuis son téléphone
@@ -221,7 +233,7 @@ simulateur avec `Ctrl+C` dans le premier terminal pour effacer les données d’
 
 ### Tester les réservations sur des données fictives
 
-Pour les deux onglets de l’essai, exécuter `STUDIO_DEMO=1 npm run test:e2e -- tests/calendrier.spec.ts`
+Pour les deux onglets de l’essai, exécuter `STUDIO_DEMO=1 npm run test:e2e -- tests/calendrier.spec.ts tests/simulation.spec.ts tests/paiements.spec.ts`
 après compilation. Pour vérifier le parcours de l’administrateur authentifié avec le simulateur,
 laisser cette variable désactivée.
 

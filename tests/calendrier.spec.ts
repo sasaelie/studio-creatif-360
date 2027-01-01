@@ -14,6 +14,20 @@ async function fits(page: Page) {
   expect(width).toBeLessThanOrEqual(1)
 }
 
+async function submitTransfer(page: Page) {
+  await page.getByRole('radio', { name: 'Virement bancaire' }).check()
+  await page.locator('[name=privacy]').check()
+  await page.getByRole('button', { name: 'Passer au paiement' }).click()
+  const payment = page.locator('[data-checkout]')
+  await payment.getByRole('button', { name: 'Simuler un virement accepté' }).click()
+  await expect(payment).toContainText('Virement simulé accepté.')
+  await expect(payment).toContainText('en attente de confirmation')
+  await payment.getByRole('button', { name: 'Joindre ma preuve de paiement' }).click()
+  await expect(payment.getByText('Justificatif transmis', { exact: true })).toBeVisible()
+  await expect(page.getByRole('img', { name: /QR code/ })).toHaveCount(0)
+  return payment
+}
+
 if (process.env.STUDIO_DEMO === '1') {
   test('le calendrier attend le chargement de ses commandes avant de proposer une action', async ({ page }) => {
     let resume!: () => void
@@ -53,10 +67,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await expect(page.locator('[name=first]')).toHaveCount(0)
     await times.first().click()
     await expect(page.locator('[name=phone], [name=guardian]')).toHaveCount(0)
-    await page.getByRole('radio', { name: 'Virement bancaire' }).check()
-    await page.locator('[name=privacy]').check()
-    await page.getByRole('button', { name: 'Confirmer ma place' }).click()
-    await expect(page.getByText('En attente de règlement')).toBeVisible()
+    await submitTransfer(page)
     await expect(page.getByRole('link', { name: 'Ouvrir ma réservation' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Simuler la réception du paiement' })).toHaveCount(0)
     await expect(days.first()).toHaveAccessibleName(/4 places/)
@@ -74,7 +85,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await expect(participant).toContainText('Virement bancaire · Payé')
     await participant.getByRole('button', { name: 'Envoyer la réservation' }).click()
     await expect(participant.getByRole('img', { name: 'QR code de la réservation' })).toBeVisible()
-    await participant.getByRole('button', { name: 'Simuler l’envoi' }).click()
+    await participant.getByRole('button', { name: /Simuler (?:un nouvel envoi|l’envoi)/ }).click()
     await page.getByRole('button', { name: 'Participants', exact: true }).click()
     await expect(page.locator('[data-inbox]')).toContainText('Camille Exemple')
     await fits(page)
@@ -116,10 +127,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await openDemo(page)
     await page.locator('[data-date]').first().click()
     await page.locator('[data-session]').last().click()
-    await page.getByRole('radio', { name: 'Virement bancaire' }).check()
-    await page.locator('[name=privacy]').check()
-    await page.getByRole('button', { name: 'Confirmer ma place' }).click()
-    const receipt = page.getByRole('article', { name: 'Détails de la réservation' })
+    const receipt = await submitTransfer(page)
     const code = (await receipt.innerText()).match(/SC-[A-F0-9]{8}/)?.[0]
     expect(code).toBeTruthy()
     await receipt.getByRole('button', { name: 'Voir la demande côté organisateur' }).click()
@@ -131,7 +139,7 @@ if (process.env.STUDIO_DEMO === '1') {
     await person.getByRole('checkbox', { name: /vérifié/ }).check()
     await person.getByRole('button', { name: 'Confirmer le paiement' }).click()
     await person.getByRole('button', { name: 'Envoyer la réservation' }).click()
-    await person.getByRole('button', { name: 'Simuler l’envoi' }).click()
+    await person.getByRole('button', { name: /Simuler (?:un nouvel envoi|l’envoi)/ }).click()
     await page.getByRole('button', { name: 'Participants', exact: true }).click()
     const [ticket] = await Promise.all([
       page.context().waitForEvent('page'),

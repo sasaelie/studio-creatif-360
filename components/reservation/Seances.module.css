@@ -27,3 +27,5 @@
 .check { display: flex; gap: .75rem; align-items: flex-start; min-height: 44px; margin-top: .8rem; cursor: pointer; }
 .check input { margin-top: .18rem; width: 1.18rem; height: 1.18rem; flex-shrink: 0; accent-color: #204d40; }
 @media (min-width: 39rem) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.total { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .45rem; padding-block: .9rem; margin-bottom: 1.1rem; border-block: 1px dashed #aa829855; font-weight: 610; }
+.total strong { font: 520 1.45rem/1.1 var(--font-fraunces), Georgia, serif; color: var(--wine); }

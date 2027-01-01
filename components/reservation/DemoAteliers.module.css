@@ -84,3 +84,10 @@
 @media (forced-colors: active) {
   .tabs button[aria-pressed="true"] { border: 2px solid Highlight; }
 }
+.limits { margin-block: -.65rem .6rem; font-size: .92rem; }
+.limits summary { padding: .68rem .35rem; min-height: 2.8rem; color: var(--pine); cursor: pointer; font-weight: 610; }
+.limits > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+.limits label { display: grid; gap: .3rem; font-weight: 580; }
+.limits select { font-size: 1rem; border-radius: .75rem; padding: .6rem; background: white; border: 1px solid #79587042; min-height: 2.8rem; }
+.limits p { padding-block: .6rem; }
+.demo:has([data-checkout]) [data-inbox] { scroll-margin-block-start: 5.5rem; }

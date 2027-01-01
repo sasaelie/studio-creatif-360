@@ -6,7 +6,7 @@
   color: #322936;
   overflow-wrap: anywhere;
 }
-.inbox h3 {
+.inbox > h3 {
   margin: 0;
   font: 470 clamp(1.45rem, 4cqi, 1.85rem)/1.15 var(--font-fraunces), Georgia, serif;
   letter-spacing: -.035em;
@@ -14,12 +14,11 @@
 .inbox ul { margin: 0; padding: 0; list-style: none; }
 .inbox li { margin-top: 1rem; }
 .inbox li + li { border-top: 1px dashed #204d404d; padding-top: 1rem; }
-.inbox h4 { margin: 0; font-size: 1.05rem; font-weight: 650; }
-.inbox time { display: block; color: var(--wine); font-weight: 580; }
-.inbox time::first-letter { text-transform: uppercase; }
-.inbox p { margin: .25rem 0 0; font-size: .96rem; }
+.inbox li:not(.resume) h4 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+.inbox li:not(.resume) time { display: block; color: var(--wine); font-weight: 580; }
+.inbox li:not(.resume) time::first-letter { text-transform: uppercase; }
+.inbox li:not(.resume) p { margin: .25rem 0 0; font-size: .96rem; }
 .payment { color: var(--pine); font-weight: 610; }
-.payment[data-pending=true] { color: #804110; }
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -30,3 +29,4 @@
 @container demo (max-width: 32rem) {
   .actions > * { width: 100%; }
 }
+.inbox .resume { margin-inline: -.6rem; }

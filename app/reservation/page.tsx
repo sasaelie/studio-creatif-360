@@ -32,7 +32,7 @@ export default async function ReservationPage({ searchParams }: {
         <Calendrier />
       </header>
       <section id="collectifs" className={styles.schedule} aria-label="Calendrier des cours collectifs">
-        <Seances organiser={params.vue === 'organiser'} />
+        <Seances organiser={params.vue === 'organiser'} paymentExample={params.vue === 'paiement'} />
       </section>
       <section className={styles.visit}>
         <h2>Avant de venir</h2>

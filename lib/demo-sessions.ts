@@ -45,7 +45,7 @@ export function demoSummary(sessions: DemoSession[], id: string): SeriesSummary 
   return {
     version: JSON.stringify(group.map(slot => [
       slot.id, slot.state, slot.title, slot.audience, slot.starts_at, slot.minutes, slot.capacity,
-      slot.price_cents, slot.payments, slot.bookings.map(person => [person.id, person.paid]),
+      slot.price_cents, slot.payments, slot.bookings.map(person => [person.id, person.paid, person.stage]),
     ])),
     dates: group.map(slot => ({
       starts_at: slot.starts_at, minutes: slot.minutes, bookings: slot.bookings.length,

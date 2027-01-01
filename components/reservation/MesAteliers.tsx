@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { ChevronDown, Pencil, Search } from 'lucide-react'
+import { confirmed } from '@/lib/demo-payment'
 import { brusselsDate } from '@/lib/calendar-dates'
-import { needsReview, type AdminWorkshop, type BookingActions, type ManageSeries, type SeriesActions } from '@/lib/organiser'
-import { formatSession, type Payment } from '@/lib/workshop-types'
+import { needsReview, type AdminWorkshop, type BookingActions, type DemoHistory, type Participant, type ManageSeries, type SeriesActions } from '@/lib/organiser'
+import { formatSession, paymentLabels, type Payment, type Workshop } from '@/lib/workshop-types'
 import { Inscrit } from './FicheSeance'
 import ModifierAtelier, { type Edition } from './ModifierAtelier'
 import SupprimerAtelier from './SupprimerAtelier'
@@ -22,12 +23,13 @@ function normalize(text: string) {
   return text.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 }
 
-function searchCourse(slot: AdminWorkshop) {
+function searchCourse(slot: Pick<Workshop, 'title' | 'audience' | 'starts_at' | 'minutes' | 'price_cents'>) {
   return normalize(slot.title + ' ' + slot.audience + ' ' + formatSession(slot).day)
 }
 
 const ordered = (a: AdminWorkshop, b: AdminWorkshop) => Date.parse(a.starts_at) - Date.parse(b.starts_at)
 const upcoming = (slot: AdminWorkshop) => Date.parse(slot.starts_at) > Date.now()
+const pendingCount = (slot: AdminWorkshop) => slot.bookings.filter(person => person.stage && person.stage !== 'confirmed').length
 
 export function seriesIndex(sessions: AdminWorkshop[]) {
   // Deux créations du même intitulé restent deux ateliers indépendants.
@@ -45,7 +47,8 @@ export function seriesIndex(sessions: AdminWorkshop[]) {
     const draft = future.some(slot => slot.draft)
     const status = !future.length ? 'Terminé' : future.every(slot => slot.draft) ? 'Brouillon' :
       future.every(slot => slot.closed) ? 'Fermé' : future.some(slot => slot.closed) ? 'Publication partielle' : 'Publié'
-    return { id, slots, future, anchor, bookings, draft, status }
+    const pending = future.reduce((sum, item) => sum + pendingCount(item), 0)
+    return { id, slots, future, anchor, bookings, pending, draft, status }
   }).sort((a, b) => Number(!a.future.length) - Number(!b.future.length) || ordered(a.anchor, b.anchor))
 }
 
@@ -88,7 +91,8 @@ function Atelier({ group, today, available, manageSeries, loadSeries, deleteSeri
         return <li key={slot.id}>
           <div className={styles.date}>
             <strong>{day} · <span className={styles.range}>{start} – {end}</span></strong>
-            <span>{state} · {slot.bookings.length}/{slot.capacity} {slot.capacity === 1 ? 'place réservée' : 'places réservées'} · {price}</span>
+            <span>{state} · {slot.bookings.length}/{slot.capacity} {slot.capacity === 1 ? 'place' : 'places'}
+              {pendingCount(slot) > 0 && ' dont ' + pendingCount(slot) + ' en attente'} · {price}</span>
           </div>
           {!edit && <div className={styles.links}>
             <button type="button" onClick={() => showDay(brusselsDate(slot.starts_at), slot.id)}>
@@ -132,7 +136,8 @@ export default function MesAteliers({ groups, ...actions }: Props & { groups: Gr
     {notice && !matches.some(group => group.id === expanded) && <p className={styles.success} role="status">{notice}</p>}
     {!matches.length && <p role="status">{groups.length ? 'Aucun atelier pour cette recherche.' : 'Créez un premier atelier pour le retrouver ici.'}</p>}
     {matches.map(group => {
-      const { id, anchor, status, future, bookings } = group
+      const { id, anchor, status, future, bookings, pending } = group
+      const ready = bookings - pending
       const { day, start, end } = formatSession(anchor)
       const active = expanded === id
       return <article key={id} data-series={id} className={styles.card}>
@@ -145,7 +150,8 @@ export default function MesAteliers({ groups, ...actions }: Props & { groups: Gr
           <strong>{anchor.title}</strong>
           <span>{day} · <span className={styles.range}>{start} – {end}</span></span>
           {!!future.length && <span className={styles.totals}>
-            {future.length} séance{future.length > 1 ? 's' : ''} à venir · {bookings} réservation{bookings > 1 ? 's' : ''}
+            {future.length} séance{future.length > 1 ? 's' : ''} à venir · {ready} réservation{ready > 1 ? 's' : ''}
+            {pending > 0 && ' · ' + pending + ' en attente'}
           </span>}
           <ChevronDown size={20} aria-hidden="true" />
         </button>
@@ -156,26 +162,86 @@ export default function MesAteliers({ groups, ...actions }: Props & { groups: Gr
   </section>
 }
 
-export function ReservationsOrganisateur({ sessions, ...actions }: BookingActions & { sessions: AdminWorkshop[] }) {
+const historyLabels = {
+  cancelled: 'Réservation annulée',
+  refused: 'Demande refusée',
+  expired: 'Délai expiré',
+  abandoned: 'Paiement abandonné',
+  'paypal-refused': 'Paiement PayPal refusé',
+} as const
+
+function Historique({ entry }: { entry: DemoHistory }) {
+  const { person, slot, status, reason, refund } = entry
+  const { day, start, end, price } = formatSession(slot)
+  return <article className={fiche.session} data-history-item={person.id}>
+    <time dateTime={slot.starts_at}>{day} · <span className={styles.range}>{start} – {end}</span></time>
+    <h4>{slot.title} · {slot.audience}</h4>
+    <strong>{person.first_name} {person.last_name}</strong>
+    <p className={fiche.status} data-stage={status}>{historyLabels[status]}</p>
+    <p>{person.reference} · {paymentLabels[person.payment ?? 'sur_place']} · {price}</p>
+    {reason && <p>{reason}</p>}
+    {refund && <p className={styles.refund} data-refund="">Remboursement à examiner · {price}</p>}
+  </article>
+}
+
+type Filter = 'Toutes' | 'Règlements à vérifier' | 'En attente' | 'Confirmées' | 'Virements à vérifier' | 'Historique' | 'Remboursements'
+const demoFilters: Filter[] = ['Toutes', 'En attente', 'Confirmées', 'Virements à vérifier', 'Historique']
+const filters: Filter[] = ['Toutes', 'Règlements à vérifier']
+
+function matchesStatus(person: Participant, price: number, filter: Filter) {
+  const review = needsReview(person, price)
+  switch (filter) {
+    case 'Toutes': return true
+    case 'Règlements à vérifier': return review
+    case 'Virements à vérifier': return person.payment === 'virement' && review
+    case 'Confirmées': return confirmed(person, price)
+    case 'En attente': return !confirmed(person, price)
+    default: return false
+  }
+}
+
+function matchesPerson(person: Participant, search: string) {
+  return normalize([person.first_name, person.last_name, person.email, person.guardian, person.reference].join(' ')).includes(search)
+}
+
+export function ReservationsOrganisateur({ sessions, history = [], ...actions }: BookingActions & { sessions: AdminWorkshop[] }) {
   const [query, setQuery] = useState('')
-  const [pending, setPending] = useState(false)
+  const [filter, setFilter] = useState<Filter>('Toutes')
   const [limit, setLimit] = useState(8)
   const search = normalize(query)
-  const matches = sessions.filter(slot => slot.bookings.length).sort((a, b) =>
+  const past = filter === 'Historique' || filter === 'Remboursements'
+  const matches = past ? [] : sessions.filter(slot => slot.bookings.length).sort((a, b) =>
     Number(upcoming(b)) - Number(upcoming(a)) || ordered(a, b)).flatMap(session => {
     const course = !search || searchCourse(session).includes(search)
-    const people = session.bookings.filter(person => (!pending || needsReview(person, session.price_cents)) &&
-      (course || normalize([person.first_name, person.last_name, person.email, person.guardian, person.reference].join(' ')).includes(search)))
+    const people = session.bookings.filter(person => matchesStatus(person, session.price_cents, filter) &&
+      (course || matchesPerson(person, search)))
     return people.length ? [{ session, people }] : []
   })
+  const archive = history.filter(entry => !search || searchCourse(entry.slot).includes(search) || matchesPerson(entry.person, search))
+  const refunds = archive.filter(entry => entry.refund)
+  const entries = filter === 'Remboursements' ? refunds : archive
+  const count = past ? entries.length : matches.length
+
+  function select(next: Filter) {
+    setLimit(8)
+    setFilter(next)
+  }
+
   return <section className={styles.panel} aria-label="Réservations">
     <h2>Réservations</h2>
     <Recherche label="Nom, atelier ou référence" query={query} change={value => { setQuery(value); setLimit(8) }} />
-    <div className={styles.filters}>
-      <button type="button" aria-pressed={!pending} onClick={() => setPending(false)}>Toutes</button>
-      <button type="button" aria-pressed={pending} onClick={() => setPending(true)}>Règlements à vérifier</button>
+    <div role="group" aria-label="Filtrer les réservations" className={styles.filters}>
+      {(actions.demoAct ? demoFilters : filters).map(label =>
+        <button key={label} type="button" aria-pressed={filter === label} onClick={() => select(label)}>{label}</button>)}
+      {(refunds.length > 0 || filter === 'Remboursements') && <button className={styles.refunds} type="button"
+        aria-pressed={filter === 'Remboursements'} onClick={() => select('Remboursements')}>
+        Remboursements à examiner ({refunds.length})
+      </button>}
     </div>
-    {!matches.length && <p role="status">{pending ? 'Aucun règlement à vérifier.' : 'Aucune réservation trouvée.'}</p>}
+    {!count && <p role="status">{past ? 'Aucune demande dans cet historique.' :
+      filter === 'Règlements à vérifier' ? 'Aucun règlement à vérifier.' :
+        filter === 'Virements à vérifier' ? 'Aucun virement à vérifier.' : 'Aucune réservation trouvée.'}</p>}
+    {past && entries.slice(0, limit).map(entry => <Historique key={entry.person.id} entry={entry} />)}
     {matches.slice(0, limit).map(({ session, people }) => {
       const { day, start, end } = formatSession(session)
       return <article className={fiche.session} key={session.id}>
@@ -185,6 +251,6 @@ export function ReservationsOrganisateur({ sessions, ...actions }: BookingAction
           <Inscrit key={person.id} person={person} session={session} upcoming={upcoming(session)} {...actions} />)}</ul>
       </article>
     })}
-    {matches.length > limit && <button type="button" className={styles.secondary} onClick={() => setLimit(limit + 8)}>Voir la suite</button>}
+    {count > limit && <button type="button" className={styles.secondary} onClick={() => setLimit(limit + 8)}>Voir la suite</button>}
   </section>
 }

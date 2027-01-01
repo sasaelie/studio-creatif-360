@@ -1,5 +1,8 @@
 import type { Payment, Workshop } from './workshop-types'
 
+export type DemoProof = { kind: 'sample' } | { kind: 'image'; file: File }
+export type DemoStage = 'checkout' | 'failed' | 'paypal_pending' | 'declared' | 'proof' | 'requested' | 'confirmed'
+
 export interface Participant {
   id: string
   first_name: string
@@ -12,7 +15,29 @@ export interface Participant {
   reference?: string
   sent?: boolean
   simulated?: boolean
+  stage?: DemoStage
+  expiresAt?: number
+  reviewAt?: number
+  proof?: DemoProof
+  reason?: string
+  ticketId?: string
 }
+
+export type DemoHistory = {
+  slot: Workshop
+  person: Participant
+  status: 'cancelled' | 'refused' | 'expired' | 'abandoned' | 'paypal-refused'
+  reason: string
+  refund: boolean
+  removedSeries?: boolean
+}
+export type DemoEvent =
+  | { type: 'transfer' | 'failure' | 'paypal-pending' | 'paypal-success' | 'paypal-refused' | 'abandon' | 'expire' }
+  | { type: 'upload'; proof: DemoProof }
+  | { type: 'change'; payment: Payment }
+  | { type: 'request-proof' | 'reject'; reason: string }
+
+export type DemoAct = (slotId: string, registration: string, event: DemoEvent) => void
 
 export type AdminWorkshop = Omit<Workshop, 'remaining'> & {
   closed: boolean
@@ -21,6 +46,8 @@ export type AdminWorkshop = Omit<Workshop, 'remaining'> & {
 }
 
 export type BookingActions = {
+  demoAct?: DemoAct
+  history?: DemoHistory[]
   manage: (data: FormData) => Promise<void>
   loadTicket?: (workshop: string, registration: string) => Promise<string | null>
   simulateDelivery?: (workshop: string, registration: string) => void
@@ -40,5 +67,6 @@ export type SeriesActions = {
 }
 
 export function needsReview(person: Participant, price: number) {
+  if (person.stage) return person.stage === 'declared' || person.stage === 'proof' || person.stage === 'requested'
   return price > 0 && !person.paid && (person.payment === 'virement' || person.payment === 'paypal')
 }

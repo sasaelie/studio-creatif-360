@@ -14,7 +14,7 @@ import CalendrierInteractif from './CalendrierInteractif'
 import styles from './Seances.module.css'
 import buttons from '../ui/ActionLink.module.css'
 
-export default async function Seances({ compact = false, organiser = false }: { compact?: boolean; organiser?: boolean }) {
+export default async function Seances({ compact = false, organiser = false, paymentExample = false }: { compact?: boolean; organiser?: boolean; paymentExample?: boolean }) {
   const today = brusselsDate(new Date())
   // Ne jamais envoyer les entrées de l’essai à la base du Studio.
   const demo = studioScope() === 'preview' && process.env.STUDIO_E2E !== '1' &&
@@ -22,7 +22,7 @@ export default async function Seances({ compact = false, organiser = false }: { 
   if (demo) return <div data-seances="" className={styles.list}>
     {compact ? <div className={styles.empty}>
       <Link href="/reservation" className={buttons.action}>Essayer le calendrier des ateliers</Link>
-    </div> : <CalendrierInteractif><DemoAteliers today={today} organiser={organiser} /></CalendrierInteractif>}
+    </div> : <CalendrierInteractif><DemoAteliers today={today} organiser={organiser} paymentExample={paymentExample} /></CalendrierInteractif>}
   </div>
   const [rows, contact] = await Promise.all([listWorkshops(), getPublicContact()])
   const { available, iban, paypal } = paymentOptions()

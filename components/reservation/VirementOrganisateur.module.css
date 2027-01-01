@@ -1,0 +1,89 @@
+.document { margin-block: .4rem; }
+.document button, .decision button, .choices button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.8rem;
+  max-width: 100%;
+  border-radius: 1.5rem;
+  color: var(--pine);
+  font-weight: 610;
+  letter-spacing: -.01em;
+  font-size: .94rem;
+  line-height: 1.3;
+}
+.document button {
+  gap: .45rem;
+  background: #e7f2fc;
+  padding: .5rem .85rem;
+  color: #234667;
+}
+.document svg { flex: none; }
+.receipt {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+  margin: .7rem 0;
+  padding: clamp(.85rem, 3cqi, 1.25rem);
+  border: 1px dashed #7e9fbb;
+  border-radius: 1rem;
+  color: #204363;
+  background: #f5faff;
+}
+.receipt > strong { font-weight: 590; font-size: .95rem; }
+.receipt > b { font: 475 1.85rem/1.2 var(--font-fraunces), Georgia, serif; }
+.receipt dl { display: grid; gap: .32rem; font-size: .93rem; }
+.receipt dl div { display: flex; flex-wrap: wrap; gap: .1rem .7rem; justify-content: space-between; }
+.receipt dd { font-weight: 580; }
+.receipt figcaption {
+  border-top: 1px dashed #7e9fbb;
+  padding-top: .5rem;
+  margin-top: .25rem;
+  font-size: .87rem;
+}
+.receipt img { max-width: 100%; max-height: 65vh; margin-inline: auto; object-fit: contain; }
+.choices, .decision > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .15rem 1rem;
+}
+.choices button { font-size: .91rem; text-align: left; }
+.choices button:last-child { color: #8c3248; }
+.decision {
+  margin-block: .6rem;
+  display: grid;
+  gap: .6rem;
+  padding: clamp(.75rem, 3cqi, 1.1rem);
+  border-radius: 1.2rem;
+  background: #f7f4f9;
+}
+.decision label { min-width: 0; font-size: .96rem; font-weight: 620; }
+.decision textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #877389;
+  border-radius: .75rem;
+  padding: .6rem;
+  font-size: 1rem;
+  font-weight: 430;
+  margin-top: .5rem;
+  scroll-margin-block: 6rem;
+  resize: vertical;
+}
+.decision button { padding: .5rem .8rem; }
+.decision button[type=submit] { background: #dbefe6; }
+.decision button[data-refusal=true] { background: #f8dce2; color: #84243a; }
+p.request, p.due { font-size: .9rem; margin-block: .3rem; color: #5e5165; }
+p.due[data-late=true] { color: #922c40; font-weight: 610; }
+@media (hover: hover) {
+  .choices button:hover, .decision button:hover, .document button:hover { color: var(--wine); background-color: #fae9ef; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choices button, .decision button, .document button {
+    transition: background-color .28s ease, transform .2s var(--studio-ease);
+  }
+  .choices button:active, .decision button:active, .document button:active { transform: scale(.97); }
+}
