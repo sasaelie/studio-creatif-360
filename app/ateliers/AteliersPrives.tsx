@@ -1,45 +1,30 @@
+import { projets } from '@/data/ateliers-prives'
 import { CintreFleuri, Corset, Djellaba, Kimono, Training } from './MotifsPrives'
 import styles from './AteliersPrives.module.css'
 
-const projets = [
-  { id: 'kimono', nom: 'Kimono', dessin: Kimono,
-    detail: 'Une manche qui flotte, une ceinture que l’on noue. Le kimono prend forme autour de vous.' },
-  { id: 'training', nom: 'Training large stylisé', dessin: Training,
-    detail: 'Une coupe ample, une taille souple. Le tissu accompagne chacun de vos pas.' },
-  { id: 'djellaba', nom: 'Djellaba', dessin: Djellaba,
-    detail: 'De la pointe de la capuche au bas de la djellaba, une longue ligne de tissu se dessine.' },
-  { id: 'corset', nom: 'Corset', dessin: Corset,
-    detail: 'Les pièces du corset se rejoignent, couture après couture, pour épouser la taille.' },
-] as const
+const dessins = { kimono: Kimono, training: Training, djellaba: Djellaba, corset: Corset }
 
 export default function AteliersPrives() {
-  return <details className={styles.projects}>
-    <summary className={styles.toggle}>
-      <CintreFleuri />
-      <span className={styles.show}>Découvrir les projets</span>
-      <span className={styles.hide}>Masquer les projets</span>
-    </summary>
-    <div className={styles.display}>
-      <fieldset className={styles.glass}>
-        <legend className="sr-only">Choisir un projet de confection</legend>
-        {projets.map(({ id, nom, dessin: Dessin, detail }, index) =>
-          <div className={styles.project} key={id}>
-            <label className={styles.cell}>
-              <input type="radio" name="projet-prive" value={id} defaultChecked={index === 0}
-                aria-describedby={'detail-' + id} />
-              <Dessin />
-              <span>{nom}</span>
-            </label>
-            <p className={styles.detail} id={'detail-' + id}>{detail}</p>
-          </div>
-        )}
-        {[0, 1].map(key => <div key={key} className={styles.soon}>
-          <CintreFleuri />
-          <span>À venir</span>
-        </div>)}
-      </fieldset>
-      <p className={styles.status}>Réservations à venir</p>
-      <p className={styles.dates}>Vous pourrez choisir parmi les créneaux proposés par le Studio.</p>
-    </div>
-  </details>
+  return <div className={styles.display}>
+    <fieldset className={styles.glass}>
+      <legend className="sr-only">Découvrir un modèle de couture</legend>
+      {projets.map(({ id, nom, detail }, index) => {
+        const Dessin = dessins[id]
+        return <div className={styles.project} key={id}>
+          <label className={styles.cell}>
+            <input type="radio" name="projet-prive" value={id} defaultChecked={index === 0}
+              aria-labelledby={'nom-' + id} aria-describedby={'statut-' + id + ' detail-' + id} />
+            <Dessin />
+            <span id={'nom-' + id}>{nom}</span>
+            <span id={'statut-' + id} className={styles.status}>À venir</span>
+          </label>
+          <p className={styles.detail} id={'detail-' + id}>{detail}</p>
+        </div>
+      })}
+      {[0, 1].map(key => <div key={key} className={styles.soon}>
+        <CintreFleuri />
+        <span className={styles.status}>À venir</span>
+      </div>)}
+    </fieldset>
+  </div>
 }

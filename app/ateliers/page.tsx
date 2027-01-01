@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { BookOpen, CalendarDays } from 'lucide-react'
 import Machine from '@/components/atelier/Machine'
-import AteliersPrives from './AteliersPrives'
+import { CintreFleuri } from './MotifsPrives'
 import DessinFlocage from './DessinFlocage'
 import { getEmailHref, getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
@@ -62,8 +62,8 @@ export default async function WorkshopsPage() {
       <div className={styles.requests}>
         <section id="prive" aria-labelledby="titre-prive">
           <h2 id="titre-prive">Cours particuliers et ateliers privés</h2>
-          <p>En solo ou avec vos proches, apprenez à coudre un modèle du Studio, du premier coup de ciseaux au dernier point.</p>
-          <AteliersPrives />
+          <p>En solo ou avec vos proches, vous apprendrez à coudre un modèle du Studio, du premier coup de ciseaux au dernier point.</p>
+          <Link className={styles.projects} href="/ateliers/prives"><CintreFleuri /> Découvrir les projets</Link>
         </section>
         <section id="anniversaire" aria-labelledby="titre-anniversaire">
           <h2 id="titre-anniversaire">Anniversaires en groupe</h2>

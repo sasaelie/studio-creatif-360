@@ -30,7 +30,7 @@ async function checkStudioSchedule(page: Page) {
   }
 }
 
-const paths = ['/', '/ateliers', '/ateliers/couture', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/patron-gratuit', '/mentions-legales', '/rgpd']
+const paths = ['/', '/ateliers', '/ateliers/couture', '/ateliers/prives', '/notre-mission', '/localisation', '/reservation', '/cours', '/cours/machine', '/cours/tissu', '/cours/patron', '/blog', '/blog/chouchou', '/blog/materiel', '/patron-gratuit', '/mentions-legales', '/rgpd']
 const corruptedText = /\u00C3[\u0080-\u00BF]|\u00C2[\u0080-\u00BF]|\u00E2[\u0080-\u00BF\u20AC\u2010-\u2027]|\uFFFD/
 
 test('les liens principaux aboutissent à des pages et les inconnus à une 404', async ({ request, page }) => {

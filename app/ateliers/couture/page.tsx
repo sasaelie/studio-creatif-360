@@ -44,7 +44,7 @@ export default function SewingWorkshopPage() {
       </dl>
       <div className={styles.actions}>
         <Link href="/reservation" className={styles.action}>Réserver une séance</Link>
-        <Link href="/ateliers#prive" className={styles.action}>Découvrir les ateliers privés</Link>
+        <Link href="/ateliers/prives" className={styles.action}>Découvrir les ateliers privés</Link>
       </div>
       <section className={styles.begin}>
         <h2>Pour la première séance</h2>

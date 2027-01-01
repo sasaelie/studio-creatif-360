@@ -27,7 +27,7 @@ export default function MissionPage() {
     <p>{about.adults}</p>
     <h3>Un atelier privé, en solo ou à plusieurs</h3>
     <p>{about.privateLesson}</p>
-    <Link className={buttons.action} href="/ateliers#prive">Découvrir les ateliers privés</Link>
+    <Link className={buttons.action} href="/ateliers/prives">Découvrir les ateliers privés</Link>
     <h2>Et après <em>le fil ?</em></h2>
     <p>{about.future}</p>
     <p>En attendant les <Link href="/cours">cours en ligne</Link>, vous pouvez transformer une chute de coton en chouchou avec notre <Link href="/patron-gratuit">patron gratuit</Link>.</p>

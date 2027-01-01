@@ -25,7 +25,7 @@
 .sheet h1 em, .collection h1 em { font: 520 1.08em/1 var(--font-caveat), cursive; color: var(--rose); }
 .sheet h2, .collection h2 { font-size: clamp(1.5rem, 3.3vw, 2rem); }
 .intro { margin-block: 1.2rem; font-size: clamp(1.0625rem, 2vw, 1.2rem); max-width: 52ch; text-wrap: pretty; }
-.back, .action, .program, .book { composes: action from '../../components/ui/ActionLink.module.css'; }
+.back, .action, .program, .book, .projects { composes: action from '../../components/ui/ActionLink.module.css'; }
 
 /* Le titre reste sur le papier. Chaque atelier prend la forme d’un coupon. */
 .collection {
@@ -115,7 +115,6 @@
   touch-action: manipulation;
 }
 .requests { margin-top: var(--gap); }
-.requests:has(details[open]) { align-items: start; }
 .requests > section {
   position: relative;
   min-width: 0;
@@ -128,8 +127,9 @@
 }
 .requests > section + section { background: #eeeafa; border-radius: 1.5rem 3rem 1.5rem 1.5rem; }
 .requests > section > p { margin-bottom: 1.15rem; }
-.requests > section > :is(a, details) { margin-top: auto; }
-.requests > section:has(:is(a, summary):active) { box-shadow: inset 0 2px 6px #69445314; }
+.requests > section > a { margin-top: auto; }
+.requests > section:has(a:active) { box-shadow: inset 0 2px 6px #69445314; }
+.projects svg { width: 2.1rem; }
 .collection > .back { display: flex; width: fit-content; margin: 2rem auto 0; }
 @container collection (max-width: 56rem) {
   .catalog { grid-template-columns: 1fr; }
@@ -153,6 +153,8 @@
   .offer > svg, .scene { grid-area: auto; width: 55%; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .projects svg { transition: transform .42s var(--studio-ease); }
+  .projects:is(:hover, :focus-visible, :active) svg { transform: rotate(-8deg); }
   .offer > svg { transition: transform .75s var(--studio-ease); }
   .offer:has(.program:is(:hover, :focus-visible)) > svg { transform: translateY(-4px) rotate(3deg); }
   .upcoming { transition: filter 1s ease-in-out; }

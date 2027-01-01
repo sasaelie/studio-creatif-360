@@ -174,8 +174,12 @@ paiement et invalide leurs liens. Elle ne déclenche aucun message ni remboursem
 Si les données changent entre la lecture et la confirmation, relire le récapitulatif.
 
 Dans la carte « Cours particuliers et ateliers privés » de `/ateliers#prive`,
-« Découvrir les projets » déplie les six cases sur place, même sans JavaScript.
-Le choix reste local et les réservations privées sont annoncées à venir.
+« Découvrir les projets » ouvre `/ateliers/prives`. Le récit précède le menu
+à six cases. Les quatre modèles se consultent sans envoi et sans JavaScript.
+Tous les projets sont à venir. Les réservations privées sont fermées.
+Le texte et les illustrations se trouvent dans `data/ateliers-prives.ts`.
+Chaque passage accepte un visuel facultatif avec texte alternatif et légende.
+Les photos du Studio peuvent remplacer le dessin via le registre `data/illustrations.ts`.
 Les dates devront être proposées par le Studio. Le contact pour les anniversaires
 reste disponible dans `/ateliers#anniversaire`.
 Le calendrier de `/reservation` est dédié aux cours collectifs.
