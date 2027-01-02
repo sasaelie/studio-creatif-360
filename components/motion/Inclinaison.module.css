@@ -21,19 +21,12 @@
   border-radius: 2rem;
   cursor: pointer;
 }
-.commande button[data-actif=true] {
-  border-color: #82527624;
-  background: linear-gradient(110deg, #f8f2ff, #fff8f8 48%, #edf8f7);
-}
 .compact { margin-block: -.65rem -.4rem; }
 .compact button {
   width: 44px;
   padding: 0;
   border: none;
   background: radial-gradient(circle closest-side, #ffffffad 64%, #75365435 67%, transparent 71%);
-}
-.commande button[data-actif=true] svg, .compact button[data-actif=true] svg {
-  fill: #f0adbf;
 }
 .commande button:active, .compact button:active {
   opacity: .72;

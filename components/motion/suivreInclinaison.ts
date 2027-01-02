@@ -9,6 +9,7 @@ export function suivreInclinaison(zone: HTMLElement, selecteur?: string, reflet 
   let sourisX = 0, sourisY = 0
   let mobileX = 0, mobileY = 0
   let origine: { beta: number; gamma: number } | undefined
+  let premiereMesure: (() => void) | undefined
   let frame = 0, instant = 0
   let defiler = reflet
 
@@ -84,6 +85,9 @@ export function suivreInclinaison(zone: HTMLElement, selecteur?: string, reflet 
   }
   function orienter({ beta, gamma }: DeviceOrientationEvent) {
     if (document.hidden || beta === null || gamma === null || !Number.isFinite(beta) || !Number.isFinite(gamma)) return
+    // Même à plat (0, 0), une mesure valide prouve que le capteur est accessible.
+    premiereMesure?.()
+    premiereMesure = undefined
     // Le premier échantillon correspond à la position naturelle du téléphone.
     origine ??= { beta, gamma }
     const angle = (screen.orientation?.angle ?? Number(window.orientation ?? 0)) * Math.PI / 180
@@ -98,12 +102,28 @@ export function suivreInclinaison(zone: HTMLElement, selecteur?: string, reflet 
   }
   screen.orientation?.addEventListener('change', recalibrer, options)
   window.addEventListener('orientationchange', recalibrer, options)
-  document.addEventListener('visibilitychange', recalibrer, options)
+
+  function reprendre() {
+    window.removeEventListener('deviceorientation', orienter)
+    if (!document.hidden) window.addEventListener('deviceorientation', orienter, options)
+    recalibrer()
+  }
+  function restaurer(event: PageTransitionEvent) {
+    if (event.persisted) reprendre()
+  }
   return {
-    capteur(actif: boolean) {
+    capteur(confirmer?: () => void) {
+      premiereMesure = confirmer
+      document.addEventListener('visibilitychange', reprendre, options)
+      window.addEventListener('pageshow', restaurer, options)
+      reprendre()
+    },
+    suspendreCapteur() {
+      premiereMesure = undefined
+      document.removeEventListener('visibilitychange', reprendre)
+      window.removeEventListener('pageshow', restaurer)
+      window.removeEventListener('deviceorientation', orienter)
       recalibrer()
-      if (actif) window.addEventListener('deviceorientation', orienter, options)
-      else window.removeEventListener('deviceorientation', orienter)
     },
     arreter() {
       ecoute.abort()
