@@ -27,12 +27,10 @@ export const recit: readonly Passage[] = [
 ]
 
 export const projets = [
-  { id: 'kimono', nom: 'Kimono',
+  { id: 'kimono', nom: 'Kimono', magazine: '/ateliers/prives/kimono',
     detail: 'Une manche qui flotte, une ceinture que l’on noue. Le kimono prend forme autour de vous.' },
-  { id: 'training', nom: 'Training large stylisé',
+  { id: 'training', nom: 'Training large stylisé', magazine: null,
     detail: 'Une coupe ample, une taille souple. Le tissu accompagne chacun de vos pas.' },
-  { id: 'djellaba', nom: 'Djellaba',
-    detail: 'De la pointe de la capuche au bas de la djellaba, une longue ligne de tissu se dessine.' },
-  { id: 'corset', nom: 'Corset',
-    detail: 'Les pièces du corset se rejoignent, couture après couture, pour épouser la taille.' },
+  { id: 'djellaba', nom: 'Djellaba', magazine: '/ateliers/prives/djellaba',
+    detail: 'Fuchsia à motifs ou bleu ciel uni ? Deux façons de jouer avec la longueur et l’ampleur des manches.' },
 ] as const

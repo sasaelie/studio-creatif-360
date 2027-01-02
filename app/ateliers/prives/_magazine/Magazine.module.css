@@ -9,12 +9,12 @@
 }
 .edition {
   --paper: #fcf8f3;
-  --rouge: #682034;
+  --encre: #682034;
   --serif: var(--font-fraunces), Georgia, serif;
   --margin: clamp(1.25rem, 6vw, 8rem);
   --relief: drop-shadow(0 .3rem .3rem #57272917) drop-shadow(.55rem 1.3rem 1rem #57272935);
   background: var(--paper);
-  color: var(--rouge);
+  color: var(--encre);
   overflow: clip;
 }
 .edition img { width: 100%; height: auto; object-fit: contain; }
@@ -67,7 +67,7 @@
 .masthead h1 {
   text-align: center;
   font: 280 min(22.2vw, 35svh)/.85 var(--serif);
-  color: var(--rouge);
+  color: var(--encre);
   letter-spacing: -.04em;
 }
 .masthead h1 em {
@@ -182,7 +182,7 @@
   grid-area: 1/1;
   width: 40%;
   height: 1.5px;
-  background: var(--rouge);
+  background: var(--encre);
 }
 .zoom::after { transform: rotate(90deg); }
 .loupe input:checked ~ .zoom::after { transform: rotate(0deg); }
@@ -267,4 +267,26 @@
 @media (forced-colors: active) {
   .zoom { border: 1px solid ButtonText; }
   .zoom::before, .zoom::after { background: ButtonText; }
+}
+
+/* Le fond de chaque numéro accompagne les étoffes sans teinter les photos. */
+.edition[data-theme="djellaba"] {
+  --encre: #23375b;
+  --paper: #fffcf8;
+  --relief: drop-shadow(0 .3rem .3rem #19275316) drop-shadow(.75rem 1.5rem 1.25rem #21385f38);
+}
+.edition[data-theme="djellaba"] .cover {
+  background: linear-gradient(138deg, #fcf8f4, #e0edf2 50%, #b2c9dd);
+}
+.edition[data-theme="djellaba"] .light {
+  background: linear-gradient(147deg, #8ca9c654 11%, transparent 32%, #fff8f19c 45%,
+    transparent 46%, transparent 49%, #fff9f18c 50%, transparent 74%, #59799a44 75%);
+}
+.edition[data-theme="djellaba"] .masthead h1 { font-size: min(17.25vw, 29svh); }
+.edition[data-theme="djellaba"] .coverLine em { color: #962152; }
+.edition[data-theme="djellaba"] .sleeve { background: #e0ebf1; }
+.edition[data-theme="djellaba"] .issue { border-color: #23375b66; }
+.edition[data-theme="djellaba"] .folio span { background: #ba2a60; }
+@media (orientation: landscape) and (max-height: 32rem) {
+  .edition[data-theme="djellaba"] .masthead h1 { font-size: min(17.25vw, 24svh); }
 }

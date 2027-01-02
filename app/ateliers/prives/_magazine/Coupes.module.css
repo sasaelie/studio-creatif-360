@@ -33,14 +33,14 @@
 }
 .frame svg {
   background: #fffcf8df;
-  color: var(--rouge);
+  color: var(--encre);
   padding: .65rem;
   width: 2.45rem;
   height: 2.45rem;
   margin: .5rem;
   border-radius: 50%;
 }
-.frame button:is(:hover, :focus-visible) svg { background: var(--rouge); color: white; }
+.frame button:is(:hover, :focus-visible) svg { background: var(--encre); color: white; }
 .frame button:active svg { scale: .88; }
 .viewer {
   position: fixed;
@@ -50,7 +50,7 @@
   max-width: none;
   max-height: none;
   background: var(--paper);
-  color: var(--rouge);
+  color: var(--encre);
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   overscroll-behavior: contain;
 }

@@ -1,15 +1,15 @@
 import Link from 'next/link'
 import { projets } from '@/data/ateliers-prives'
-import { CintreFleuri, Corset, Djellaba, Kimono, Training } from './MotifsPrives'
+import { CintreFleuri, Djellaba, Kimono, Training } from './MotifsPrives'
 import styles from './AteliersPrives.module.css'
 
-const dessins = { kimono: Kimono, training: Training, djellaba: Djellaba, corset: Corset }
+const dessins = { kimono: Kimono, training: Training, djellaba: Djellaba }
 
 export default function AteliersPrives() {
   return <div className={styles.display}>
     <fieldset className={styles.glass}>
       <legend className="sr-only">Découvrir un modèle de couture</legend>
-      {projets.map(({ id, nom, detail }, index) => {
+      {projets.map(({ id, nom, detail, magazine }, index) => {
         const Dessin = dessins[id]
         return <div className={styles.project} key={id}>
           <label className={styles.cell}>
@@ -21,12 +21,11 @@ export default function AteliersPrives() {
           </label>
           <p className={styles.detail} id={'detail-' + id}>
             {detail}
-            {id === 'kimono' &&
-              <Link className={styles.magazine} href="/ateliers/prives/kimono">Feuilleter le magazine</Link>}
+            {magazine && <Link className={styles.magazine} href={magazine}>Feuilleter le magazine</Link>}
           </p>
         </div>
       })}
-      {[0, 1].map(key => <div key={key} className={styles.soon}>
+      {Array.from({ length: 6 - projets.length }, (_, key) => <div key={key} className={styles.soon}>
         <CintreFleuri />
         <span className={styles.status}>À venir</span>
       </div>)}

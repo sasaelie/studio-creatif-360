@@ -6,7 +6,7 @@ gsap.registerPlugin(ScrollTrigger)
 export function feuilleter(article: HTMLElement) {
   const context = gsap.context(() => {
     const cover = article.querySelector<HTMLElement>('[data-cover]')!
-    // Le papier, le titre et la veste restent indépendants. Aucun écran épinglé.
+    // Le papier, le titre et la pièce restent indépendants. Aucun écran épinglé.
     gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: cover, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
@@ -21,7 +21,7 @@ export function feuilleter(article: HTMLElement) {
       yPercent: -7, rotation: -3, rotationY: 6, ease: 'none', scrollTrigger: progress('#details'),
     })
     gsap.fromTo('[data-back]', { yPercent: -4, rotation: -3 }, {
-      yPercent: 4, rotation: 2, ease: 'none', scrollTrigger: progress('[aria-labelledby="titre-manche"]'),
+      yPercent: 4, rotation: 2, ease: 'none', scrollTrigger: progress('[data-volume]'),
     })
     article.querySelectorAll('[data-look]').forEach((photo, i) => {
       const shift = i % 2 ? 6 : -3

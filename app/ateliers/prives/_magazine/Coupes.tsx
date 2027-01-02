@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react'
-import { coupes } from './coupes'
+import type { Coupe } from './Edition'
 import styles from './Coupes.module.css'
 
-export default function Coupes() {
+export default function Coupes({ coupes, titre, debut }: { coupes: Coupe[]; titre: string; debut: number }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [ready, setReady] = useState(false)
   const [index, setIndex] = useState<number | null>(null)
@@ -24,14 +24,14 @@ export default function Coupes() {
 
   return <>
     <div className={styles.spread}>
-      {coupes.slice(1).map(({ titre, src, alt, width, height }, i) =>
+      {coupes.slice(debut).map(({ titre, src, alt, width, height }, i) =>
         <figure key={src} data-look="">
           <div className={styles.frame}>
             <Image src={src} alt={alt} unoptimized width={width} height={height} />
             {ready && <button type="button" aria-label={'Agrandir · ' + titre} aria-haspopup="dialog"
               onClick={event => {
                 event.currentTarget.focus({ preventScroll: true })
-                setIndex(i + 1)
+                setIndex(i + debut)
               }}>
               <Maximize2 size={18} aria-hidden="true" />
             </button>}
@@ -39,7 +39,7 @@ export default function Coupes() {
           <figcaption>{titre}</figcaption>
         </figure>)}
     </div>
-    <dialog ref={dialog} className={styles.viewer} aria-label="Les coupes de l’atelier kimono"
+    <dialog ref={dialog} className={styles.viewer} aria-label={titre}
       onClose={() => setIndex(null)}
       onKeyDown={event => {
         if (event.key === 'ArrowLeft') navigate(-1)

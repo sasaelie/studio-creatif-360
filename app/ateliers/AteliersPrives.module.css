@@ -85,7 +85,7 @@
   background: var(--line);
   box-shadow: 1px 0 var(--glint);
 }
-.cell::before {
+.glass > :nth-of-type(-n+4) .cell::before, .soon:nth-of-type(-n+4)::before {
   content: '';
   position: absolute;
   inset: auto 0 0;

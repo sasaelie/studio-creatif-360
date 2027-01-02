@@ -57,25 +57,13 @@ export function Training() {
 export function Djellaba() {
   return <Motif>
     <g transform="rotate(4 62 52)">
-      <path d="M46 21Q48 13 61 5q16 9 17 16l18 10 12 29-16 7-10-19 6 41q-26 8-53 0l7-41-10 19-16-7 12-29Z" fill="#a9dacc" />
-      <path d="M46 21q16 2 16 15 1-12 16-15-5-7-16-7t-16 7Z" fill="#609d95" />
-      <path d="m46 20 13 16v22l3 4 3-4V36l13-16m-60 36 15 7m58 0 15-7M38 85q24 7 48 0" stroke="#fef0bf" strokeWidth="3.3" />
-      <path d="M62 36v20m-16-2-3 11m35-11 3 11" strokeWidth="1.4" />
-      <path d="M62 37v18" strokeDasharray=".6 5" strokeWidth="3.3" />
-      <path d="M62 68v17m-5-9 5-6 5 6-5 6Z" fill="#ffe1a0" strokeWidth="1.2" />
-    </g>
-  </Motif>
-}
-
-export function Corset() {
-  return <Motif>
-    <g transform="rotate(-6 62 53)">
-      <path d="M24 24Q43 8 62 27q19-19 38-3c2 19-19 29-3 51q-20 0-35 15-15-15-35-15 14-20-3-51Z" fill="#efb193" />
-      <path d="M39 18q18 33 4 57m42-57Q68 51 81 75M54 23q5 32 0 57m16-57q-5 32 0 57" stroke="#79465d" strokeWidth="1.6" />
-      <path d="M24 24Q43 8 62 27q19-19 38-3l-1 6q-18-12-37 3-19-15-37-3Z" fill="#fff5df" strokeWidth="1.5" />
-      <path d="M28 70q17 0 34 13 17-13 34-13" stroke="#fff5df" strokeDasharray="2 4" strokeWidth="2.2" />
-      <path d="m57 38 10 8-10 9 10 9-10 9m10-35-10 8 10 9-10 9 10 9" strokeWidth="1.6" />
-      <path d="M36 43q7 3 14-4m24 0q7 7 14 4" stroke="#aa604b" strokeWidth="1.5" />
+      <path d="M50 9Q62 12 74 9L93 15 105 35 89 43 84 34 88 90Q62 96 36 90L40 34 35 43 19 35 31 15Z" fill="#ec7c9f" />
+      <path d="M50 9Q62 25 74 9Q62 10 50 9Z" fill="#a9dacc" />
+      <path d="M45 11Q46 35 62 42Q78 35 79 11L73 9Q62 26 51 9Z" fill="#ffeecc" strokeWidth="1.5" />
+      <path d="M50 14Q51 26 62 35Q73 26 74 14M22 30l15 8m50 0 15-8M37 85q25 5 50 0" stroke="#90d5db" strokeWidth="5" />
+      <path d="M54 15q1 10 8 15 7-5 8-15M37 80q25 5 50 0M24 25l15 8m46 0 15-8" strokeWidth="1.4" />
+      <path d="M51 47l-3 17m25-17 3 17" stroke="#ab3f68" strokeWidth="1.3" />
+      {[45, 62, 79].map(x => <g key={x} transform={'translate(' + x + ' 73) scale(.25)'}><Flower /></g>)}
     </g>
   </Motif>
 }

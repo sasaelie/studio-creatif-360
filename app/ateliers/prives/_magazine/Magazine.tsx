@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
-import styles from './Kimono.module.css'
+import styles from './Magazine.module.css'
 
-export default function Magazine({ children }: { children: ReactNode }) {
+export default function Magazine({ children, theme }: { children: ReactNode; theme: string }) {
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -33,5 +33,5 @@ export default function Magazine({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  return <article className={styles.edition} data-scene-text="" ref={ref}>{children}</article>
+  return <article className={styles.edition} data-scene-text="" data-theme={theme} ref={ref}>{children}</article>
 }

@@ -1,42 +1,46 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const magazine = '/ateliers/prives/kimono'
 const sommaire = '/ateliers/prives#titre-projets'
+
+async function checkMagazineImages(page: Page) {
+  await expect(page.locator('main video, main iframe')).toHaveCount(0)
+  await expect(page.locator('[data-cover] img')).toBeVisible()
+  for (const image of await page.locator('main article img').all()) {
+    await image.scrollIntoViewIfNeeded()
+    expect(await image.evaluate(async node => {
+      const img = node as HTMLImageElement
+      await img.decode()
+      return img.naturalWidth === Number(img.getAttribute('width')) &&
+        img.naturalHeight === Number(img.getAttribute('height'))
+    })).toBe(true)
+    await expect(image).toBeVisible()
+    await expect(image).toHaveAttribute('alt', /\S/)
+    await expect(image).toHaveCSS('object-fit', 'contain')
+  }
+  const pieces = page.locator('[data-cover] img, [data-look] img')
+  expect(await pieces.evaluateAll(nodes => nodes.every(node => {
+    const { left, right } = node.getBoundingClientRect()
+    return left >= -1 && right <= innerWidth + 1
+  }))).toBe(true)
+}
 
 test.describe('La veste kimono', () => {
   test.use({ hasTouch: true })
 
   test('les sept vues gardent leur format et le magazine ne contient aucune vidéo', async ({ page }) => {
     await page.goto(magazine)
-    await expect(page.locator('main video, main iframe')).toHaveCount(0)
-    const images = page.locator('main article img')
-    await expect(images).toHaveCount(7)
-    for (const image of await images.all()) {
-      await image.scrollIntoViewIfNeeded()
-      expect(await image.evaluate(async node => {
-        const img = node as HTMLImageElement
-        await img.decode()
-        return img.naturalWidth === Number(img.getAttribute('width')) &&
-          img.naturalHeight === Number(img.getAttribute('height'))
-      })).toBe(true)
-      await expect(image).toBeVisible()
-      await expect(image).toHaveAttribute('alt', /\S/)
-      await expect(image).toHaveCSS('object-fit', 'contain')
-    }
-    const pieces = page.locator('[data-cover] img, [data-look] img')
-    await expect(pieces).toHaveCount(5)
-    expect(await pieces.evaluateAll(nodes => nodes.every(node => {
-      const { left, right } = node.getBoundingClientRect()
-      return left >= -1 && right <= innerWidth + 1
-    }))).toBe(true)
+    await expect(page.locator('main article img')).toHaveCount(7)
+    await expect(page.locator('[data-cover] img, [data-look] img')).toHaveCount(5)
+    await checkMagazineImages(page)
   })
 
   test('du projet à la loupe puis au sommaire, sans ouvrir de réservation', async ({ page }) => {
     await page.goto(sommaire)
     const link = page.getByRole('link', { name: 'Feuilleter le magazine' })
-    await expect(link).toBeVisible()
-    await page.getByRole('radio', { name: 'Corset' }).tap()
-    await expect(link).toHaveCount(0)
+    await expect(link).toHaveAttribute('href', magazine)
+    await page.getByRole('radio', { name: 'Djellaba' }).tap()
+    await expect(link).toHaveAttribute('href', '/ateliers/prives/djellaba')
     await page.getByRole('radio', { name: 'Kimono' }).tap()
     await link.tap()
     await expect(page).toHaveURL(new RegExp(magazine + '$'))
@@ -125,4 +129,33 @@ test.describe('La veste kimono', () => {
       await expect(page.locator('#titre-projets')).toBeInViewport()
     } finally { await page.close() }
   })
+})
+
+test.describe('Magazines des ateliers privés', () => {
+  test.use({ hasTouch: true })
+
+  for (const [name, id] of [['Djellaba', 'djellaba']]) {
+    test(name + ' · du sommaire au modèle agrandi et retour', async ({ page }) => {
+      await page.goto(sommaire)
+      await page.getByRole('radio', { name, exact: true }).tap()
+      await page.getByRole('link', { name: 'Feuilleter le magazine' }).tap()
+      await expect(page).toHaveURL('/ateliers/prives/' + id)
+      await expect(page.locator('main h1')).toContainText(new RegExp(id, 'i'))
+      await expect(page.locator('main a[href*="reservation"], main form')).toHaveCount(0)
+      await checkMagazineImages(page)
+
+      const photo = page.locator('[data-look]').first()
+      const source = await photo.locator('img').evaluate(node => (node as HTMLImageElement).src)
+      await photo.getByRole('button').tap()
+      const viewer = page.getByRole('dialog')
+      await expect(viewer.locator('img')).toHaveJSProperty('src', source)
+      await expect(viewer.locator('img')).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('Escape')
+      await expect(viewer).not.toBeVisible()
+
+      await page.getByRole('link', { name: /Revoir les projets/ }).tap()
+      await expect(page).toHaveURL(sommaire)
+      await expect(page.locator('#titre-projets')).toBeInViewport()
+    })
+  }
 })

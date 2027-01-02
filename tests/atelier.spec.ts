@@ -196,7 +196,7 @@ test('les projets privés et l’anniversaire restent séparés du calendrier de
 test.describe('Ateliers privés', () => {
   test.use({ hasTouch: true })
 
-  test('quatre projets à découvrir dans le menu en croix, sans réservation ni envoi', async ({ page }) => {
+  test('trois projets à découvrir dans le menu en croix, sans réservation ni envoi', async ({ page }) => {
     const sent: string[] = []
     page.on('request', request => { if (request.method() === 'POST') sent.push(request.url()) })
     await page.goto('/ateliers#prive')
@@ -213,7 +213,8 @@ test.describe('Ateliers privés', () => {
     expect(await story.evaluate(node => node.getBoundingClientRect().bottom <=
       document.querySelector('main fieldset')!.getBoundingClientRect().top)).toBe(true)
     const items = group.getByRole('radio')
-    await expect(items).toHaveCount(4)
+    await expect(items).toHaveCount(3)
+    await expect(group).not.toContainText(/corset/i)
     await expect(group.getByText('À venir', { exact: true })).toHaveCount(6)
     const separators = await group.locator(':scope > div').evaluateAll(cells => cells.map(cell => {
       const tile = cell.querySelector('label') ?? cell
@@ -233,12 +234,15 @@ test.describe('Ateliers privés', () => {
     await expect(group.locator('#detail-training')).toBeVisible()
     await expect(group.locator('#detail-kimono')).not.toBeVisible()
     await expect(training).toHaveAccessibleDescription(/À venir/)
-    for (const [name, id] of [['Corset', 'corset'], ['Djellaba', 'djellaba'], ['Kimono', 'kimono']]) {
+    const magazine = group.getByRole('link', { name: 'Feuilleter le magazine' })
+    await expect(magazine).toHaveCount(0)
+    for (const [name, id] of [['Djellaba', 'djellaba'], ['Kimono', 'kimono']]) {
       const current = group.getByRole('radio', { name, exact: true })
       await current.tap()
       await expect(current).toBeChecked()
       await expect(group.locator('#detail-' + id)).toBeVisible()
       await expect(group.locator('p:visible')).toHaveCount(1)
+      await expect(magazine).toHaveAttribute('href', '/ateliers/prives/' + id)
     }
     await expect(page).toHaveURL(/\/ateliers\/prives$/)
     expect(sent).toEqual([])
@@ -260,7 +264,7 @@ test.describe('Ateliers privés', () => {
           const { left, right, top, height } = node.getBoundingClientRect()
           return { left, right, top, height, fits: node.scrollWidth <= node.clientWidth + 1 }
         }))
-        expect(boxes).toHaveLength(4)
+        expect(boxes).toHaveLength(3)
         expect(boxes[0].top).toBe(boxes[1].top)
         expect(boxes[0].right).toBeLessThanOrEqual(boxes[1].left + 1)
         expect(boxes[2].top).toBeGreaterThan(boxes[0].top)
@@ -269,8 +273,9 @@ test.describe('Ateliers privés', () => {
         expect(boxes.every(box => box.height >= 44 && box.fits && box.left >= bounds!.x &&
           box.right <= bounds!.x + bounds!.width && box.right <= width)).toBe(true)
       }
-      await page.getByRole('radio', { name: 'Corset', exact: true }).click()
-      await expect(page.locator('#detail-corset')).toBeVisible()
+      await page.getByRole('radio', { name: 'Djellaba', exact: true }).click()
+      await expect(page.locator('#detail-djellaba')).toBeVisible()
+      await expect(menu.getByRole('link', { name: 'Feuilleter le magazine' })).toHaveAttribute('href', '/ateliers/prives/djellaba')
     } finally { await page.close() }
   })
 })
