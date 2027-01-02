@@ -41,7 +41,7 @@ test('la confirmation donne accès au QR et distingue sur place, paiement reçu 
       expect(body).toMatch(detail)
       expect(body).toMatch(/QR code/i)
       expect(body).toContain('SC-C0FFEEBA')
-      expect(body).toContain('4100 Seraing')
+      expect(body).toContain('4101 Seraing')
       // Heure de Belgique en été, quelle que soit la zone du serveur.
       expect(body).toMatch(/15:15.*17:15/)
     }

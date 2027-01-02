@@ -114,7 +114,7 @@ test('les tarifs, le contact et les destinations du bento sont disponibles sans 
     const title = page.getByRole('heading', { level: 1 })
     await expect(title).toContainText(/ateliers créatifs près de Liège/i)
     const main = page.getByRole('main')
-    await expect(main.locator('#activites address')).toContainText('4100 Seraing')
+    await expect(main.locator('#activites address')).toContainText('4101 Seraing')
     const bento = main.locator('#activites')
     const catalogue = bento.locator('a#couture')
     await expect(catalogue.getByRole('heading', { level: 2 })).toHaveText('Nos ateliers')
@@ -322,7 +322,7 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   for (const path of ['/localisation', '/mentions-legales', '/rgpd']) {
     await page.goto(path)
     await expect(page.locator('main')).toContainText('Rue Sous les Vignes 8, boîte 1')
-    await expect(page.locator('main')).toContainText('4100 Seraing')
+    await expect(page.locator('main')).toContainText('4101 Seraing')
     await expect(page.locator('body')).not.toContainText('Bois de Mont')
   }
   await page.goto('/mentions-legales')
@@ -446,11 +446,12 @@ test('les pages dédiées ont leurs métadonnées et une localisation structuré
     expect(new URL(organization.logo).origin).toBe(site.origin)
     expect(organization.name).toBe('StudioCreatif360 ASBL')
     expect(organization.address.streetAddress).toBe('Rue Sous les Vignes 8, boîte 1')
-    expect(organization.address.postalCode).toBe('4100')
+    expect(organization.address.postalCode).toBe('4101')
+    expect(organization.address.addressLocality).toBe('Seraing')
   }
   await page.goto('/localisation')
   const maps = new URL((await page.getByRole('link', { name: 'Préparer mon itinéraire dans Google Maps' }).getAttribute('href'))!)
   expect(maps.hostname).toBe('www.google.com')
-  expect(maps.searchParams.get('destination')).toBe('Rue Sous les Vignes 8, 4100 Seraing, Belgique')
+  expect(maps.searchParams.get('destination')).toBe('Rue Sous les Vignes 8, 4101 Seraing, Belgique')
   expect(pageErrors).toEqual([])
 })

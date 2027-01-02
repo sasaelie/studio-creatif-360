@@ -87,7 +87,7 @@ test('le plan est facultatif sur l’accueil et la page de localisation', async 
     await expect.poll(() => maps.length).toBe(index + 1)
     const params = new URL(maps[index]).searchParams
     expect(params.get('output')).toBe('embed')
-    expect(params.get('q')).toBe('Rue Sous les Vignes 8, 4100 Seraing, Belgique')
+    expect(params.get('q')).toBe('Rue Sous les Vignes 8, 4101 Seraing, Belgique')
     await main.getByRole('button', { name: 'Fermer le plan' }).click()
     await expect(main.locator('iframe')).toHaveCount(0)
     await expect(link).toBeVisible()

@@ -474,7 +474,7 @@ sépare le menu du lien retour. Le nom du studio reste lisible sur petit écran 
 le menu peut passer sur une deuxième ligne lorsque le texte est agrandi.
 
 `data/site.ts` centralise l’adresse confirmée par l’association : Rue Sous les
-Vignes 8, boîte 1, 4100 Seraing, Belgique. `data/about.ts` contient la mission et
+Vignes 8, boîte 1, 4101 Seraing, Belgique. `data/about.ts` contient la mission et
 la présentation de l’équipe. `data/faq.ts` reprend les réponses fréquentes.
 Les métadonnées, les URL canoniques, le sitemap et les données structurées de
 l’association relient ces pages. Aucun classement dans Google n’est garanti.

@@ -1,11 +1,14 @@
+const postalCode = '4101'
+const city = 'Seraing'
+
 export const site = {
   name: 'StudioCreatif360',
   legalName: 'StudioCreatif360 ASBL',
   origin: 'https://www.studiocreatif360.be',
   email: 'contact@studiocreatif360.be',
-  address: ['Rue Sous les Vignes 8, boîte 1', '4100 Seraing', 'Belgique'],
-  postalCode: '4100',
-  city: 'Seraing',
+  address: ['Rue Sous les Vignes 8, boîte 1', `${postalCode} ${city}`, 'Belgique'],
+  postalCode,
+  city,
   countryCode: 'BE',
   groupCapacity: 5,
   beginnerTitle: 'Atelier de couture pour débutants',
