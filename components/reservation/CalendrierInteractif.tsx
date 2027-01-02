@@ -1,6 +1,18 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import styles from './Seances.module.css'
+
+// Une ouverture directe doit livrer les dates en HTML, même sans JavaScript.
+// Figer le choix initial pour qu’une action serveur (elle aussi par fetch)
+// ne remonte pas le formulaire au moment où le participant reçoit son reçu.
+export function ChargementPlanning({ navigation, children }: { navigation: boolean; children: ReactNode }) {
+  const [progressive] = useState(navigation)
+  if (!progressive) return <>{children}</>
+  return <Suspense fallback={<div className={styles.empty}>
+    <p className={styles.loading} role="status">Chargement des ateliers…</p>
+  </div>}>{children}</Suspense>
+}
 
 // Le HTML peut s’afficher avant les gestionnaires du calendrier sur une connexion lente.
 export default function CalendrierInteractif({ children }: { children: ReactNode }) {

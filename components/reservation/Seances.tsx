@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { headers } from 'next/headers'
 import { bookingMember } from '@/lib/member-session'
 import { randomUUID } from 'node:crypto'
@@ -14,21 +13,17 @@ import FicheCours from './FicheCours'
 import Inscription from './Inscription'
 import Planning from './Planning'
 import DemoAteliers from './DemoAteliers'
-import CalendrierInteractif from './CalendrierInteractif'
+import CalendrierInteractif, { ChargementPlanning } from './CalendrierInteractif'
 import styles from './Seances.module.css'
 import buttons from '../ui/ActionLink.module.css'
 
 type ScheduleProps = { compact?: boolean; organiser?: boolean; paymentExample?: boolean }
 
 export default async function Seances(props: ScheduleProps) {
-  // En accès direct, les dates doivent être lisibles dans le HTML sans JavaScript.
-  // Garder le même arbre après une action serveur pour que la mise à jour des
-  // places ne démonte pas le reçu du participant ou sa demande de paiement.
-  const direct = (await headers()).get('sec-fetch-dest') !== 'empty'
-  const loading = <div className={styles.empty}>
-    <p className={styles.loading} role="status">Chargement des ateliers…</p>
-  </div>
-  return <Suspense fallback={loading}>{direct ? await Schedule(props) : <Schedule {...props} />}</Suspense>
+  const navigation = (await headers()).get('sec-fetch-dest') === 'empty'
+  return <ChargementPlanning navigation={navigation}>
+    <Schedule {...props} />
+  </ChargementPlanning>
 }
 
 async function Schedule({ compact = false, organiser = false, paymentExample = false }: ScheduleProps) {
