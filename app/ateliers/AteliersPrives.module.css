@@ -16,12 +16,12 @@
 }
 
 /* Le titre reste lisible dès le premier affichage, y compris au retour d’un magazine. */
+.heading { margin-bottom: 70px; }
 .collection h1:global(#titre-projets) {
   animation: none;
   text-align: center;
   font-size: 3.1rem;
   line-height: 1.01;
-  margin-bottom: 70px;
 }
 
 .project {
@@ -68,6 +68,8 @@
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .piece {
+    --x: var(--inclinaison-x, 0);
+    --y: var(--inclinaison-y, 0);
     --sens: 1;
     --profondeur: 42px;
     --course: 7%;
@@ -75,15 +77,19 @@
   }
   .project:nth-of-type(even) .piece { --sens: -1; }
   /* Les deux djellabas passent à des distances différentes du papier. */
-  .piece img + img { --sens: -1; --profondeur: 16px; --course: -3%; }
+  .piece img + img { --sens: -1; --profondeur: 16px; --course: -3%; --attraction: .62; }
   .piece img {
     --angle: calc(var(--sens) * var(--position));
+    --dx: calc(var(--x) * var(--attraction, 1));
+    --dy: calc(var(--y) * var(--attraction, 1));
     transform:
-      translate3d(0, calc(var(--position) * var(--course)), calc(var(--proximite) * var(--profondeur) - 10px))
-      rotateX(calc(var(--position) * -6deg)) rotateY(calc(var(--angle) * 13deg)) rotateZ(calc(var(--angle) * 2deg));
+      translate3d(calc(var(--dx) * 4.5%), calc(var(--position) * var(--course) + var(--dy) * 2.4%), calc(var(--proximite) * var(--profondeur) - 10px))
+      rotateX(calc(var(--position) * -6deg - var(--dy) * 5deg))
+      rotateY(calc(var(--angle) * 13deg + var(--dx) * 8deg))
+      rotateZ(calc(var(--angle) * 2deg + var(--dx) * 1.8deg));
     filter: drop-shadow(
-      calc(2px + var(--proximite, .5) * 6px)
-      calc(5px + var(--proximite, .5) * 12px)
+      calc(2px + var(--proximite, .5) * 6px - var(--dx) * 13px)
+      calc(5px + var(--proximite, .5) * 12px - var(--dy) * 9px)
       calc(5px + var(--proximite, .5) * 8px) #43232f29);
     transition: translate .28s ease-out;
   }
@@ -102,10 +108,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 9%;
   }
+  .heading { margin: 4.7vw 0 0; }
   .collection h1:global(#titre-projets) {
     font-size: clamp(2.5rem, 5vw, 5.4rem);
     text-align: left;
-    margin: 4.7vw 0 0;
   }
   .piece { aspect-ratio: .93; max-height: none; }
   .project:nth-of-type(even) { margin-top: 3%; }
@@ -116,9 +122,9 @@
 
 @media (max-width: 610px) {
   .collection { width: 88%; margin-top: 28px; --gap: clamp(60px, 17vw, 98px); }
+  .heading { margin-bottom: clamp(48px, 14vw, 76px); }
   .collection h1:global(#titre-projets) {
     font-size: clamp(2.1rem, 9.3vw, 3.1rem);
-    margin-bottom: clamp(48px, 14vw, 76px);
   }
   .project { grid-template-columns: 40% 56%; column-gap: 4%; }
   .project:nth-of-type(even) { grid-template-columns: 50% 46%; }

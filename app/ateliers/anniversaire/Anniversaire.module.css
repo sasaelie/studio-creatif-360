@@ -10,27 +10,114 @@
   letter-spacing: -.05em;
   text-wrap: balance;
 }
+.carte {
+  max-width: 62rem;
+  margin: auto;
+  --x: var(--inclinaison-x, 0);
+  --y: var(--inclinaison-y, 0);
+  --lumiere: calc(var(--x) * .78 + var(--y) * .24 + var(--reflet-page, 0) * 1.15);
+}
 .invitation {
   position: relative;
+  isolation: isolate;
   display: grid;
   align-items: center;
   gap: 1rem 2%;
-  margin: auto;
-  max-width: 62rem;
   padding: clamp(2rem, 5vw, 4rem) clamp(1.4rem, 5vw, 3.8rem);
   border-radius: 1.7rem clamp(3.2rem, 9vw, 6rem);
-  background: repeating-linear-gradient(3deg, #60476b05 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(93deg, #60476b04 0 1px, transparent 1px 4px),
-    linear-gradient(140deg, #ebe7fb, #f8f2f8);
   text-align: center;
 }
-.invitation::before {
-  content: '';
+/* Le vernis et le dessin avancent sur deux plans. La typographie reste au premier plan. */
+.papier {
   position: absolute;
-  inset: .48rem;
-  border: var(--seam);
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
   border-radius: inherit;
   pointer-events: none;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(3deg, #60476b06 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(93deg, #60476b05 0 1px, transparent 1px 4px),
+    linear-gradient(140deg, #e6e2fc, #f8f2f8);
+  box-shadow: inset 0 1px 1px white, 0 12px 30px -14px #70578146;
+}
+.papier::before, .papier::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  z-index: 1;
+}
+.papier::before {
+  inset: 0;
+  padding: 2px;
+  background: linear-gradient(118deg, #bba5dc, white 17%, #9eddd9, white, #e9a7cd, #fff7cc, white, #bbabed, #eab9cc);
+  background-size: 210% 100%;
+  background-position: calc(50% - var(--lumiere) * 46%) 0;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.papier::after {
+  inset: .51rem;
+  border: var(--seam);
+}
+.prisme {
+  position: absolute;
+  inset: -32% -54%;
+  background:
+    radial-gradient(ellipse 32% 42% at 51% 47%, #fffdfdbd, transparent),
+    linear-gradient(117deg, transparent 22%, #a88ce735 30%, #91d6f550 34%, #b4fbe854 38%,
+    #fff3bb7a 42%, #ffbadd6e 46%, #ffffffed 49.5%, #ffffff42 51%, #c3b4ff73 54%,
+    #8adcf55e 58%, #adffe45e 61%, #fff4bf54 65%, #f9bbe34d 70%, transparent 77%);
+  transform: translateX(-6%);
+}
+.prisme::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(117deg, transparent 0 2px, #fff9 3px, transparent 3.6px 6px);
+  mix-blend-mode: soft-light;
+}
+.paillettes {
+  position: absolute;
+  inset: 0;
+  background: url('./paillettes.svg');
+  mask-image: linear-gradient(116deg, #0002 24%, #000 40%, #0005 46%, #000 52%, #0001 68%, #000c 73%, #0003 81%);
+  mask-size: 200% 100%;
+  mask-position: calc(50% - var(--lumiere) * 48%) 0;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .papier {
+    transform: perspective(1250px) translate3d(calc(var(--x) * 4px), calc(var(--y) * 3px), 0)
+      rotateY(calc(var(--x) * 3.6deg)) rotateX(calc(var(--y) * -2.5deg));
+    box-shadow: inset 0 1px 1px white,
+      calc(var(--x) * -10px) calc(12px - var(--y) * 8px) 30px -14px #70578152;
+  }
+  .prisme {
+    transform: translate3d(calc(-5% + var(--lumiere) * 21%), calc(var(--y) * 8%), 0) rotate(calc(var(--y) * -7deg));
+  }
+  .drawing {
+    transform: perspective(950px) translate3d(calc(var(--x) * 9px), calc(var(--y) * 5px), 0)
+      rotateY(calc(var(--x) * 5deg)) rotateX(calc(var(--y) * -3deg));
+  }
+  .drawing svg {
+    filter: drop-shadow(calc(var(--x) * -8px) calc(6px - var(--y) * 4px) 5px #64406833);
+  }
+  .drawing::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(117deg, transparent 43%, #ffe3f62b, #fffcfc70 49%, #c9fcff39 50%, transparent 54%);
+    background-size: 280% 100%;
+    background-position: calc(70% - var(--lumiere) * 52%) 0;
+    mask-image: radial-gradient(ellipse 49% 46%, #000 34%, transparent 100%);
+    mix-blend-mode: screen;
+  }
+}
+@media (forced-colors: active) {
+  .papier { display: none; }
+  .invitation { outline: 1px solid CanvasText; }
 }
 .title p {
   color: #863953;

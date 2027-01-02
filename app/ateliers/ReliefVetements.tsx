@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
+import { mouvementsAutorises } from '@/components/motion/suivreInclinaison'
 import styles from './AteliersPrives.module.css'
 
 // Mesurer les cadres fixes, déplacer uniquement les tissus. Les liens ne bougent pas.
@@ -47,7 +48,7 @@ export default function ReliefVetements({ children }: { children: ReactNode }) {
   useEffect(() => {
     const collection = ref.current
     if (!collection) return
-    const media = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)')
+    const media = matchMedia(mouvementsAutorises)
     let stop: (() => void) | undefined
     const sync = () => {
       stop?.()
@@ -61,5 +62,5 @@ export default function ReliefVetements({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  return <section ref={ref} className={styles.collection} aria-labelledby="titre-projets">{children}</section>
+  return <section ref={ref} className={styles.collection} aria-labelledby="titre-projets" data-relief="planche">{children}</section>
 }

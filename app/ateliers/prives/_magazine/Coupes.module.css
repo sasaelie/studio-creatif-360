@@ -20,7 +20,19 @@
   padding: 8% 5% max(10%, 3rem);
   background: #f2e0d4;
 }
-.frame img { filter: drop-shadow(.2rem .55rem .5rem #44211b29); }
+.garment img {
+  filter: drop-shadow(calc(.2rem - var(--recul-x, 0px)) calc(.55rem - var(--recul-y, 0px)) .5rem #44211b29);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .garment {
+    --x: var(--inclinaison-x, 0);
+    --y: var(--inclinaison-y, 0);
+    --recul-x: calc(var(--x) * .7rem);
+    --recul-y: calc(var(--y) * .55rem);
+    transform: perspective(68rem) translate(calc(var(--x) * 2.5%), calc(var(--y) * 1.5%))
+      rotateY(calc(var(--x) * 5deg)) rotateX(calc(var(--y) * -3deg));
+  }
+}
 .frame button {
   position: absolute;
   inset: 0;

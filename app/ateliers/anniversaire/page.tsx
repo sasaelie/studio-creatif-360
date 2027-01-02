@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Mail, MessageCircle } from 'lucide-react'
+import Inclinaison from '@/components/motion/Inclinaison'
 import { getEmailHref, getWorkshopContact, site } from '@/data/site'
 import { getPublicContact } from '@/lib/contact-store'
 import { pageMetadata } from '@/lib/page-metadata'
@@ -21,7 +22,7 @@ async function DemandeAnniversaire() {
     : `${getEmailHref(contact.email, 'Anniversaire à l’atelier de couture')}&body=${message}`
   const Icon = contact.whatsapp ? MessageCircle : Mail
   return <section className={styles.contact}>
-    <h2>Une date en tête ?</h2>
+    <h2>Une date en tête&nbsp;?</h2>
     <p>Indiquez-nous la date souhaitée et le nombre de participants. Nous conviendrons ensemble de la date et du tarif avant de confirmer le cours.</p>
     <a className={styles.request} href={href}>
       <Icon aria-hidden="true" size={19} />
@@ -32,13 +33,20 @@ async function DemandeAnniversaire() {
 
 export default function Anniversaire() {
   return <article className={styles.page}>
-    <header className={styles.invitation}>
-      <div className={styles.title}>
-        <p>Cours de couture privé</p>
-        <h1>Un anniversaire <em>entre amis</em></h1>
+    <header className={styles.carte} data-relief="carte">
+      <div className={styles.invitation}>
+        <div className={styles.papier} aria-hidden="true">
+          <span className={styles.prisme} data-reflet="" />
+          <span className={styles.paillettes} />
+        </div>
+        <div className={styles.title}>
+          <p>Cours de couture privé</p>
+          <h1>Un anniversaire <em>entre amis</em></h1>
+        </div>
+        <div className={styles.drawing}><GateauCouture /></div>
+        <p className={styles.intro}>Envie de fêter votre anniversaire à l’atelier ou d’offrir ce cours en cadeau&nbsp;? Les <strong>{site.groupCapacity} places</strong> sont réservées à votre groupe, personne fêtée comprise.</p>
       </div>
-      <div className={styles.drawing}><GateauCouture /></div>
-      <p className={styles.intro}>Envie de fêter votre anniversaire à l’atelier ou d’offrir ce cours en cadeau ? Les <strong>{site.groupCapacity} places</strong> sont réservées à votre groupe, personne fêtée comprise.</p>
+      <Inclinaison reflet />
     </header>
 
     <div className={styles.moments}>

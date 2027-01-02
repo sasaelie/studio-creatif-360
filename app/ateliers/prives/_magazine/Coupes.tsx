@@ -27,7 +27,9 @@ export default function Coupes({ coupes, titre, debut }: { coupes: Coupe[]; titr
       {coupes.slice(debut).map(({ titre, src, alt, width, height }, i) =>
         <figure key={src} data-look="">
           <div className={styles.frame}>
-            <Image src={src} alt={alt} unoptimized width={width} height={height} />
+            <div className={styles.garment}>
+              <Image src={src} alt={alt} unoptimized width={width} height={height} />
+            </div>
             {ready && <button type="button" aria-label={'Agrandir · ' + titre} aria-haspopup="dialog"
               onClick={event => {
                 event.currentTarget.focus({ preventScroll: true })

@@ -33,5 +33,5 @@ export default function Magazine({ children, theme }: { children: ReactNode; the
     }
   }, [])
 
-  return <article className={styles.edition} data-scene-text="" data-theme={theme} ref={ref}>{children}</article>
+  return <article className={styles.edition} data-scene-text="" data-relief="magazine" data-theme={theme} ref={ref}>{children}</article>
 }

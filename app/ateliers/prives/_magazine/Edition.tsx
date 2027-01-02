@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import Inclinaison from '@/components/motion/Inclinaison'
 import Coupes from './Coupes'
 import Magazine from './Magazine'
 import styles from './Magazine.module.css'
@@ -40,6 +41,7 @@ function Couverture({ numero, titre, accroche, photo }: Pick<Numero, 'numero' | 
     <div className={styles.light} data-light="" aria-hidden="true" />
     <div className={styles.issue}>
       <span>Ateliers privés</span>
+      <Inclinaison cibles="[data-cover], [data-volume], [data-look]" compact />
       <span>N° {numero}</span>
     </div>
     <div className={styles.masthead} data-type="">

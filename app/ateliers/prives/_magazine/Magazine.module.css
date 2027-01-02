@@ -12,12 +12,22 @@
   --encre: #682034;
   --serif: var(--font-fraunces), Georgia, serif;
   --margin: clamp(1.25rem, 6vw, 8rem);
-  --relief: drop-shadow(0 .3rem .3rem #57272917) drop-shadow(.55rem 1.3rem 1rem #57272935);
+  --contact: drop-shadow(0 .3rem .3rem #57272917);
+  --ombre-x: .55rem;
+  --ombre-y: 1.3rem;
+  --diffusion: 1rem #57272935;
   background: var(--paper);
   color: var(--encre);
   overflow: clip;
 }
-.edition img { width: 100%; height: auto; object-fit: contain; }
+.edition img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  --relief: var(--contact) drop-shadow(
+    calc(var(--ombre-x) - var(--recul-x, 0px))
+    calc(var(--ombre-y) - var(--recul-y, 0px)) var(--diffusion));
+}
 .edition a {
   display: inline-flex;
   min-height: 2.85rem;
@@ -93,7 +103,8 @@
 .model img {
   height: 100%;
   filter: drop-shadow(0 .3rem .3rem #32172614) drop-shadow(
-    calc(.6rem + var(--envol) * 1.2rem) calc(1.3rem + var(--envol) * 1.5rem)
+    calc(.6rem + var(--envol) * 1.2rem - var(--recul-x, 0px))
+    calc(1.3rem + var(--envol) * 1.5rem - var(--recul-y, 0px))
     calc(1rem + var(--envol) * .8rem) color-mix(in srgb, var(--encre) 20%, transparent));
 }
 .coverLine {
@@ -262,6 +273,22 @@
   .model { inset: 0 24% 4svh; }
   .coverLine p { font-size: min(6vw, 12svh); }
 }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* Le défilement anime le cadre de couverture et la photo de dos.
+     L'inclinaison agit sur un plan distinct pour conserver les deux mouvements. */
+  .model img, .back {
+    --x: var(--inclinaison-x, 0);
+    --y: var(--inclinaison-y, 0);
+    --recul-x: calc(var(--x) * 1.15rem);
+    --recul-y: calc(var(--y) * .8rem);
+    transform: perspective(95rem)
+      translate(calc(var(--x) * var(--course)), calc(var(--y) * 1.5%))
+      rotateY(calc(var(--x) * 6deg)) rotateX(calc(var(--y) * -3deg));
+  }
+  /* Les manches se rapprochent déjà des bords quand la couverture défile. */
+  .model img { --course: min(1.125rem, calc(2.4% - 2% * var(--envol))); }
+  .back { --course: min(1.125rem, 3%); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .loupe img { transition: transform .72s var(--studio-ease); }
   .zoom::after { transition: transform .38s; }
@@ -276,7 +303,10 @@
 .edition[data-theme="djellaba"] {
   --encre: #23375b;
   --paper: #fffcf8;
-  --relief: drop-shadow(0 .3rem .3rem #19275316) drop-shadow(.75rem 1.5rem 1.25rem #21385f38);
+  --contact: drop-shadow(0 .3rem .3rem #19275316);
+  --ombre-x: .75rem;
+  --ombre-y: 1.5rem;
+  --diffusion: 1.25rem #21385f38;
 }
 .edition[data-theme="djellaba"] .cover {
   background: linear-gradient(138deg, #fcf8f4, #e0edf2 50%, #b2c9dd);
@@ -293,7 +323,10 @@
 .edition[data-theme="training"] {
   --encre: #422d55;
   --paper: #fffcf6;
-  --relief: drop-shadow(0 .3rem .28rem #37244e18) drop-shadow(.75rem 1.4rem 1.15rem #4c326f3b);
+  --contact: drop-shadow(0 .3rem .28rem #37244e18);
+  --ombre-x: .75rem;
+  --ombre-y: 1.4rem;
+  --diffusion: 1.15rem #4c326f3b;
 }
 .edition[data-theme="training"] .cover {
   background: linear-gradient(140deg, #fffdf6, #f8eedf 52%, #d2c4dc);
