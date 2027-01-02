@@ -1,0 +1,10 @@
+.heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .1rem .5rem;
+}
+.heading small { color: #685969; font-variant-numeric: tabular-nums; }
+.text { scroll-margin-block: calc(var(--site-header-height, 4.5rem) + 2rem); }
+.text::placeholder { color: #72646d; opacity: 1; }

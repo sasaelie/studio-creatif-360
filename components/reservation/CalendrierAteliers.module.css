@@ -218,8 +218,11 @@
   .legend { column-gap: .7rem; }
   .day { min-height: 3.95rem; padding-block: .25rem; }
 }
+@container planning (min-width: 16.5rem) and (width < 43.5rem) {
+  .activity:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 @container planning (min-width: 16.5rem) and (max-width: 29rem) {
-  .activities { grid-template-columns: repeat(auto-fit, minmax(7.8rem, 1fr)); gap: .55rem; }
+  .activities { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
   .activity { padding: .7rem; }
   .activity .flower { width: 1.65rem; right: .3rem; top: .5rem; }
   .activity::after { top: .78rem; right: .6rem; }

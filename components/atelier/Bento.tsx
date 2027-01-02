@@ -22,9 +22,9 @@ export default function Bento() {
         <div className={styles.offre}>
           <div>
             <h2>Nos ateliers</h2>
-            <p>Couture et arts créatifs</p>
+            <p>Couture pour débutants</p>
           </div>
-          <dl id="tarifs" aria-label="Cours de couture, tarifs par séance">
+          <dl id="tarifs" aria-label="Couture pour débutants, tarifs par séance">
             <div>
               <dt><span className="sr-only">Groupe </span>Enfants</dt>
               <dd>{site.workshopHours.child} h</dd>

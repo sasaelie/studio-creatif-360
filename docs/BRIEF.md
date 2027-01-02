@@ -4,7 +4,7 @@
 
 ## À qui s’adresse l’accueil
 
-Un parent ou un adulte débutant doit pouvoir identifier les cours de couture à Seraing, près de Liège, comparer les prix et poser une question avant de choisir une séance. Chaque groupe accueille cinq personnes au maximum. Le prix par séance est de 20 € pour les enfants et de 30 € pour les adultes. [Les données du studio](../data/site.ts) font foi pour l’affichage.
+Un parent ou un adulte débutant doit pouvoir identifier les cours de couture à Seraing, près de Liège, comparer les prix et poser une question avant de choisir une séance. Chaque groupe accueille cinq personnes au maximum. Seuls les cours pour débutants sont annoncés à 20 € pour les enfants et 30 € pour les adultes. Au premier cours, tout le matériel est fourni, machine comprise. Les autres ateliers affichent le tarif saisi par l’organisateur. [Les données du studio](../data/site.ts) font foi pour l’affichage.
 
 ## Choix confirmés
 

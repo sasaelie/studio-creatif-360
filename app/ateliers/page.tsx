@@ -45,7 +45,7 @@ export default async function WorkshopsPage() {
           <div className={styles.presentation}>
             <h2 id="titre-couture">Cours de couture</h2>
             <p>Vos premiers points à la machine, dans un groupe pour enfants ou pour adultes.</p>
-            <span className={styles.price} id="prix-couture">Dès {firstPrice} € la séance</span>
+            <span className={styles.price} id="prix-couture">Débutants · dès {firstPrice} € la séance</span>
           </div>
           <Machine />
           <div className={styles.choices}>

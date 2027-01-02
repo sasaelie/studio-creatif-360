@@ -1,4 +1,5 @@
 import 'server-only'
+import { validCourseDetails } from './course-details'
 import { studioClient, studioConfigured } from './studio-supabase'
 import { studioScope } from './studio-scope'
 import { isPayment, type Workshop } from './workshop-types'
@@ -6,7 +7,7 @@ import { isPayment, type Workshop } from './workshop-types'
 export const isWorkshopId = (id: string) => /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
 
 function isWorkshop(row: Partial<Workshop> | null): row is Workshop {
-  if (!row || typeof row.id !== 'string' || !isWorkshopId(row.id) || typeof row.title !== 'string' || !row.title.trim()) return false
+  if (!row || !validCourseDetails(row) || typeof row.id !== 'string' || !isWorkshopId(row.id) || typeof row.title !== 'string' || !row.title.trim()) return false
   if (row.audience !== 'enfants' && row.audience !== 'adultes') return false
   if (row.payments !== undefined && (!Array.isArray(row.payments) || !row.payments.length || !row.payments.every(isPayment))) return false
   const { minutes, capacity, price_cents: price, remaining } = row

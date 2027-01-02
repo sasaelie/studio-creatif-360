@@ -1,4 +1,5 @@
 import 'server-only'
+import { validCourseDetails } from './course-details'
 import { redirect } from 'next/navigation'
 import { getAdminToken } from './admin-session'
 import { studioScope } from './studio-scope'
@@ -20,8 +21,8 @@ export async function workshopAdmin() {
 }
 
 type AdminClient = Awaited<ReturnType<typeof workshopAdmin>>
-type WorkshopRpc = 'studio_admin_proofs' | 'studio_admin_workshops' | 'studio_create_workshop' | 'studio_create_series' | 'studio_manage_workshop' | 'studio_mark_paid'
-  | 'studio_create_schedule' | 'studio_admin_ticket' | 'studio_admin_confirmation' | 'studio_series_summary' | 'studio_delete_series' | 'studio_manage_series'
+type WorkshopRpc = 'studio_admin_proofs' | 'studio_admin_workshops' | 'studio_create_course' | 'studio_manage_workshop' | 'studio_mark_paid'
+  | 'studio_admin_ticket' | 'studio_admin_confirmation' | 'studio_series_summary' | 'studio_delete_series' | 'studio_manage_series'
 
 export function isSeriesSummary(data: unknown): data is SeriesSummary {
   const summary = data as Partial<SeriesSummary> | null
@@ -45,7 +46,7 @@ export async function workshopRpc(client: AdminClient, name: WorkshopRpc, params
 }
 
 function isWorkshop(row: AdminWorkshop): boolean {
-  return Boolean(row && typeof row.id === 'string' && typeof row.title === 'string' &&
+  return Boolean(row && validCourseDetails(row) && typeof row.id === 'string' && typeof row.title === 'string' &&
     (row.audience === 'enfants' || row.audience === 'adultes') && typeof row.closed === 'boolean' &&
     (row.series_id === undefined || typeof row.series_id === 'string') &&
     (row.draft === undefined || typeof row.draft === 'boolean') &&

@@ -118,6 +118,7 @@ test('les tarifs, le contact et les destinations du bento sont disponibles sans 
     const bento = main.locator('#activites')
     const catalogue = bento.locator('a#couture')
     await expect(catalogue.getByRole('heading', { level: 2 })).toHaveText('Nos ateliers')
+    await expect(catalogue.getByText('Couture pour débutants')).toBeVisible()
     await expect(catalogue).toContainText('5 places par groupe')
     await expect(catalogue.locator('dl#tarifs > div')).toHaveText([
       /Groupe enfants\s*2\s*h\s*20\s*€/i,
@@ -306,7 +307,14 @@ test('les informations confirmées sont cohérentes entre les horaires, la FAQ e
   await page.goto('/')
   await checkStudioSchedule(page)
   await page.getByText('Combien coûte un cours de couture ?', { exact: true }).click()
-  await expect(page.locator('#questions details[open]')).toContainText('Consultez les séances disponibles pour choisir une date.')
+  const prices = page.locator('#questions details[open] p')
+  await expect(prices).toContainText('La séance pour débutants coûte 20 € pour les enfants (2 h) et 30 € pour les adultes (3 h).')
+  await expect(prices).toContainText('Pour les autres cours, le tarif figure sur la fiche de chaque atelier.')
+  await page.getByText('Que faut-il apporter au premier cours de couture ?', { exact: true }).click()
+  const equipment = page.locator('#questions details[open] p').filter({ hasText: 'rien à apporter' })
+  await expect(equipment).toContainText('tout le matériel à votre disposition, y compris une machine à coudre')
+  await page.goto('/blog/materiel')
+  await expect(page.locator('main')).toContainText('Pour ton premier cours au Studio, tu n’as rien à apporter.')
   await page.goto('/notre-mission')
   await expect(page.getByRole('heading', { name: 'Qui anime les cours de couture ?', exact: true })).toBeVisible()
   await expect(page.locator('main')).toContainText('trois générations')

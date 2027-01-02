@@ -15,7 +15,7 @@ export default async function Hero() {
         Apprenez à votre rythme, par groupes de {site.groupCapacity} personnes maximum.
       </p>
       <div className={styles.details}>
-        <p className={styles.label} id="tarifs">Tarifs par séance</p>
+        <p className={styles.label} id="tarifs">Débutants · tarifs par séance</p>
         <dl aria-labelledby="tarifs" className={styles.fees}>
           <div>
             <dt>Enfants</dt>

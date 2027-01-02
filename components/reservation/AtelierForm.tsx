@@ -5,6 +5,7 @@ import { site } from '@/data/site'
 import { paymentLabels, type Payment, type Workshop } from '@/lib/workshop-types'
 import type { AdminWorkshop } from '@/lib/organiser'
 import { readSchedule, type DateLimits } from '@/lib/series'
+import ChampsFicheCours from './ChampsFicheCours'
 import Horaires from './Horaires'
 import admin from '@/app/admin/Admin.module.css'
 import styles from '@/app/admin/seances/Seances.module.css'
@@ -31,13 +32,14 @@ export default function AtelierForm({ initial, dates, date, sessions, available,
   const [invalid, setInvalid] = useState('')
   const [weekly, setWeekly] = useState(false)
   // Un conflit renvoyé par le serveur ne doit pas réinitialiser les champs.
-  const [title, setTitle] = useState('Atelier de couture')
+  const [title, setTitle] = useState<string>(site.beginnerTitle)
   const [capacity, setCapacity] = useState(String(site.groupCapacity))
   const [price, setPrice] = useState<string>()
   const [weeks, setWeeks] = useState('4')
   const [, publish, pending] = useActionState(async (_: void, data: FormData) => action(data), undefined)
   const [modes, setModes] = useState<Payment[]>(['sur_place'])
   const rate = audience === 'adultes' ? 'adult' : 'child'
+  const suggestBeginnerPrice = price === undefined && title.trim() === site.beginnerTitle
 
   function checkSchedule(event: FormEvent<HTMLFormElement>) {
     const field = event.currentTarget.querySelector<HTMLElement>('[aria-invalid=true]')
@@ -59,11 +61,12 @@ export default function AtelierForm({ initial, dates, date, sessions, available,
         <label htmlFor="title">Intitulé du cours</label>
         <input id="title" name="title" required minLength={3} maxLength={100} value={title} onChange={event => setTitle(event.target.value)} />
       </div>
+      <ChampsFicheCours />
       <fieldset>
         <legend>Pour quel groupe ?</legend>
         <div className={styles.choice}>
           {(['enfants','adultes'] as const).map(group => <button key={group} type="button" aria-pressed={group === audience}
-            onClick={() => { if (group !== audience) { setAudience(group); setPrice(undefined) } }}>{group === 'adultes' ? 'Adultes' : 'Enfants'}</button>)}
+            onClick={() => setAudience(group)}>{group === 'adultes' ? 'Adultes' : 'Enfants'}</button>)}
         </div>
         <input type="hidden" name="audience" value={audience} />
       </fieldset>
@@ -75,17 +78,21 @@ export default function AtelierForm({ initial, dates, date, sessions, available,
           <input name="weeks" id="weeks" type="number" value={weeks} onChange={event => setWeeks(event.target.value)} min={2} max={52} required />
         </div> : <input name="weeks" type="hidden" value="1" />}
       </Horaires>
-      <div className={styles.fields}>
-        <div className={admin.field}>
-          <label htmlFor="capacity">Places</label>
-          <input id="capacity" name="capacity" type="number" inputMode="numeric" min={1} max={site.groupCapacity} value={capacity}
-            onChange={event => setCapacity(event.target.value)} required />
+      <div className={admin.field}>
+        <div className={styles.fields}>
+          <div className={admin.field}>
+            <label htmlFor="capacity">Places</label>
+            <input id="capacity" name="capacity" type="number" inputMode="numeric" min={1} max={site.groupCapacity} value={capacity}
+              onChange={event => setCapacity(event.target.value)} required />
+          </div>
+          <div className={admin.field}>
+            <label htmlFor="price">Prix par place (€)</label>
+            <input id="price" name="price" type="text" inputMode="decimal" maxLength={6} pattern="[0-9]{1,3}([,.][0-9]{1,2})?"
+              aria-describedby={suggestBeginnerPrice ? 'tarif-debutant' : undefined}
+              value={suggestBeginnerPrice ? site.workshopFee[rate] : price ?? ''} onChange={event => setPrice(event.target.value)} required />
+          </div>
         </div>
-        <div className={admin.field}>
-          <label htmlFor="price">Prix par place (€)</label>
-          <input id="price" name="price" type="text" inputMode="decimal" maxLength={6} pattern="[0-9]{1,3}([,.][0-9]{1,2})?"
-            value={price ?? String(site.workshopFee[rate])} onChange={event => setPrice(event.target.value)} required />
-        </div>
+        {suggestBeginnerPrice && <p id="tarif-debutant">Tarif débutant proposé. Vous pouvez le modifier.</p>}
       </div>
       <fieldset>
         <legend>Règlements acceptés</legend>

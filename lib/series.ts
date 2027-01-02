@@ -1,4 +1,5 @@
 import { site } from '@/data/site'
+import { readCourseDetails } from './course-details'
 import { isPayment, type Payment } from './workshop-types'
 
 export type DateLimits = { minimum: string; maximum: string }
@@ -46,14 +47,15 @@ function readCourse(data: FormData, available: Payment[]) {
   const capacity = Number(field('capacity'))
   const price = /^(\d{1,3})(?:[,.](\d{1,2}))?$/.exec(field('price'))
   const payments = data.getAll('payments')
-  if (title.length < 3 || title.length > 100 || /[\x00-\x1f]/.test(title) ||
+  const details = readCourseDetails(data)
+  if (!details || title.length < 3 || title.length > 100 || /[\x00-\x1f]/.test(title) ||
       (audience !== 'enfants' && audience !== 'adultes') || !price ||
       !Number.isInteger(capacity) || capacity < 1 || capacity > site.groupCapacity ||
       !payments.length || payments.length !== new Set(payments).size ||
       !payments.every((value): value is Payment => isPayment(value) && available.includes(value))) return null
   const priceCents = Number(price[1]) * 100 + Number((price[2] ?? '').padEnd(2, '0'))
   if (priceCents > 50000) return null
-  return { title, audience: audience as 'adultes' | 'enfants', capacity, priceCents, payments }
+  return { ...details, title, audience: audience as 'adultes' | 'enfants', capacity, priceCents, payments }
 }
 
 function readSlot(data: FormData, limits: DateLimits, offset?: number) {

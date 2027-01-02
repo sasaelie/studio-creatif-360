@@ -82,7 +82,7 @@ export const articles: readonly Article[] = [
     carouselTitle: 'Les indispensables pour débuter',
     seoDescription: 'Prépare ta première trousse de couture. Découvre quels outils acheter, quels tissus réutiliser et comment tester le marquage avant de couper.',
     excerpt: 'Une règle d’écolier peut encore servir. Et les ciseaux de bureau ? Garde-les pour le papier. Fais le tour des tiroirs avant de compléter ta trousse.',
-    introduction: 'Pour un petit accessoire en coton, commence par réunir des ciseaux à tissu, du fil, une aiguille et quelques épingles. Un coup d’œil dans les tiroirs peut t’éviter bien des achats.',
+    introduction: 'Pour coudre un petit accessoire en coton chez toi, commence par réunir des ciseaux à tissu, du fil, une aiguille et quelques épingles. Un coup d’œil dans les tiroirs peut t’éviter bien des achats.',
     category: 'Conseils de l’atelier',
     image: '/blog-materiel.jpg',
     imageAlt: 'Ciseaux, mètre ruban, pinces et découd-vite sur la table de coupe. Le studio conseille de compléter sa trousse au fil des projets.',
@@ -116,7 +116,7 @@ export const articles: readonly Article[] = [
         title: 'Les achats qui peuvent attendre',
         paragraphs: [
           'Un cutter rotatif et son tapis deviennent utiles quand tu découpes beaucoup de pièces identiques. Pour quelques rectangles, commence avec tes ciseaux. Le mètre ruban te servira surtout pour prendre des mesures sur le corps ou suivre un arrondi.',
-          'Tu prépares ta première séance ? Demande à l’atelier ce qu’il faut apporter pour ton projet avant d’acheter une machine ou un coffret complet.',
+          'Tu débutes en couture ? Pour ton premier cours au Studio, tu n’as rien à apporter. On met tout le matériel à ta disposition, même une machine à coudre.',
         ],
       },
     ],

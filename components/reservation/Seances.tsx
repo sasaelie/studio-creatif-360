@@ -10,6 +10,7 @@ import { getPublicContact } from '@/lib/contact-store'
 import { listWorkshops } from '@/lib/workshops'
 import { formatSession } from '@/lib/workshop-types'
 import { studioScope } from '@/lib/studio-scope'
+import FicheCours from './FicheCours'
 import Inscription from './Inscription'
 import Planning from './Planning'
 import DemoAteliers from './DemoAteliers'
@@ -21,12 +22,13 @@ type ScheduleProps = { compact?: boolean; organiser?: boolean; paymentExample?: 
 
 export default async function Seances(props: ScheduleProps) {
   // En accès direct, les dates doivent être lisibles dans le HTML sans JavaScript.
-  // Pendant une navigation par fetch, on peut afficher le reste de la page avant les dates.
-  if ((await headers()).get('sec-fetch-dest') !== 'empty') return <Schedule {...props} />
+  // Garder le même arbre après une action serveur pour que la mise à jour des
+  // places ne démonte pas le reçu du participant ou sa demande de paiement.
+  const direct = (await headers()).get('sec-fetch-dest') !== 'empty'
   const loading = <div className={styles.empty}>
     <p className={styles.loading} role="status">Chargement des ateliers…</p>
   </div>
-  return <Suspense fallback={loading}><Schedule {...props} /></Suspense>
+  return <Suspense fallback={loading}>{direct ? await Schedule(props) : <Schedule {...props} />}</Suspense>
 }
 
 async function Schedule({ compact = false, organiser = false, paymentExample = false }: ScheduleProps) {
@@ -68,6 +70,7 @@ async function Schedule({ compact = false, organiser = false, paymentExample = f
             </div>
             {session.remaining > 0 && <span className={styles.count}>{session.remaining === 1 ? 'Dernière place' : session.remaining + ' places libres'}</span>}
           </div>
+          <FicheCours course={session} compact />
           <Inscription member={member} session={session} request={randomUUID()} />
         </article>
       })}

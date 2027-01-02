@@ -86,17 +86,23 @@ test('les dessins restent visibles sans mouvement et la fiche couture mène aux 
   const course = main.locator('a[href="/ateliers/couture"]')
   await expect(course).toHaveCount(1)
   await expect(course).toHaveAccessibleName(/Cours de couture/i)
+  await expect(course).toHaveAccessibleDescription('Débutants · dès 20 € la séance')
   await course.click()
   await expect(page).toHaveURL(/\/ateliers\/couture$/)
   await expect(main.locator('a[href="/ateliers"]')).toHaveAccessibleName(/Retour aux ateliers/i)
   await expect(main.getByRole('heading', { level: 1 })).toHaveAccessibleName('Cours de couture')
   await expect(main.getByRole('heading', { level: 2, name: 'Au programme' })).toBeVisible()
+  await expect(main.getByRole('heading', { level: 2, name: 'Tarifs des cours pour débutants' })).toBeVisible()
   await expect(main.locator('dl > div')).toHaveText([/Enfants\s*2\s*h\s*20\s*€/, /Adultes\s*3\s*h\s*30\s*€/])
+  await expect(main).toContainText('Pour les autres cours, le tarif figure sur la fiche de chaque atelier.')
+  const firstClass = /Pour votre premier cours, vous n’avez rien à apporter\. [^.]*y compris une machine à coudre/
+  await expect(main).toContainText(firstClass)
   const booking = main.getByRole('link', { name: 'Réserver une séance' })
   await expect(booking).toHaveAttribute('href', '/reservation')
   await booking.click()
   await expect(page).toHaveURL(/\/reservation$/)
   await expect(main.locator('#collectifs [data-seances]')).toBeVisible()
+  await expect(main).toContainText(firstClass)
 })
 
 test.describe('Catalogue tactile', () => {

@@ -32,7 +32,7 @@ export default function MissionPage() {
     <p>{about.future}</p>
     <p>En attendant les <Link href="/cours">cours en ligne</Link>, vous pouvez transformer une chute de coton en chouchou avec notre <Link href="/patron-gratuit">patron gratuit</Link>.</p>
     <h2>Venir au Studio</h2>
-    <p>Les <Link href="/ateliers/couture">groupes et tarifs de couture</Link> vous aident à choisir votre séance. Retrouvez-nous au <Link href="/localisation">{site.address[0]}, à {site.city}</Link>, près de Liège.</p>
+    <p>Découvrez <Link href="/ateliers/couture">les groupes et les tarifs des cours de couture pour débutants</Link>. Retrouvez-nous au <Link href="/localisation">{site.address[0]}, à {site.city}</Link>, près de Liège.</p>
     <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Choisir un atelier et réserver</Link>
   </ContentPage>
 }

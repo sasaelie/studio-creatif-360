@@ -56,7 +56,9 @@ export function groupActivities(sessions: Workshop[], today: string) {
   for (const session of ordered) {
     const date = brusselsDate(session.starts_at)
     if (date < today) continue
-    const key = session.audience + '/' + session.title
+    // Une même appellation peut désigner des programmes ou des tarifs différents.
+    const key = JSON.stringify([session.audience, session.title, session.price_cents,
+      session.description ?? '', session.materials ?? ''])
     let activity = activities.get(key)
     if (!activity) {
       activity = { key, firstDate: date, sessions: [], byDate: new Map() }

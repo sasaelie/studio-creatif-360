@@ -33,6 +33,7 @@ function copySchedule(sessions: AdminWorkshop[], available: Payment[]): DemoSess
       }))
       return {
         id: 'seance-' + index, series_id: seriesId, state: 'open',
+        description: slot.description, materials: slot.materials,
         title: slot.title, audience: slot.audience, starts_at: slot.starts_at,
         minutes: slot.minutes, price_cents: slot.price_cents, payments,
         capacity: slot.capacity, remaining: slot.capacity - bookings.length, bookings,

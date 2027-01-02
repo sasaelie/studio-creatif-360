@@ -19,7 +19,7 @@ export default async function LocationPage() {
     <PlanAtelier />
     <h2>C’est votre première visite ?</h2>
     <p>Avant de vous déplacer, vérifiez l’heure et le groupe sur votre confirmation de réservation. Les <Link href="/ateliers/couture">cours de couture</Link> pour enfants et pour adultes ont lieu séparément.</p>
-    <p>Vous avez une question sur l’accès au bâtiment ou le matériel à apporter ? Écrivez-nous à <a href={getEmailHref(email)}>{email}</a>.</p>
+    <p>Vous avez une question sur l’accès au bâtiment ? Écrivez-nous à <a href={getEmailHref(email)}>{email}</a>.</p>
     <Link href="/reservation" className={buttons.action}><CalendarDays size={18} aria-hidden="true" /> Réserver mon atelier</Link>
   </ContentPage>
 }

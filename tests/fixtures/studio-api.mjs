@@ -54,8 +54,10 @@ function findWorkshop(id) {
   return workshops.find(slot => slot.id === id)
 }
 
-function validWorkshop({ title, audience, capacity, price_cents, payments }) {
+function validWorkshop({ title, audience, capacity, price_cents, payments, description = '', materials = '' }) {
   return typeof title === 'string' && title.trim().length >= 3 && title.trim().length <= 100 && !/\p{Cc}/u.test(title) &&
+    typeof description === 'string' && description.length <= 2000 &&
+    typeof materials === 'string' && materials.length <= 1000 &&
     ['adultes', 'enfants'].includes(audience) && Number.isInteger(capacity) && capacity >= 1 && capacity <= 5 &&
     Number.isInteger(price_cents) && price_cents >= 0 && price_cents <= 50000 &&
     Array.isArray(payments) && payments.length > 0 && new Set(payments).size === payments.length &&
@@ -88,6 +90,7 @@ function conflicts(planned, includeSeries = false) {
 function createWorkshop(params) {
   const series_id = crypto.randomUUID()
   const details = {
+    description: params.p_details?.description, materials: params.p_details?.materials,
     title: params.p_title, audience: params.p_audience, capacity: params.p_capacity,
     price_cents: params.p_price_cents, payments: params.p_payments ?? ['sur_place'],
   }
@@ -139,7 +142,8 @@ function manageSeries({ p_id, p_action, p_changes, p_version }) {
   const keys = Object.keys(p_changes)
   const start = p_action === 'adjust' && localStart(p_changes)
   if (p_action === 'edit') {
-    if (keys.length !== 5 || !validWorkshop(p_changes)) return 'invalid'
+    if (keys.some(key => !['title', 'audience', 'capacity', 'price_cents', 'payments', 'description', 'materials'].includes(key)) ||
+        !validWorkshop(p_changes)) return 'invalid'
   } else if (p_action === 'adjust') {
     if (keys.length !== 3 || !start) return 'invalid'
   } else if (!['draft', 'publish'].includes(p_action) || keys.length) return 'invalid'
@@ -355,6 +359,10 @@ async function serve(request, response) {
   }
   if (pathname === '/rest/v1/rpc/studio_admin_workshops') {
     return reply(workshops.map(slot => ({ ...slot, bookings: [...slot.bookings.values()] })))
+  }
+  if (pathname === '/rest/v1/rpc/studio_create_course') {
+    if (!params.p_details || !params.p_slots) return reply('invalid')
+    return reply(createWorkshop(params))
   }
   if (pathname === '/rest/v1/rpc/studio_create_schedule' || pathname === '/rest/v1/rpc/studio_create_series' ||
       pathname === '/rest/v1/rpc/studio_create_workshop') return reply(createWorkshop(params))

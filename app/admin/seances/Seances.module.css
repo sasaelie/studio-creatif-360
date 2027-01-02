@@ -42,6 +42,7 @@
   background: #ececee;
 }
 .choice button[aria-pressed="true"] { color: var(--wine); background: #f5dee7; box-shadow: inset 0 0 0 1px #bc738f; }
+.create > h2 { margin-bottom: 1.15rem; }
 .create fieldset { min-width: 0; }
 .create legend { font-weight: 650; }
 .create .choice { margin: .55rem 0 0; }

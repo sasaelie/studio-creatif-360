@@ -38,21 +38,15 @@ export async function publishWorkshop(data: FormData): Promise<void> {
   const client = await workshopAdmin()
   const series = readSchedule(data, workshopDates(), (await paymentOptions()).available)
   if (!series?.length) invalid('paramètres de l’atelier')
-  const { title, audience, date, time, minutes, capacity, priceCents, count, payments, closed } = series[0]
-  const common = { p_title: title, p_audience: audience, p_capacity: capacity, p_price_cents: priceCents }
-  // Toutes les dates sont vérifiées dans la même transaction, y compris les semaines suivantes.
-  const simple = count === 1 && !closed && payments.length === 1 && payments[0] === 'sur_place'
-  const result = series.length > 1
-    ? await workshopRpc(client, 'studio_create_schedule', {
-      ...common, p_closed: closed, p_payments: payments,
-      p_slots: series.flatMap(slot => Array.from({ length: slot.count }, (_, index) => ({
-        date: addDays(slot.date, index * 7), time: slot.time, minutes: slot.minutes,
-      }))),
-    })
-    : await workshopRpc(client, simple ? 'studio_create_workshop' : 'studio_create_series', {
-      ...common, p_start_local: date + 'T' + time, p_minutes: minutes,
-      ...(!simple && { p_count: count, p_closed: closed, p_payments: payments }),
-    })
+  const { title, audience, date, capacity, priceCents, payments, closed, description, materials } = series[0]
+  // La fiche et toutes ses dates sont enregistrées dans la même transaction.
+  const result = await workshopRpc(client, 'studio_create_course', {
+    p_title: title, p_audience: audience, p_capacity: capacity, p_price_cents: priceCents,
+    p_closed: closed, p_payments: payments, p_details: { description, materials },
+    p_slots: series.flatMap(slot => Array.from({ length: slot.count }, (_, index) => ({
+      date: addDays(slot.date, index * 7), time: slot.time, minutes: slot.minutes,
+    }))),
+  })
   if (result === 'created') finish(closed ? 'draft' : 'created', date)
   if (result === 'invalid' || result === 'conflict') {
     console.warn('[actions.ts > publishWorkshop] Publication refusée, statut reçu', result)

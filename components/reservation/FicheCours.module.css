@@ -1,0 +1,28 @@
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.15rem 2rem;
+  margin: 1.35rem .35rem;
+  color: #443945;
+  text-align: left;
+}
+.sheet dt {
+  margin-bottom: .35rem;
+  color: var(--pine);
+  font: 480 1.25rem/1.2 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.025em;
+}
+.sheet dd {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.fold { margin-block: .85rem; }
+.fold summary {
+  cursor: pointer;
+  padding: .75rem .35rem;
+  color: var(--pine);
+  font-weight: 650;
+}
+.fold[open] .sheet { margin-block-start: .6rem; }

@@ -6,6 +6,7 @@ import { confirmed } from '@/lib/demo-payment'
 import { brusselsDate } from '@/lib/calendar-dates'
 import { needsReview, submitted, type AdminWorkshop, type BookingActions, type DemoHistory, type Participant, type ManageSeries, type SeriesActions } from '@/lib/organiser'
 import { formatSession, paymentLabels, type Payment, type Workshop } from '@/lib/workshop-types'
+import FicheCours from './FicheCours'
 import { Inscrit, pendingCount } from './FicheSeance'
 import ModifierAtelier, { type Edition } from './ModifierAtelier'
 import SupprimerAtelier from './SupprimerAtelier'
@@ -71,6 +72,7 @@ function Atelier({ group, today, available, manageSeries, loadSeries, deleteSeri
       done={message => { setEdit(undefined); setNotice(message) }} />
   }
   return <div className={styles.detail}>
+    {!edit && <FicheCours course={anchor} />}
     {future.length > 0 && !edit && <>
       <div className={styles.actions}>
         {bookings === 0 && <button className={styles.primary} type="button" onClick={() => begin('edit')}>

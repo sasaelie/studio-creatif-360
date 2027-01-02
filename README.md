@@ -77,12 +77,20 @@ d’itinéraire restent utilisables sans JavaScript.
 L’accueil (`#programme`) et `/reservation` utilisent tous deux
 `components/reservation/Seances.tsx`. Une demande réserve une place dans une séance
 collective. Le responsable légal autorise chaque enfant séparément. Le calendrier
-regroupe les créneaux par intitulé et par public, en heure de Bruxelles.
+regroupe les créneaux par intitulé, public, tarif et contenu de la fiche, en heure de Bruxelles.
+
+Dans « Créer un atelier », les tarifs de couture pour débutants sont proposés uniquement
+pour l’intitulé initial. Pour un autre cours, renseigner le prix par place.
+Les rubriques « Description » et « Matériel nécessaire » sont facultatives et acceptent
+respectivement 2 000 et 1 000 caractères de texte brut. Chaque rubrique remplie
+s’affiche automatiquement pour toutes les dates du cours. Les modifications depuis
+« Mes ateliers » s’appliquent aux dates à venir sans inscription. Une inscription
+sur l’une de ces dates protège la fiche de la série.
 
 Dans le projet Supabase du Studio, installer une fois `supabase/contact-settings.sql`
 puis `supabase/workshops.sql`, `supabase/series.sql`, `supabase/planning.sql`,
 `supabase/suppression.sql`, `supabase/gestion.sql`, `supabase/bank-settings.sql`, `supabase/paypal-settings.sql`, `supabase/live-proof.sql`,
-`supabase/transfer-proofs.sql` puis `supabase/payment-confirmation.sql` dans cet ordre avant d’ouvrir les
+`supabase/transfer-proofs.sql`, `supabase/payment-confirmation.sql` puis `supabase/course-details.sql` dans cet ordre avant d’ouvrir les
 réservations. Sur une base déjà initialisée, appliquer uniquement les migrations
 manquantes. Les variables serveur `STUDIO_SUPABASE_URL` et
 `STUDIO_SUPABASE_PUBLISHABLE_KEY` suffisent pour lire le planning et réserver.
@@ -396,7 +404,7 @@ simulateur avec `Ctrl+C` dans le premier terminal pour effacer les données d’
 
 ### Tester les réservations sur des données fictives
 
-Pour les deux onglets de l’essai, exécuter `STUDIO_DEMO=1 npm run test:e2e -- tests/calendrier.spec.ts tests/simulation.spec.ts tests/paiements.spec.ts`
+Pour les deux onglets de l’essai, exécuter `STUDIO_DEMO=1 npm run test:e2e -- tests/course-details.spec.ts tests/calendrier.spec.ts tests/simulation.spec.ts tests/paiements.spec.ts`
 après compilation. Pour vérifier le parcours de l’administrateur authentifié avec le simulateur,
 laisser cette variable désactivée.
 
@@ -418,8 +426,8 @@ Le test isolé `node tests/transfer-proof.node.mjs` contrôle également le trai
 Arrêter le simulateur avec `Ctrl+C` à la fin. Les données restent en mémoire.
 
 `tests/workshops.sql`, `tests/series.sql`, `tests/planning.sql`, `tests/suppression.sql`,
-`tests/gestion.sql`, `tests/bank-settings.sql`, `tests/live-proof.sql` (avant la migration des justificatifs) et `tests/transfer-proofs.sql` (après)
-et `tests/payment-confirmation.sql` (après la dernière migration)
+`tests/gestion.sql`, `tests/bank-settings.sql`, `tests/live-proof.sql` (avant la migration des justificatifs) et `tests/transfer-proofs.sql` (après),
+`tests/payment-confirmation.sql` et `tests/course-details.sql` (après la dernière migration)
 contrôlent les règles de réservation dans une base locale jetable
 contenant les schémas du Studio et un administrateur fictif. Chaque script s’exécute dans
 une transaction annulée à la fin. Ne jamais les lancer sur les bases hébergées.

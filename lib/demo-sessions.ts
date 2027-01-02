@@ -1,4 +1,4 @@
-import { site } from '@/data/site'
+import { firstSewingLesson, site } from '@/data/site'
 import { seedBookings } from './demo-bookings'
 import type { Participant, SeriesSummary } from './organiser'
 import { calendarPeriod } from './calendar-dates'
@@ -24,6 +24,8 @@ export function demoSeries(series: Series, id: string, seriesId = id): DemoSessi
     id: id + '-' + index,
     series_id: seriesId,
     title: series.title,
+    description: series.description,
+    materials: series.materials,
     audience: series.audience,
     starts_at: startsAt(addDays(series.date, 7 * index), series.time),
     minutes: series.minutes,
@@ -44,7 +46,7 @@ export function demoSummary(sessions: DemoSession[], id: string): SeriesSummary 
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
   return {
     version: JSON.stringify(group.map(slot => [
-      slot.id, slot.state, slot.title, slot.audience, slot.starts_at, slot.minutes, slot.capacity,
+      slot.id, slot.state, slot.title, slot.description, slot.materials, slot.audience, slot.starts_at, slot.minutes, slot.capacity,
       slot.price_cents, slot.payments, slot.bookings.map(person => [person.id, person.paid, person.stage]),
     ])),
     dates: group.map(slot => ({
@@ -94,7 +96,9 @@ export function demoSessions(today: string) {
   function samples(day: number, time: string, remaining: number[], audience: Workshop['audience'] = 'adultes') {
     const rate = audience === 'enfants' ? 'child' : 'adult'
     const group = demoSeries({
-      title: 'Atelier de couture', audience, date: addDays(monday, day), time,
+      title: site.beginnerTitle, audience, date: addDays(monday, day), time,
+      description: 'Apprenez à enfiler la machine et à guider le tissu pour faire vos premiers points.',
+      materials: firstSewingLesson,
       capacity: site.groupCapacity, minutes: site.workshopHours[rate] * 60,
       priceCents: site.workshopFee[rate] * 100, payments: demoPayments, closed: false, count: remaining.length,
     }, 'essai-' + day + '-' + time.replace(':', ''))

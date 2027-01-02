@@ -1,10 +1,12 @@
+import type { CourseDetails } from './course-details'
+
 export const paymentLabels = { sur_place: 'Sur place', virement: 'Virement bancaire', paypal: 'PayPal' } as const
 export type Payment = keyof typeof paymentLabels
 export function isPayment(value: unknown): value is Payment {
   return typeof value === 'string' && Object.hasOwn(paymentLabels, value)
 }
 
-export type Workshop = {
+export type Workshop = CourseDetails & {
   id: string
   title: string
   audience: 'enfants' | 'adultes'
@@ -36,6 +38,8 @@ export function formatSession(session: Pick<Workshop, 'starts_at' | 'minutes' | 
   const clock = new Intl.DateTimeFormat('fr-BE', { hour: '2-digit', minute: '2-digit', timeZone })
   const start = clock.format(date)
   const end = clock.format(date.getTime() + session.minutes * 60_000)
-  const price = (session.price_cents / 100).toLocaleString('fr-BE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 })
+  const price = (session.price_cents / 100).toLocaleString('fr-BE', {
+    style: 'currency', currency: 'EUR', minimumFractionDigits: session.price_cents % 100 ? 2 : 0,
+  })
   return { day, start, end, price }
 }

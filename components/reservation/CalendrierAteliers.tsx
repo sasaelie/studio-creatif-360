@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, typ
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { brusselsDate, calendarDay, calendarPeriod, groupActivities, type Activity, type CalendarView } from '@/lib/calendar-dates'
 import { formatSession, type Workshop } from '@/lib/workshop-types'
+import FicheCours from './FicheCours'
 import styles from './CalendrierAteliers.module.css'
 
 type Props = {
@@ -24,10 +25,7 @@ function duration(minutes: number) {
 function conditions(sessions: Workshop[]) {
   const first = sessions[0]
   const variableLength = sessions.some(s => s.minutes !== first.minutes)
-  const variablePrice = sessions.some(s => s.price_cents !== first.price_cents)
-  const cheapest = sessions.reduce((a, b) => a.price_cents <= b.price_cents ? a : b)
-  return (variableLength ? 'Durée selon la séance' : duration(first.minutes)) + ' · ' +
-    (variablePrice ? 'dès ' : '') + formatSession(cheapest).price
+  return (variableLength ? 'Durée selon la séance' : duration(first.minutes)) + ' · ' + formatSession(first).price
 }
 
 function places(count: number) {
@@ -69,6 +67,7 @@ export default function CalendrierAteliers({ sessions, today, initialAudience, p
         </button>
       })}
     </div>
+    <FicheCours key={'fiche-' + activity.key} course={activity.sessions[0]} />
     <Planning key={activity.key} activity={activity} view={view} setView={setView} preferredId={preferredId}
       today={today} renderBooking={renderBooking} />
   </div>

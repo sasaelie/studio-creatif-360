@@ -7,6 +7,7 @@ import { brusselsDate } from '@/lib/calendar-dates'
 import type { AdminWorkshop, ManageSeries, SeriesActions } from '@/lib/organiser'
 import { readChange, seriesDates, timeError, type SeriesChange } from '@/lib/series'
 import { formatSession, paymentLabels, type Payment } from '@/lib/workshop-types'
+import ChampsFicheCours from './ChampsFicheCours'
 import styles from './MesAteliers.module.css'
 
 export type Edition = {
@@ -91,6 +92,7 @@ export default function ModifierAtelier({ session, action, today, available, loa
     {action === 'edit' && <>
       <p>Ces changements s’appliqueront à toutes les dates à venir.</p>
       <label>Intitulé du cours<input required name="title" defaultValue={session.title} minLength={3} maxLength={100} /></label>
+      <ChampsFicheCours description={session.description} materials={session.materials} />
       <label>Groupe<select name="audience" defaultValue={session.audience}>
         <option value="adultes">Adultes</option><option value="enfants">Enfants</option>
       </select></label>
