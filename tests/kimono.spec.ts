@@ -25,6 +25,18 @@ async function checkMagazineImages(page: Page) {
   }))).toBe(true)
 }
 
+async function checkLoupe(page: Page, name: RegExp) {
+  await page.locator('main a[href="#details"]').tap()
+  const loupe = page.getByRole('checkbox', { name })
+  const photo = page.locator('#details img')
+  const width = await photo.evaluate(image => image.getBoundingClientRect().width)
+  await loupe.tap()
+  await expect(loupe).toBeChecked()
+  await expect.poll(() => photo.evaluate(image => image.getBoundingClientRect().width)).toBeGreaterThan(width * 1.8)
+  await loupe.press('Space')
+  await expect(loupe).not.toBeChecked()
+}
+
 test.describe('La veste kimono', () => {
   test.use({ hasTouch: true })
 
@@ -47,15 +59,7 @@ test.describe('La veste kimono', () => {
     await expect(page.locator('h1')).toBeInViewport({ ratio: 1 })
     await expect(page.locator('main a[href*="reservation"], main form')).toHaveCount(0)
     await expect(page.getByText('Atelier privé à venir')).toBeVisible()
-    await page.locator('main a[href="#details"]').tap()
-    const loupe = page.getByRole('checkbox', { name: /Agrandir le motif/ })
-    const photo = page.locator('#details img')
-    const width = await photo.evaluate(image => image.getBoundingClientRect().width)
-    await loupe.tap()
-    await expect(loupe).toBeChecked()
-    await expect.poll(() => photo.evaluate(image => image.getBoundingClientRect().width)).toBeGreaterThan(width * 1.8)
-    await loupe.press('Space')
-    await expect(loupe).not.toBeChecked()
+    await checkLoupe(page, /Agrandir le motif/)
     await page.getByRole('link', { name: /Revoir les projets/ }).tap()
     await expect(page).toHaveURL(new RegExp(sommaire + '$'))
     await expect(page.locator('#titre-projets')).toBeInViewport()
@@ -134,7 +138,7 @@ test.describe('La veste kimono', () => {
 test.describe('Magazines des ateliers privés', () => {
   test.use({ hasTouch: true })
 
-  for (const [name, id] of [['Djellaba', 'djellaba']]) {
+  for (const [name, id] of [['Training large stylisé', 'training'], ['Djellaba', 'djellaba']]) {
     test(name + ' · du sommaire au modèle agrandi et retour', async ({ page }) => {
       await page.goto(sommaire)
       await page.getByRole('radio', { name, exact: true }).tap()
@@ -142,6 +146,11 @@ test.describe('Magazines des ateliers privés', () => {
       await expect(page).toHaveURL('/ateliers/prives/' + id)
       await expect(page.locator('main h1')).toContainText(new RegExp(id, 'i'))
       await expect(page.locator('main a[href*="reservation"], main form')).toHaveCount(0)
+      if (id === 'training') {
+        await expect(page.locator('main article img')).toHaveCount(5)
+        await expect(page.locator('[data-look] figcaption')).toHaveText([/sweat/i, /pantalon/i])
+        await checkLoupe(page, /Agrandir/i)
+      }
       await checkMagazineImages(page)
 
       const photo = page.locator('[data-look]').first()
@@ -150,8 +159,19 @@ test.describe('Magazines des ateliers privés', () => {
       const viewer = page.getByRole('dialog')
       await expect(viewer.locator('img')).toHaveJSProperty('src', source)
       await expect(viewer.locator('img')).toBeInViewport({ ratio: 1 })
+      if (id === 'training') {
+        const pantalon = await page.locator('[data-look] img').last().evaluate(node => (node as HTMLImageElement).src)
+        const ensemble = await page.locator('[data-cover] img').evaluate(node => (node as HTMLImageElement).src)
+        expect(new Set([source, pantalon, ensemble]).size).toBe(3)
+        await expect(viewer.getByText('2 / 3')).toBeVisible()
+        for (const src of [pantalon, ensemble, source]) {
+          await page.keyboard.press('ArrowRight')
+          await expect(viewer.locator('img')).toHaveJSProperty('src', src)
+        }
+      }
       await page.keyboard.press('Escape')
       await expect(viewer).not.toBeVisible()
+      await expect(photo.getByRole('button')).toBeFocused()
 
       await page.getByRole('link', { name: /Revoir les projets/ }).tap()
       await expect(page).toHaveURL(sommaire)

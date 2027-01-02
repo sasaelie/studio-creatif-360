@@ -235,7 +235,8 @@ test.describe('Ateliers privés', () => {
     await expect(group.locator('#detail-kimono')).not.toBeVisible()
     await expect(training).toHaveAccessibleDescription(/À venir/)
     const magazine = group.getByRole('link', { name: 'Feuilleter le magazine' })
-    await expect(magazine).toHaveCount(0)
+    await expect(magazine).toHaveCount(1)
+    await expect(magazine).toHaveAttribute('href', '/ateliers/prives/training')
     for (const [name, id] of [['Djellaba', 'djellaba'], ['Kimono', 'kimono']]) {
       const current = group.getByRole('radio', { name, exact: true })
       await current.tap()
@@ -273,9 +274,11 @@ test.describe('Ateliers privés', () => {
         expect(boxes.every(box => box.height >= 44 && box.fits && box.left >= bounds!.x &&
           box.right <= bounds!.x + bounds!.width && box.right <= width)).toBe(true)
       }
-      await page.getByRole('radio', { name: 'Djellaba', exact: true }).click()
-      await expect(page.locator('#detail-djellaba')).toBeVisible()
-      await expect(menu.getByRole('link', { name: 'Feuilleter le magazine' })).toHaveAttribute('href', '/ateliers/prives/djellaba')
+      for (const [name, id] of [['Training large stylisé', 'training'], ['Djellaba', 'djellaba']]) {
+        await menu.getByRole('radio', { name, exact: true }).click()
+        await expect(menu.locator('#detail-' + id)).toBeVisible()
+        await expect(menu.getByRole('link', { name: 'Feuilleter le magazine' })).toHaveAttribute('href', '/ateliers/prives/' + id)
+      }
     } finally { await page.close() }
   })
 })

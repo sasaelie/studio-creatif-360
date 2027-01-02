@@ -287,6 +287,26 @@
 .edition[data-theme="djellaba"] .sleeve { background: #e0ebf1; }
 .edition[data-theme="djellaba"] .issue { border-color: #23375b66; }
 .edition[data-theme="djellaba"] .folio span { background: #ba2a60; }
+.edition[data-theme="training"] {
+  --encre: #422d55;
+  --paper: #fffcf6;
+  --relief: drop-shadow(0 .3rem .28rem #37244e18) drop-shadow(.75rem 1.4rem 1.15rem #4c326f3b);
+}
+.edition[data-theme="training"] .cover {
+  background: linear-gradient(140deg, #fffdf6, #f8eedf 52%, #d2c4dc);
+}
+.edition[data-theme="training"] .light {
+  background: linear-gradient(128deg, #aa90bc47 14%, transparent 32%, #fffef9ac 41%,
+    transparent 42%, transparent 44%, #fffcf6a6 45%, transparent 66%, #744e932e 67%);
+}
+.edition[data-theme="training"] .masthead h1 { font-size: min(17.5vw, 29svh); }
+.edition[data-theme="training"] .masthead h1 em { margin: .14em 0 .4em; }
+.edition[data-theme="training"] .coverLine em { color: #693e6e; }
+.edition[data-theme="training"] .issue { border-color: #422d5566; }
+.edition[data-theme="training"] .sleeve { background: #efe9f5; }
+.edition[data-theme="training"] .loupe { background: #dacde4; }
+.edition[data-theme="training"] .loupe img { transform-origin: 50% 59%; }
 @media (orientation: landscape) and (max-height: 32rem) {
   .edition[data-theme="djellaba"] .masthead h1 { font-size: min(17.25vw, 24svh); }
+  .edition[data-theme="training"] .masthead h1 { font-size: min(17.5vw, 24svh); }
 }
