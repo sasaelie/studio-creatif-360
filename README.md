@@ -174,12 +174,12 @@ paiement et invalide leurs liens. Elle ne déclenche aucun message ni remboursem
 Si les données changent entre la lecture et la confirmation, relire le récapitulatif.
 
 Dans la carte « Cours particuliers et ateliers privés » de `/ateliers#prive`,
-« Découvrir les projets » ouvre `/ateliers/prives`. Le récit précède le menu
-à six cases. Les quatre modèles se consultent sans envoi et sans JavaScript.
-Tous les projets sont à venir. Les réservations privées sont fermées.
-Le texte se trouve dans `data/ateliers-prives.ts`. Chaque passage peut accueillir
-une photo du Studio issue du registre `data/illustrations.ts`, avec un texte
-alternatif et une légende facultative. Sans photo, aucun cadre ne s’affiche.
+« Découvrir les projets » ouvre `/ateliers/prives`. Les trois silhouettes sont des
+liens directs vers les magazines du kimono, du training et de la djellaba.
+Les projets et le déroulement de l’atelier sont définis dans
+`data/ateliers-prives.ts`. Les aperçus WebP se trouvent dans
+`public/atelier/silhouettes`. Le sommaire et le volet explicatif fonctionnent
+sans JavaScript. Les réservations privées sont fermées.
 Les dates devront être proposées par le Studio. Le contact pour les anniversaires
 reste disponible dans `/ateliers#anniversaire`.
 Le calendrier de `/reservation` est dédié aux cours collectifs.

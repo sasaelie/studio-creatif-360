@@ -20,6 +20,24 @@ async function pauseNavigation(page: Page, path: string, fail = false) {
   return release
 }
 
+test('les silhouettes gardent le fil de chargement et l’accès direct aux projets', async ({ page }) => {
+  await page.goto('/ateliers/prives')
+  await expect(page.locator('body > header, body > footer')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Aller au contenu' }).press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: /La veste kimono/ })).toBeFocused()
+  const release = await pauseNavigation(page, '/espace')
+  try {
+    await page.getByRole('link', { name: 'Mon espace', exact: true }).press('Enter')
+    const thread = page.getByRole('main').getByRole('status')
+    await expect(thread).toHaveText('Chargement…')
+    await expect(thread).toBeInViewport()
+  } finally { release() }
+  await expect(page).toHaveURL(/\/espace$/)
+  await expect(page.locator('body > header')).toBeVisible()
+  await expect(page.locator('body > footer')).toBeAttached()
+})
+
 test('un seul fil accompagne la navigation lente, puis disparaît à l’arrivée et au retour', async ({ page }) => {
   await page.goto('/blog')
   const thread = page.getByRole('banner').getByRole('status')

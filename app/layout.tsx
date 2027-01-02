@@ -2,6 +2,7 @@ import './globals.css'
 import { Fragment } from 'react'
 import { DM_Sans, Caveat, Fraunces } from 'next/font/google'
 import Header from '@/components/Header'
+import StudioNavigation, { SkipLink } from '@/components/navigation/StudioNavigation'
 import Footer from '@/components/Footer'
 import StudioMotion from '@/components/motion/StudioMotion'
 import { getWorkshopContact, site } from '@/data/site'
@@ -43,14 +44,16 @@ export default async function RootLayout({
       <body className="font-sans">
         <OrganizationJsonLd />
         <div className="site-atmosphere" aria-hidden="true" />
-        <a href="#contenu" className="skip-link">Aller au contenu</a>
-        <Header contact={getWorkshopContact(await getPublicContact())} />
-        <StudioMotion />
+        <SkipLink />
+        <StudioNavigation>
+          <Header contact={getWorkshopContact(await getPublicContact())} />
+          <StudioMotion />
+        </StudioNavigation>
         <main id="contenu" tabIndex={-1} className="site-main">
           {/* La clé permet à React de reprendre la route sans monter une seconde fois le document. */}
           <Fragment key="contenu-route">{children}</Fragment>
         </main>
-        <Footer />
+        <StudioNavigation><Footer /></StudioNavigation>
       </body>
     </html>
   )

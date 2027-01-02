@@ -1,34 +1,24 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { projets } from '@/data/ateliers-prives'
-import { CintreFleuri, Djellaba, Kimono, Training } from './MotifsPrives'
 import styles from './AteliersPrives.module.css'
 
-const dessins = { kimono: Kimono, training: Training, djellaba: Djellaba }
-
 export default function AteliersPrives() {
-  return <div className={styles.display}>
-    <fieldset className={styles.glass}>
-      <legend className="sr-only">Découvrir un modèle de couture</legend>
-      {projets.map(({ id, nom, detail, magazine }, index) => {
-        const Dessin = dessins[id]
-        return <div className={styles.project} key={id}>
-          <label className={styles.cell}>
-            <input type="radio" name="projet-prive" value={id} defaultChecked={index === 0}
-              aria-labelledby={'nom-' + id} aria-describedby={'statut-' + id + ' detail-' + id} />
-            <Dessin />
-            <span id={'nom-' + id}>{nom}</span>
-            <span id={'statut-' + id} className={styles.status}>À venir</span>
-          </label>
-          <p className={styles.detail} id={'detail-' + id}>
-            {detail}
-            {magazine && <Link className={styles.magazine} href={magazine}>Feuilleter le magazine</Link>}
-          </p>
+  return <section className={styles.collection} aria-labelledby="titre-projets">
+    <h1 id="titre-projets" tabIndex={-1}>Ateliers privés</h1>
+    {projets.map(({ magazine, titre: [debut, suite], legende, images }, index) =>
+      <Link key={magazine} href={magazine} className={styles.project}
+        aria-labelledby={`titre-piece-${index} legende-piece-${index}`}>
+        <div className={styles.piece}>
+          {images.map(image => image &&
+            <Image key={image.src} {...image} priority={index === 0} unoptimized />
+          )}
         </div>
-      })}
-      {Array.from({ length: 6 - projets.length }, (_, key) => <div key={key} className={styles.soon}>
-        <CintreFleuri />
-        <span className={styles.status}>À venir</span>
-      </div>)}
-    </fieldset>
-  </div>
+        <div className={styles.caption}>
+          <h2 id={`titre-piece-${index}`}>{debut}{suite && <> <span>{suite}</span></>}</h2>
+          <p id={`legende-piece-${index}`}>{legende}</p>
+        </div>
+      </Link>
+    )}
+  </section>
 }

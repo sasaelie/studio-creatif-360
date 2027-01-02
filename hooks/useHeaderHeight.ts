@@ -10,8 +10,10 @@ export function useHeaderHeight(headerRef: RefObject<HTMLElement>) {
       return
     }
     const root = document.documentElement
-    function measureHeader() {
-      const height = Math.ceil(header!.getBoundingClientRect().height)
+    const measureHeader = () => {
+      // Un dernier événement peut arriver entre le retrait du bandeau et la fin de l’observation.
+      if (!header.isConnected || !header.getClientRects().length) return
+      const height = Math.ceil(header.getBoundingClientRect().height)
       if (!Number.isFinite(height) || height <= 0) {
         console.error('[useHeaderHeight.ts > measureHeader] Hauteur d’en-tête invalide ; valeur reçue :', height)
         return

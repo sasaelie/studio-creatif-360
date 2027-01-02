@@ -163,11 +163,11 @@ test('les projets privés et l’anniversaire restent séparés du calendrier de
     await expect(projects).toHaveAttribute('href', '/ateliers/prives')
     await projects.click()
     await expect(page).toHaveURL(/\/ateliers\/prives$/)
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Cours particuliers et ateliers privés')
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Ateliers privés')
   }
   await expect(main.locator('form, [data-seances], a[href*="reservation"], input[type=date], input[type=time]')).toHaveCount(0)
-  await expect(main).toContainText('Les réservations ne sont pas encore ouvertes.')
-  await main.getByRole('link', { name: 'Retour aux ateliers' }).click()
+  await expect(page.getByText('Réservations à venir.', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Retour aux ateliers' }).click()
   await expect(page).toHaveURL(/\/ateliers#prive$/)
   const section = main.getByRole('region', { name: 'Cours particuliers et ateliers privés' })
   await expect(section).toHaveAttribute('id', 'prive')
@@ -196,89 +196,86 @@ test('les projets privés et l’anniversaire restent séparés du calendrier de
 test.describe('Ateliers privés', () => {
   test.use({ hasTouch: true })
 
-  test('trois projets à découvrir dans le menu en croix, sans réservation ni envoi', async ({ page }) => {
+  test('les trois silhouettes mènent directement aux magazines, sans réservation ni envoi', async ({ page }) => {
     const sent: string[] = []
     page.on('request', request => { if (request.method() === 'POST') sent.push(request.url()) })
     await page.goto('/ateliers#prive')
     await page.locator('#prive').getByRole('link', { name: 'Découvrir les projets' }).tap()
     await expect(page).toHaveURL(/\/ateliers\/prives$/)
     const main = page.getByRole('main')
-    const story = main.getByRole('article')
-    await expect(story).toBeVisible()
-    await expect(story.locator('img[src*="atelier.svg"]')).toHaveCount(0)
-    await expect(story.locator('figure:empty, figure img:not([alt]), figure img[alt=""]')).toHaveCount(0)
-    await expect(story.locator('section h2')).toHaveText(['Une place à notre table', 'De la coupe à l’essayage'])
-    const group = main.getByRole('group', { name: 'Découvrir un modèle de couture' })
-    await expect(main.locator('article + section fieldset')).toBeVisible()
-    expect(await story.evaluate(node => node.getBoundingClientRect().bottom <=
-      document.querySelector('main fieldset')!.getBoundingClientRect().top)).toBe(true)
-    const items = group.getByRole('radio')
-    await expect(items).toHaveCount(3)
-    await expect(group).not.toContainText(/corset/i)
-    await expect(group.getByText('À venir', { exact: true })).toHaveCount(6)
-    const separators = await group.locator(':scope > div').evaluateAll(cells => cells.map(cell => {
-      const tile = cell.querySelector('label') ?? cell
-      return {
-        right: getComputedStyle(tile, '::after').content !== 'none',
-        bottom: getComputedStyle(tile, '::before').content !== 'none',
+    await expect(main.locator('fieldset, input, form, a[href*="reservation"]')).toHaveCount(0)
+    await expect(main).not.toContainText(/corset|feuilleter le magazine/i)
+    await expect(main.getByText('À venir', { exact: true })).toHaveCount(0)
+    const projects = [
+      { id: 'kimono', name: 'La veste kimono', caption: 'Cinq coupes', images: 1 },
+      { id: 'training', name: 'Le training large stylisé', caption: 'Deux pièces', images: 1 },
+      { id: 'djellaba', name: 'La djellaba', caption: 'Deux coupes', images: 2 },
+    ]
+    const links = main.locator('a[href^="/ateliers/prives/"]')
+    await expect(links).toHaveCount(projects.length)
+    await expect(links.first().locator('img')).toBeInViewport()
+    for (let index = 0; index < projects.length; index++) {
+      const { id, name, caption, images } = projects[index]
+      const link = links.nth(index)
+      await expect(link).toHaveAttribute('href', '/ateliers/prives/' + id)
+      await expect(link).toHaveAccessibleName(new RegExp(name, 'i'))
+      await expect(link.getByRole('heading', { level: 2, name, exact: true })).toBeVisible()
+      await expect(link.getByText(caption, { exact: true })).toBeVisible()
+      await expect(link.locator('img')).toHaveCount(images)
+      for (const image of await link.locator('img').all()) {
+        await expect(image).toHaveAttribute('alt', /\S/)
+        await expect(image).toHaveCSS('object-fit', 'contain')
       }
-    }))
-    expect(separators.map(line => line.right)).toEqual([true, false, true, false, true, false])
-    expect(separators.map(line => line.bottom)).toEqual([true, true, true, true, false, false])
-    const kimono = group.getByRole('radio', { name: 'Kimono', exact: true })
-    await expect(kimono).toBeChecked()
-    await kimono.press('ArrowRight')
-    const training = group.getByRole('radio', { name: 'Training large stylisé' })
-    await expect(training).toBeChecked()
-    await expect(training).toBeFocused()
-    await expect(group.locator('#detail-training')).toBeVisible()
-    await expect(group.locator('#detail-kimono')).not.toBeVisible()
-    await expect(training).toHaveAccessibleDescription(/À venir/)
-    const magazine = group.getByRole('link', { name: 'Feuilleter le magazine' })
-    await expect(magazine).toHaveCount(1)
-    await expect(magazine).toHaveAttribute('href', '/ateliers/prives/training')
-    for (const [name, id] of [['Djellaba', 'djellaba'], ['Kimono', 'kimono']]) {
-      const current = group.getByRole('radio', { name, exact: true })
-      await current.tap()
-      await expect(current).toBeChecked()
-      await expect(group.locator('#detail-' + id)).toBeVisible()
-      await expect(group.locator('p:visible')).toHaveCount(1)
-      await expect(magazine).toHaveAttribute('href', '/ateliers/prives/' + id)
     }
-    await expect(page).toHaveURL(/\/ateliers\/prives$/)
+
+    const details = page.locator('details').filter({ hasText: 'Comment se déroule l’atelier ?' })
+    const paragraphs = details.locator('p')
+    await expect(paragraphs).toHaveCount(2)
+    await expect(paragraphs.first()).toBeHidden()
+    await details.locator('summary').tap()
+    for (const paragraph of await paragraphs.all()) await expect(paragraph).toBeVisible()
+    await details.locator('summary').press('Enter')
+    await expect(paragraphs.first()).toBeHidden()
     expect(sent).toEqual([])
   })
 
-  test('le menu conserve deux colonnes sur petit écran et reste utilisable sans script', async ({ browser, baseURL }) => {
+  test('les silhouettes alternent sur mobile et se parcourent au clavier sans script', async ({ browser, baseURL }) => {
     const page = await browser.newPage({ baseURL, javaScriptEnabled: false, reducedMotion: 'reduce' })
     try {
       await page.goto('/ateliers#prive')
       await page.locator('#prive').getByRole('link', { name: 'Découvrir les projets' }).press('Enter')
       await expect(page).toHaveURL(/\/ateliers\/prives$/)
-      const menu = page.locator('main fieldset')
-      await expect(menu).toBeVisible()
+      const links = page.locator('main a[href^="/ateliers/prives/"]')
+      await expect(links).toHaveCount(3)
+      await page.evaluate(() => document.fonts.ready)
       for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 844 })
-        const bounds = await menu.boundingBox()
-        const cells = menu.locator('label')
-        const boxes = await cells.evaluateAll(nodes => nodes.map(node => {
-          const { left, right, top, height } = node.getBoundingClientRect()
-          return { left, right, top, height, fits: node.scrollWidth <= node.clientWidth + 1 }
+        const boxes = await links.evaluateAll(nodes => nodes.map(node => {
+          const { left, right, top, bottom, height } = node.getBoundingClientRect()
+          const title = node.querySelector('h2')!.getBoundingClientRect()
+          const images = Array.from(node.querySelectorAll('img'), img => img.getBoundingClientRect())
+          return {
+            top, bottom,
+            fits: height >= 44 && left >= 0 && right <= innerWidth + 1 &&
+              images.every(img => img.width > 0 && img.left >= left - 1 && img.right <= right + 1),
+            imageOnRight: images.every(img => img.left >= title.right - 1),
+            imageOnLeft: images.every(img => img.right <= title.left + 1),
+          }
         }))
-        expect(boxes).toHaveLength(3)
-        expect(boxes[0].top).toBe(boxes[1].top)
-        expect(boxes[0].right).toBeLessThanOrEqual(boxes[1].left + 1)
-        expect(boxes[2].top).toBeGreaterThan(boxes[0].top)
-        expect(boxes[2].left).toBe(boxes[0].left)
-        expect(bounds).not.toBeNull()
-        expect(boxes.every(box => box.height >= 44 && box.fits && box.left >= bounds!.x &&
-          box.right <= bounds!.x + bounds!.width && box.right <= width)).toBe(true)
+        expect(boxes.every(box => box.fits), String(width)).toBe(true)
+        if (width <= 768) {
+          expect(boxes[0].bottom).toBeLessThan(boxes[1].top)
+          expect(boxes[1].bottom).toBeLessThan(boxes[2].top)
+          expect(boxes[0].imageOnRight && boxes[1].imageOnLeft && boxes[2].imageOnRight).toBe(true)
+        }
       }
-      for (const [name, id] of [['Training large stylisé', 'training'], ['Djellaba', 'djellaba']]) {
-        await menu.getByRole('radio', { name, exact: true }).click()
-        await expect(menu.locator('#detail-' + id)).toBeVisible()
-        await expect(menu.getByRole('link', { name: 'Feuilleter le magazine' })).toHaveAttribute('href', '/ateliers/prives/' + id)
-      }
+      await links.first().focus()
+      await page.keyboard.press('Tab')
+      await expect(links.nth(1)).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(links.last()).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL('/ateliers/prives/djellaba')
     } finally { await page.close() }
   })
 })

@@ -48,13 +48,14 @@ test.describe('La veste kimono', () => {
   })
 
   test('du projet à la loupe puis au sommaire, sans ouvrir de réservation', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', message => {
+      if (message.type() === 'error' && message.text().includes('useHeaderHeight')) errors.push(message.text())
+    })
     await page.goto(sommaire)
-    const link = page.getByRole('link', { name: 'Feuilleter le magazine' })
+    const link = page.getByRole('link', { name: /La veste kimono/ })
     await expect(link).toHaveAttribute('href', magazine)
-    await page.getByRole('radio', { name: 'Djellaba' }).tap()
-    await expect(link).toHaveAttribute('href', '/ateliers/prives/djellaba')
-    await page.getByRole('radio', { name: 'Kimono' }).tap()
-    await link.tap()
+    await link.locator('img').tap()
     await expect(page).toHaveURL(new RegExp(magazine + '$'))
     await expect(page.locator('h1')).toBeInViewport({ ratio: 1 })
     await expect(page.locator('main a[href*="reservation"], main form')).toHaveCount(0)
@@ -63,6 +64,8 @@ test.describe('La veste kimono', () => {
     await page.getByRole('link', { name: /Revoir les projets/ }).tap()
     await expect(page).toHaveURL(new RegExp(sommaire + '$'))
     await expect(page.locator('#titre-projets')).toBeInViewport()
+    await expect(page.locator('body > header, body > footer')).toHaveCount(0)
+    expect(errors).toEqual([])
   })
 
   test('cinq coupes dans le même atelier, consultation en grand et retour à la photo', async ({ page }) => {
@@ -141,8 +144,9 @@ test.describe('Magazines des ateliers privés', () => {
   for (const [name, id] of [['Training large stylisé', 'training'], ['Djellaba', 'djellaba']]) {
     test(name + ' · du sommaire au modèle agrandi et retour', async ({ page }) => {
       await page.goto(sommaire)
-      await page.getByRole('radio', { name, exact: true }).tap()
-      await page.getByRole('link', { name: 'Feuilleter le magazine' }).tap()
+      const link = page.getByRole('link', { name: new RegExp(name, 'i') })
+      if (id === 'training') await link.getByRole('heading').tap()
+      else await link.locator('img').last().tap()
       await expect(page).toHaveURL('/ateliers/prives/' + id)
       await expect(page.locator('main h1')).toContainText(new RegExp(id, 'i'))
       await expect(page.locator('main a[href*="reservation"], main form')).toHaveCount(0)
