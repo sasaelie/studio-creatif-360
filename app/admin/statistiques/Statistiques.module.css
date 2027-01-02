@@ -1,0 +1,38 @@
+.subtitle {
+  margin-bottom: .45rem;
+  color: var(--pine);
+  font: 600 1.15rem/1.35 var(--font-dm-sans), sans-serif;
+}
+
+.totals {
+  border-top: 1px solid var(--studio-powder-pink);
+}
+
+.totals > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--studio-powder-pink);
+}
+
+.totals dt {
+  flex: 1 1 8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.totals dd {
+  margin-inline-start: auto;
+  color: var(--wine);
+  font: 450 clamp(1.75rem, 5vw, 2.45rem)/1.1 var(--font-fraunces), Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin-top: 1.25rem;
+  color: #595356;
+  font-size: .9rem;
+}

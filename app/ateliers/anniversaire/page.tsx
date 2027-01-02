@@ -1,8 +1,7 @@
 import Link from 'next/link'
-import { Mail, MessageCircle } from 'lucide-react'
+import InteretAtelier from '../InteretAtelier'
 import Inclinaison from '@/components/motion/Inclinaison'
-import { getEmailHref, getWorkshopContact, site } from '@/data/site'
-import { getPublicContact } from '@/lib/contact-store'
+import { site } from '@/data/site'
 import { pageMetadata } from '@/lib/page-metadata'
 import GateauCouture from './GateauCouture'
 import styles from './Anniversaire.module.css'
@@ -10,26 +9,9 @@ import styles from './Anniversaire.module.css'
 export const metadata = pageMetadata({
   path: '/ateliers/anniversaire',
   title: 'Anniversaire entre amis · Cours de couture privé à Liège',
-  description: `Offrez un cours de couture avec une animatrice. Les ${site.groupCapacity} places sont réservées à votre groupe, avec une pause en privé pour souffler les bougies.`,
+  description: `Un cours de couture en préparation pour fêter un anniversaire entre amis à Liège. Les ${site.groupCapacity} places seront réservées à votre groupe.`,
   image: { src: '/atelier/table-creative.webp', alt: 'Un moment de création autour de la table de couture du Studio' },
 })
-
-async function DemandeAnniversaire() {
-  const contact = await getPublicContact()
-  const message = encodeURIComponent('Bonjour, j’aimerais organiser un cours de couture pour un anniversaire. Quelles dates pouvez-vous proposer et quel est le tarif pour le groupe ?')
-  const href = contact.whatsapp
-    ? `${getWorkshopContact(contact).href}?text=${message}`
-    : `${getEmailHref(contact.email, 'Anniversaire à l’atelier de couture')}&body=${message}`
-  const Icon = contact.whatsapp ? MessageCircle : Mail
-  return <section className={styles.contact}>
-    <h2>Une date en tête&nbsp;?</h2>
-    <p>Indiquez-nous la date souhaitée et le nombre de participants. Nous conviendrons ensemble de la date et du tarif avant de confirmer le cours.</p>
-    <a className={styles.request} href={href}>
-      <Icon aria-hidden="true" size={19} />
-      <span>Demander les disponibilités<span className="sr-only">{contact.whatsapp ? ' sur WhatsApp' : ' par e-mail'}</span></span>
-    </a>
-  </section>
-}
 
 export default function Anniversaire() {
   return <article className={styles.page}>
@@ -44,7 +26,7 @@ export default function Anniversaire() {
           <h1>Un anniversaire <em>entre amis</em></h1>
         </div>
         <div className={styles.drawing}><GateauCouture /></div>
-        <p className={styles.intro}>Envie de fêter votre anniversaire à l’atelier ou d’offrir ce cours en cadeau&nbsp;? Les <strong>{site.groupCapacity} places</strong> sont réservées à votre groupe, personne fêtée comprise.</p>
+        <p className={styles.intro}>Envie de fêter votre anniversaire à l’atelier ou d’offrir ce cours en cadeau&nbsp;? Les <strong>{site.groupCapacity} places</strong> seront réservées à votre groupe, personne fêtée comprise.</p>
       </div>
       <Inclinaison reflet />
     </header>
@@ -60,8 +42,11 @@ export default function Anniversaire() {
       </section>
     </div>
 
-    <p className={styles.note}>Vous réservez un cours animé par le Studio. L’atelier ne se loue pas comme salle de fête.</p>
-    <DemandeAnniversaire />
+    <p className={styles.note}>Le Studio anime le cours du début à la fin. L’atelier ne se loue pas comme salle de fête.</p>
+    <section className={styles.interest}>
+      <h2>Cet atelier vous tente&nbsp;?</h2>
+      <InteretAtelier projet="anniversaire" />
+    </section>
     <Link href="/ateliers#anniversaire" className={styles.back}>Retour aux ateliers</Link>
   </article>
 }

@@ -108,7 +108,7 @@ test('les dessins restent visibles sans mouvement et la fiche couture mène aux 
 test.describe('Catalogue tactile', () => {
   test.use({ hasTouch: true })
 
-  test('la carte anniversaire ouvre le cours privé avant toute demande de contact', async ({ page }) => {
+  test('la carte anniversaire ouvre le cours à venir sans envoyer de demande', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 })
     const sent: string[] = []
     page.on('request', request => {
@@ -117,7 +117,7 @@ test.describe('Catalogue tactile', () => {
     await page.goto('/ateliers')
     const main = page.getByRole('main')
     const card = main.locator('#anniversaire')
-    const discover = card.getByRole('link', { name: 'Préparer un anniversaire' })
+    const discover = card.getByRole('link', { name: 'Découvrir l’anniversaire' })
     await expect(discover).toHaveAttribute('href', '/ateliers/anniversaire')
     await discover.tap()
     await expect(page).toHaveURL(/\/ateliers\/anniversaire$/)
@@ -130,11 +130,8 @@ test.describe('Catalogue tactile', () => {
     await expect(main).toContainText(/bougies?/i)
     await expect(main).toContainText(/privé|à huis clos/i)
     await expect(main.locator('form, [data-seances], a[href*="/reservation"]')).toHaveCount(0)
-    const contact = main.locator('a[href^="mailto:"], a[href^="https://wa.me/"]')
-    await expect(contact).toHaveCount(1)
-    await expect(contact).toHaveAccessibleName(/\S/)
-    const url = new URL((await contact.getAttribute('href'))!)
-    expect(url.searchParams.get(url.protocol === 'mailto:' ? 'body' : 'text')).toMatch(/anniversaire/i)
+    await expect(main.locator('a[href^="mailto:"], a[href^="https://wa.me/"]')).toHaveCount(0)
+    await expect(main.getByRole('button', { name: /^À venir/i })).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     const back = main.locator('a[href="/ateliers#anniversaire"]')
@@ -224,7 +221,7 @@ test('les projets privés et l’anniversaire restent séparés du calendrier de
     await page.goto(path)
     await expect(main.locator('#collectifs [data-seances]')).toHaveCount(1)
     await expect(main.locator('#prive, #anniversaire')).toHaveCount(0)
-    await expect(main.getByRole('link', { name: /Demander un atelier privé|Préparer un anniversaire/i })).toHaveCount(0)
+    await expect(main.getByRole('link', { name: /Demander un atelier privé|Préparer un anniversaire|Découvrir l’anniversaire/i })).toHaveCount(0)
   }
   for (const id of ['prive', 'anniversaire']) {
     await page.goto('/reservation#' + id)

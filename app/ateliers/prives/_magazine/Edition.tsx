@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import InteretAtelier from '../../InteretAtelier'
+import type { InterestProject } from '@/lib/interest-projects'
 import Inclinaison from '@/components/motion/Inclinaison'
 import Coupes from './Coupes'
 import Magazine from './Magazine'
@@ -17,7 +19,7 @@ type Passage = {
 }
 
 type Numero = {
-  theme: string
+  theme: Exclude<InterestProject, 'anniversaire'>
   numero: string
   titre: ReactNode
   accroche: ReactNode
@@ -102,6 +104,7 @@ export default function Edition({ theme, numero, titre, accroche, matiere, volum
         <p className={styles.folio}>Atelier privé à venir</p>
         <h2 id="titre-essayage">Et sur <em>vous ?</em></h2>
         <p>{essayage}</p>
+        <InteretAtelier key={theme} projet={theme} />
         <Link href="/ateliers/prives#titre-projets">Revoir les projets du Studio</Link>
       </div>
     </section>

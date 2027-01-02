@@ -142,7 +142,7 @@
   display: grid;
   gap: 1.65rem 7%;
 }
-.moments p, .contact p { margin-top: .75rem; text-wrap: pretty; }
+.moments p { margin-top: .75rem; text-wrap: pretty; }
 .note {
   width: min(92%, 54rem);
   margin: auto;
@@ -151,7 +151,7 @@
   color: #5e5263;
   font-size: .96rem;
 }
-.contact {
+.interest {
   max-width: 54rem;
   padding: clamp(1.35rem, 4.5vw, 2.65rem);
   margin: clamp(2rem, 5vw, 3.2rem) auto 1.3rem;
@@ -159,12 +159,7 @@
   border-radius: 1.5rem 3.5rem 1.5rem 1.5rem;
   text-align: center;
 }
-.contact p { margin-inline: auto; max-width: 49ch; }
-.request {
-  composes: action from '../../../components/ui/ActionLink.module.css';
-  margin-top: 1.3rem;
-  background-color: #ffffff52;
-}
+.interest > div { justify-items: center; }
 .back {
   display: flex;
   align-items: center;

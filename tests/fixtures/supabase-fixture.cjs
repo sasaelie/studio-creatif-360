@@ -23,6 +23,9 @@ const workshops = ['adultes', 'enfants'].map((audience, i) => ({
   minutes: 120, audience, remaining: 5, capacity: 5, price_cents: 2000, payments: ['sur_place'],
 }))
 const records = new Map()
+const interests = new Map()
+const interestProjects = new Set(['anniversaire', 'kimono', 'training', 'djellaba'])
+const uuid4 = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i
 for (const scope of ['production', 'preview']) {
   records.set(scope, { email: 'contact@example.test', whatsapp: '', note: '', revision: randomUUID() })
 }
@@ -130,6 +133,24 @@ async function serve(request, response) {
   }
   if (path === '/rest/v1/rpc/studio_is_contact_admin' && request.method === 'POST') {
     return json(response, 200, admin)
+  }
+  if (path === '/rest/v1/rpc/studio_record_interest' && request.method === 'POST') {
+    const { p_scope: scope, p_project: project, p_entry_id: entry } = await body(request)
+    if (scope !== 'preview') return json(response, 403, { message: 'Périmètre de test absent.' })
+    if (!interestProjects.has(project) || typeof entry !== 'string' || !uuid4.test(entry)) {
+      return json(response, 400, { message: 'Projet ou identifiant invalide.' })
+    }
+    if (!interests.has(scope)) interests.set(scope, new Map())
+    const projects = interests.get(scope)
+    if (!projects.has(project)) projects.set(project, new Set())
+    projects.get(project).add(entry.toLowerCase())
+    return json(response, 200, true)
+  }
+  if (path === '/rest/v1/rpc/studio_interest_totals' && request.method === 'POST') {
+    const { p_scope: scope } = await body(request)
+    if (!admin || scope !== 'preview') return json(response, 403, { code: '42501', message: 'Accès refusé.' })
+    const totals = Array.from(interests.get(scope) || [], ([project, entries]) => ({ project, total: entries.size }))
+    return json(response, 200, totals)
   }
   if (path === '/rest/v1/rpc/studio_message_unread') return json(response, 200, 0)
   if (!current && path === '/rest/v1/rpc/studio_member_profile') return json(response, 401, { message: 'Session expirée.' })

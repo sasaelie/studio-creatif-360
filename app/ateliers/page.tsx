@@ -56,8 +56,8 @@ export default function WorkshopsPage() {
         </section>
         <section id="anniversaire" aria-labelledby="titre-anniversaire">
           <h2 id="titre-anniversaire">Anniversaires en groupe</h2>
-          <p>Un cours de couture à offrir ou à partager entre amis. Les {site.groupCapacity} places sont réservées à votre groupe, avec une pause pour souffler les bougies.</p>
-          <Link className={styles.action} href="/ateliers/anniversaire">Préparer un anniversaire</Link>
+          <p>Un cours de couture à offrir ou à partager entre amis. Les {site.groupCapacity} places seront réservées à votre groupe, avec une pause pour souffler les bougies.</p>
+          <Link className={styles.action} href="/ateliers/anniversaire">Découvrir l’anniversaire</Link>
         </section>
       </div>
       <Link href="/#activites" className={styles.back}>Retour au Studio</Link>

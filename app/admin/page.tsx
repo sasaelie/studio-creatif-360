@@ -112,6 +112,7 @@ export default async function AdminPage({ searchParams }: {
               <Link href="/admin/paypal" prefetch={false} className={styles.primary}>PayPal</Link>
               <Link href="/admin/messages" prefetch={false} className={styles.primary}>Messages<Suspense fallback={null}><UnreadCount /></Suspense></Link>
               <Link href="/admin/cercle" prefetch={false} className={styles.primary}>Modérer le Cercle</Link>
+              <Link href="/admin/statistiques" prefetch={false} className={styles.primary}>Statistiques</Link>
             </nav>
             <Suspense fallback={<p role="status">Chargement des coordonnées…</p>}>
               <ContactForm status={status === 'signed-out' || status === 'login-error' || status === 'session-expired' ? undefined : status} />

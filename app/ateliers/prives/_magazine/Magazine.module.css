@@ -228,7 +228,7 @@
 .collection em { display: inline-block; }
 .closing { border-top: 1px solid #68203438; }
 .closing { grid-template-columns: 39% 1fr; }
-.closing svg { width: 100%; max-width: 28rem; margin-inline: auto; }
+.closing > svg { width: 100%; max-width: 28rem; margin-inline: auto; }
 .closing h2 em { display: inline; }
 .closing a { margin-top: 1rem; }
 .credit {
@@ -262,7 +262,7 @@
   .sleeve .copy { grid-area: auto; padding: 0 var(--margin); }
   .sleeve em { display: inline; }
   .closing { gap: 1.75rem; padding-block: 3.25rem; }
-  .closing svg { width: 66%; }
+  .closing > svg { width: 66%; }
 }
 @media (orientation: landscape) and (max-height: 32rem) {
   .cover { padding-top: calc(var(--site-header-height, 4.25rem) + 1.15rem); }

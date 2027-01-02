@@ -188,8 +188,19 @@ Les projets et le déroulement de l’atelier sont définis dans
 `data/ateliers-prives.ts`. Les aperçus WebP se trouvent dans
 `public/atelier/silhouettes`. Le sommaire et le volet explicatif fonctionnent
 sans JavaScript. Les réservations privées sont fermées.
-Les dates devront être proposées par le Studio. Le contact pour les anniversaires
-reste disponible dans `/ateliers#anniversaire`.
+La carte `/ateliers#anniversaire` ouvre la présentation du cours d’anniversaire.
+Avec `supabase/contact-settings.sql` déjà installé, appliquer une fois
+`supabase/workshop-interest.sql`. Les fiches anniversaire, kimono, training
+et djellaba proposent « À venir · Ça m’intéresse ». Chaque clic volontaire
+transmet uniquement le projet et une référence aléatoire par tentative.
+La référence est réutilisée en cas de réponse perdue. Après confirmation,
+le navigateur mémorise uniquement le choix par projet si son stockage le permet.
+Les administrateurs voient les totaux cumulés dans `/admin/statistiques`.
+Les environnements de production et d’essai sont séparés. Les chiffres mesurent
+des marques d’intérêt, sans garantie d’unicité entre appareils ou après effacement
+des données du navigateur. Aucun message ni aucune réservation ne sont créés.
+Le test SQL `tests/workshop-interest.sql` s’exécute dans la base locale jetable.
+Avec le simulateur d’administration, lancer `tests/interest.spec.ts` sur mobile.
 Le calendrier de `/reservation` est dédié aux cours collectifs.
 
 ### Règlements et réservations
