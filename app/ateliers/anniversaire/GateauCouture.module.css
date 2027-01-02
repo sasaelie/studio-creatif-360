@@ -1,0 +1,20 @@
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 5px 5px #60405d12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: vaciller 2.4s ease-in-out;
+  }
+}
+
+@keyframes vaciller {
+  0%, 65%, 100% { transform: none; }
+  18%, 83% { transform: rotate(7deg) scaleY(.95); }
+  40% { transform: rotate(-8deg) scaleY(1.05); }
+}

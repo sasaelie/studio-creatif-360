@@ -85,13 +85,16 @@
   position: relative;
 }
 .model {
+  --envol: 0;
   position: absolute;
   inset: 0 22% 4svh;
   pointer-events: none;
 }
 .model img {
   height: 100%;
-  filter: var(--relief);
+  filter: drop-shadow(0 .3rem .3rem #32172614) drop-shadow(
+    calc(.6rem + var(--envol) * 1.2rem) calc(1.3rem + var(--envol) * 1.5rem)
+    calc(1rem + var(--envol) * .8rem) color-mix(in srgb, var(--encre) 20%, transparent));
 }
 .coverLine {
   position: absolute;

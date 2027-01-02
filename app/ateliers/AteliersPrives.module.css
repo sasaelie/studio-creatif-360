@@ -66,6 +66,34 @@
 .project:nth-of-type(even) .caption { grid-column: 2; }
 .project:active img { opacity: .84; }
 
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .piece {
+    --sens: 1;
+    --profondeur: 42px;
+    --course: 7%;
+    perspective: 800px;
+  }
+  .project:nth-of-type(even) .piece { --sens: -1; }
+  /* Les deux djellabas passent à des distances différentes du papier. */
+  .piece img + img { --sens: -1; --profondeur: 16px; --course: -3%; }
+  .piece img {
+    --angle: calc(var(--sens) * var(--position));
+    transform:
+      translate3d(0, calc(var(--position) * var(--course)), calc(var(--proximite) * var(--profondeur) - 10px))
+      rotateX(calc(var(--position) * -6deg)) rotateY(calc(var(--angle) * 13deg)) rotateZ(calc(var(--angle) * 2deg));
+    filter: drop-shadow(
+      calc(2px + var(--proximite, .5) * 6px)
+      calc(5px + var(--proximite, .5) * 12px)
+      calc(5px + var(--proximite, .5) * 8px) #43232f29);
+    transition: translate .28s ease-out;
+  }
+  .project:focus-visible img { translate: 0 -2% 20px; }
+  .project:active img { translate: 0 0 -24px; transition-duration: .08s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .project:hover:not(:active) img { translate: 0 -2% 20px; }
+}
+
 @media (min-width: 1001px) {
   .collection {
     width: min(85%, 1380px);

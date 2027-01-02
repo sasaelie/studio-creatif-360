@@ -3,12 +3,9 @@ import { BookOpen, CalendarDays } from 'lucide-react'
 import Machine from '@/components/atelier/Machine'
 import { CintreFleuri } from './MotifsPrives'
 import DessinFlocage from './DessinFlocage'
-import { getEmailHref, getWorkshopContact, site } from '@/data/site'
-import { getPublicContact } from '@/lib/contact-store'
+import { site } from '@/data/site'
 import { pageMetadata } from '@/lib/page-metadata'
 import styles from './Ateliers.module.css'
-
-export const dynamic = 'force-dynamic'
 
 export const metadata = pageMetadata({
   path: '/ateliers',
@@ -17,15 +14,7 @@ export const metadata = pageMetadata({
   image: { src: '/atelier/table-creative.webp', alt: 'Une fleur prend forme sur le papier et le tissu à l’atelier' },
 })
 
-function birthdayHref(contact: Parameters<typeof getWorkshopContact>[0]) {
-  const message = encodeURIComponent('Bonjour, j’aimerais organiser un anniversaire créatif. Pourriez-vous me renseigner sur les dates et les tarifs ?')
-  return contact.whatsapp
-    ? `${getWorkshopContact(contact).href}?text=${message}`
-    : `${getEmailHref(contact.email, 'Anniversaire créatif')}&body=${message}`
-}
-
-export default async function WorkshopsPage() {
-  const contact = await getPublicContact()
+export default function WorkshopsPage() {
   const firstPrice = Math.min(site.workshopFee.child, site.workshopFee.adult)
   return <section className={styles.page}>
     <div className={styles.collection}>
@@ -67,8 +56,8 @@ export default async function WorkshopsPage() {
         </section>
         <section id="anniversaire" aria-labelledby="titre-anniversaire">
           <h2 id="titre-anniversaire">Anniversaires en groupe</h2>
-          <p>Pour souffler les bougies autour d’une création commune, indiquez-nous la date souhaitée, l’âge et le nombre de participants. Nous conviendrons ensemble de la date et du tarif.</p>
-          <a className={styles.action} href={birthdayHref(contact)}>Préparer un anniversaire</a>
+          <p>Un cours de couture à offrir ou à partager entre amis. Les {site.groupCapacity} places sont réservées à votre groupe, avec une pause pour souffler les bougies.</p>
+          <Link className={styles.action} href="/ateliers/anniversaire">Préparer un anniversaire</Link>
         </section>
       </div>
       <Link href="/#activites" className={styles.back}>Retour au Studio</Link>

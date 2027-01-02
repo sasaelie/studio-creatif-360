@@ -1,17 +1,19 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { projets } from '@/data/ateliers-prives'
+import ReliefVetements from './ReliefVetements'
 import styles from './AteliersPrives.module.css'
 
 export default function AteliersPrives() {
-  return <section className={styles.collection} aria-labelledby="titre-projets">
+  return <ReliefVetements>
     <h1 id="titre-projets" tabIndex={-1}>Ateliers privés</h1>
     {projets.map(({ magazine, titre: [debut, suite], legende, images }, index) =>
       <Link key={magazine} href={magazine} className={styles.project}
         aria-labelledby={`titre-piece-${index} legende-piece-${index}`}>
-        <div className={styles.piece}>
+        <div className={styles.piece} data-silhouette="">
           {images.map(image => image &&
-            <Image key={image.src} {...image} priority={index === 0} unoptimized />
+            <Image key={image.src} {...image} priority={index === 0}
+              loading={index < 3 ? 'eager' : 'lazy'} unoptimized />
           )}
         </div>
         <div className={styles.caption}>
@@ -20,5 +22,5 @@ export default function AteliersPrives() {
         </div>
       </Link>
     )}
-  </section>
+  </ReliefVetements>
 }

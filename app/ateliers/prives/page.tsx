@@ -29,7 +29,7 @@ export default function PrivateWorkshopsPage() {
         <span>Nos ateliers</span>
       </Link>
       <Link href="/" className={styles.studio} aria-label="Studio Créatif 360 — accueil">
-        <Image src="/atelier/silhouettes/logo.webp" alt="" width={124} height={124} unoptimized />
+        <Image src="/atelier/silhouettes/logo.webp" alt="" width={124} height={124} loading="eager" unoptimized />
         {site.name}
       </Link>
       <Link href="/espace" className={styles.account} prefetch={false} aria-label="Mon espace" title="Mon espace">

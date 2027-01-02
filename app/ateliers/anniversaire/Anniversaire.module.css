@@ -1,0 +1,100 @@
+.page {
+  --seam: 1px dashed #69416a42;
+  color: #302939;
+  background: #fbfbfc;
+  padding: calc(var(--site-header-height, 5rem) + clamp(1.7rem, 4vw, 3.8rem)) 4% 3rem;
+}
+.page h1, .page h2 {
+  color: #292638;
+  font: 430 clamp(1.65rem, 3.1vw, 2.25rem)/1.1 var(--font-fraunces), Georgia, serif;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.invitation {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 1rem 2%;
+  margin: auto;
+  max-width: 62rem;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.4rem, 5vw, 3.8rem);
+  border-radius: 1.7rem clamp(3.2rem, 9vw, 6rem);
+  background: repeating-linear-gradient(3deg, #60476b05 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(93deg, #60476b04 0 1px, transparent 1px 4px),
+    linear-gradient(140deg, #ebe7fb, #f8f2f8);
+  text-align: center;
+}
+.invitation::before {
+  content: '';
+  position: absolute;
+  inset: .48rem;
+  border: var(--seam);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.title p {
+  color: #863953;
+  font-size: .79rem;
+  font-weight: 680;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: .95rem;
+}
+.title h1 { font-size: clamp(1.96rem, 8.8vw, 3.8rem); }
+.title em {
+  display: block;
+  color: #963652;
+  font: 530 1.18em/.98 var(--font-caveat), cursive;
+}
+.drawing { width: min(94%, 19rem); margin: auto; }
+.intro { font-size: clamp(1.02rem, 1.65vw, 1.22rem); line-height: 1.5; text-wrap: pretty; }
+.intro strong { font-weight: 680; white-space: nowrap; color: #793450; }
+.moments {
+  width: min(92%, 54rem);
+  margin: clamp(2rem, 5vw, 3.5rem) auto 1.5rem;
+  display: grid;
+  gap: 1.65rem 7%;
+}
+.moments p, .contact p { margin-top: .75rem; text-wrap: pretty; }
+.note {
+  width: min(92%, 54rem);
+  margin: auto;
+  padding-top: 1.25rem;
+  border-top: var(--seam);
+  color: #5e5263;
+  font-size: .96rem;
+}
+.contact {
+  max-width: 54rem;
+  padding: clamp(1.35rem, 4.5vw, 2.65rem);
+  margin: clamp(2rem, 5vw, 3.2rem) auto 1.3rem;
+  background: #e7f4f0;
+  border-radius: 1.5rem 3.5rem 1.5rem 1.5rem;
+  text-align: center;
+}
+.contact p { margin-inline: auto; max-width: 49ch; }
+.request {
+  composes: action from '../../../components/ui/ActionLink.module.css';
+  margin-top: 1.3rem;
+  background-color: #ffffff52;
+}
+.back {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin: auto;
+  color: var(--pine);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .27em;
+}
+.back:is(:hover, :focus-visible, :active) { color: var(--wine); }
+@media (min-width: 46rem) {
+  .invitation { grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); text-align: left; }
+  .title { align-self: end; }
+  .title h1 { font-size: clamp(2rem, 5.2vw, 3.8rem); }
+  .intro { align-self: start; max-width: 38ch; }
+  .drawing { width: 100%; grid-area: 1 / 2 / span 2; }
+  .moments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
